@@ -9,6 +9,10 @@ return [
     'site.logo' => ['label' => 'Logo', 'default' => null],
     'site.favicon' => ['label' => 'Sekme simgesi', 'default' => null],
 
+    'preview.watermark' => ['label' => 'Filigran', 'default' => true],
+    'preview.watermark_image' => ['label' => 'Filigran görseli', 'default' => null],
+    'preview.watermark_opacity' => ['label' => 'Filigran belirginliği', 'default' => 16],
+
     'theme.primary' => ['label' => 'Ana renk', 'default' => '#FFB900'],
     'theme.ink' => ['label' => 'Yazı rengi', 'default' => '#141C2B'],
     'theme.accent' => ['label' => 'Vurgu rengi', 'default' => '#C24A00'],

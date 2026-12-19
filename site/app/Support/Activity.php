@@ -50,7 +50,7 @@ class Activity
 
         foreach ($model::activityFields() as $field => $label) {
             if ($model->wasChanged($field)) {
-                array_push($out, ...self::compare($label, $model->getOriginal($field), $model->getAttribute($field)));
+                array_push($out, ...self::compare($label, $model->activityValue($field, $model->getOriginal($field)), $model->activityValue($field, $model->getAttribute($field))));
             }
         }
 

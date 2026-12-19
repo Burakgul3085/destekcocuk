@@ -25,6 +25,18 @@ abstract class SettingsPage extends Page
     /** Günlük cümlesi: "Ayşe, {tema ayarlarını} güncelledi." */
     abstract protected static function activityName(): string;
 
+    /** @param array<string, mixed> $state */
+    protected function beforeSave(array $state): array
+    {
+        return $state;
+    }
+
+    /** @return string Kaydedildi bildiriminin altındaki cümle */
+    protected function afterSave(): string
+    {
+        return 'Değişiklik sitede hemen görünür.';
+    }
+
     public function mount(): void
     {
         $this->form->fill(Arr::undot(array_map(fn ($key) => Settings::get($key), array_combine(static::keys(), static::keys()))));
@@ -42,9 +54,9 @@ abstract class SettingsPage extends Page
     #[Exposed]
     public function save(): void
     {
-        $state = $this->form->getState();
+        $state = $this->beforeSave($this->form->getState());
 
         Settings::save(array_map(fn ($key) => data_get($state, $key), array_combine(static::keys(), static::keys())), static::activityName());
-        Notification::make()->success()->title('Kaydedildi')->body('Değişiklik sitede hemen görünür.')->send();
+        Notification::make()->success()->title('Kaydedildi')->body($this->afterSave())->send();
     }
 }

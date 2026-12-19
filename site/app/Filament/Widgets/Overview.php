@@ -2,24 +2,32 @@
 
 namespace App\Filament\Widgets;
 
+use App\Filament\Pages\ClickReportPage;
+use App\Filament\Pages\Prices;
 use App\Filament\Pages\TrashPage;
-use App\Filament\Resources\Media\MediaResource;
-use App\Filament\Resources\Users\UserResource;
-use App\Models\Media;
-use App\Models\User;
+use App\Filament\Resources\Books\BookResource;
+use App\Filament\Support\ShopFields;
+use App\Models\Book;
+use App\Models\Edition;
+use App\Support\ClickReport;
 use App\Support\Trash;
 use Filament\Widgets\StatsOverviewWidget;
 use Filament\Widgets\StatsOverviewWidget\Stat;
-use Illuminate\Support\Facades\Gate;
 
 class Overview extends StatsOverviewWidget
 {
     protected function getStats(): array
     {
-        return array_filter([
-            Stat::make('Görsel', Media::count())->description('Görselleri aç')->url(MediaResource::getUrl()),
+        $live = Book::published()->count();
+        $incomplete = Book::whereHas('editions', fn ($q) => $q->incomplete())->count();
+        $stale = Edition::whereHas('book', fn ($q) => $q->withoutTrashed())->whereNotNull('price')->where('price_updated_at', '<', now()->subDays(ShopFields::STALE_DAYS))->count();
+
+        return [
+            Stat::make('Sitedeki kitap', $live)->description(Book::count() - $live.' kitap yayında değil')->url(BookResource::getUrl()),
+            Stat::make('Satın Al tıklaması', ClickReport::between(null, null)->totals()['toplam'])->description('Son 30 gün, raporu aç')->url(ClickReportPage::getUrl()),
+            Stat::make('Bilgisi eksik kitap', $incomplete)->description('Kapak, fiyat ya da Dükkan adresi yok')->url(BookResource::getUrl('index', ['filters' => ['missing' => ['isActive' => 1]]])),
+            Stat::make(ShopFields::STALE_DAYS.' gündür aynı fiyat', $stale)->description('Dükkan’la karşılaştırın')->url(Prices::getUrl(['filters' => ['stale' => ['isActive' => 1]]])),
             Stat::make('Çöp kutusunda', Trash::items(auth()->user())->count())->description(Trash::DAYS.' gün sonra silinir')->url(TrashPage::getUrl()),
-            Gate::allows('super') ? Stat::make('Etkin yönetici', User::where('is_active', true)->count())->description('Yöneticileri aç')->url(UserResource::getUrl()) : null,
-        ]);
+        ];
     }
 }

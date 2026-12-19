@@ -54,6 +54,7 @@ class AdminPanelProvider extends PanelProvider
             ->unsavedChangesAlerts()
             ->databaseTransactions()
             ->navigationGroups([
+                NavigationGroup::make('Kitaplar'),
                 NavigationGroup::make('İçerik'),
                 NavigationGroup::make('Görünüm'),
                 NavigationGroup::make('Yönetim'),

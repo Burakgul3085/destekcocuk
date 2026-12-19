@@ -47,10 +47,15 @@ class Media extends Model
     /** @return list<string> Görselin kullanıldığı yerler; boş değilse silinemez */
     public function usages(): array
     {
-        return array_values(array_map(
-            fn ($key) => config('ayarlar')[$key]['label'],
-            array_filter(['site.logo', 'site.favicon'], fn ($key) => (int) Settings::get($key) === $this->getKey()),
-        ));
+        $settings = array_filter(['site.logo', 'site.favicon', 'preview.watermark_image'], fn ($key) => (int) Settings::get($key) === $this->getKey());
+        $id = $this->getKey();
+        $editions = Edition::with('book')->where(fn ($q) => $q->where('front_id', $id)->orWhere('back_id', $id)->orWhere('spine_id', $id))->limit(5)->get();
+
+        return [
+            ...array_values(array_map(fn ($key) => config('ayarlar')[$key]['label'], $settings)),
+            ...$editions->map->activityTitle()->all(),
+            ...BookSet::where('cover_id', $id)->limit(5)->pluck('name')->map(fn ($name) => "{$name} (set)")->all(),
+        ];
     }
 
     public static function activityNoun(): string

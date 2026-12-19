@@ -10,6 +10,7 @@ use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use Intervention\Image\Drivers\Gd\Driver;
 use Intervention\Image\ImageManager;
+use Intervention\Image\Interfaces\ImageInterface;
 use Throwable;
 
 /**
@@ -50,7 +51,7 @@ class MediaStore
         $isSvg = in_array($mime, ['image/svg+xml', 'text/xml', 'application/xml', 'text/plain', 'text/html'], true) && preg_match('/<svg[\s>]/i', $bytes);
         $folder = (string) Str::ulid();
 
-        $data = $isSvg ? self::svg($bytes) : self::raster($bytes, (string) $mime);
+        $data = $isSvg ? self::svg($bytes) : self::raster($bytes);
 
         $disk = Storage::disk(self::DISK);
         try {
@@ -63,7 +64,7 @@ class MediaStore
             $media = new Media(['name' => Str::limit(pathinfo($originalName, PATHINFO_FILENAME) ?: 'Adsız', 200, '')]);
             $media->forceFill([
                 'folder' => $folder, 'file' => $data['file'], 'mime' => $data['mime'], 'size' => strlen($data['files'][$data['file']]),
-                'width' => $data['width'], 'height' => $data['height'], 'sizes' => $data['sizes'], 'hash' => $hash, 'user_id' => auth()->id(),
+                'width' => $data['width'], 'height' => $data['height'], 'color' => $data['color'], 'sizes' => $data['sizes'], 'hash' => $hash, 'user_id' => auth()->id(),
             ])->save();
 
             return $media;
@@ -73,9 +74,10 @@ class MediaStore
         }
     }
 
-    private static function raster(string $bytes, string $mime): array
+    /** Gerçek türüne ve boyutuna bakıp resmi çözer; önizleme sayfaları da bunu kullanır */
+    public static function decode(string $bytes, int $longest = self::LONGEST): ImageInterface
     {
-        if (! in_array($mime, self::MIMES, true)) {
+        if (! in_array((new finfo(FILEINFO_MIME_TYPE))->buffer($bytes), array_diff(self::MIMES, ['image/svg+xml']), true)) {
             self::fail('Bu dosya türü desteklenmiyor. JPG, PNG, WebP, AVIF ya da SVG yükleyin.');
         }
 
@@ -92,8 +94,18 @@ class MediaStore
         }
 
         try {
-            $manager = new ImageManager(Driver::class);
-            $image = $manager->read($bytes)->scaleDown(self::LONGEST, self::LONGEST);
+            return (new ImageManager(Driver::class))->read($bytes)->scaleDown($longest, $longest);
+        } catch (Throwable $e) {
+            report($e);
+            self::fail('Dosya bozuk görünüyor, resim olarak açılamadı.');
+        }
+    }
+
+    private static function raster(string $bytes): array
+    {
+        $image = self::decode($bytes);
+
+        try {
             $files = ['asil.webp' => (string) $image->toWebp(90)];
             $sizes = [];
             foreach (self::WIDTHS as $width) {
@@ -107,7 +119,7 @@ class MediaStore
             self::fail('Dosya bozuk görünüyor, resim olarak açılamadı.');
         }
 
-        return ['file' => 'asil.webp', 'mime' => 'image/webp', 'files' => $files, 'sizes' => $sizes, 'width' => $image->width(), 'height' => $image->height()];
+        return ['file' => 'asil.webp', 'mime' => 'image/webp', 'files' => $files, 'sizes' => $sizes, 'width' => $image->width(), 'height' => $image->height(), 'color' => Theme::dominant($image)];
     }
 
     private static function svg(string $bytes): array
@@ -123,7 +135,7 @@ class MediaStore
         [$width, $height] = preg_match('/viewBox=["\']\s*[-\d.]+[\s,]+[-\d.]+[\s,]+([\d.]+)[\s,]+([\d.]+)/i', $clean, $m)
             ? [min(65535, (int) round((float) $m[1])), min(65535, (int) round((float) $m[2]))] : [null, null];
 
-        return ['file' => 'asil.svg', 'mime' => 'image/svg+xml', 'files' => ['asil.svg' => $clean], 'sizes' => null, 'width' => $width, 'height' => $height];
+        return ['file' => 'asil.svg', 'mime' => 'image/svg+xml', 'files' => ['asil.svg' => $clean], 'sizes' => null, 'width' => $width, 'height' => $height, 'color' => null];
     }
 
     private static function memoryLimit(): int

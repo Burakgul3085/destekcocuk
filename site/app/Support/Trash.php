@@ -2,7 +2,14 @@
 
 namespace App\Support;
 
+use App\Models\AgeGroup;
+use App\Models\Book;
+use App\Models\BookSet;
+use App\Models\Edition;
+use App\Models\Genre;
 use App\Models\Media;
+use App\Models\Person;
+use App\Models\Series;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Collection;
@@ -13,7 +20,10 @@ class Trash
     public const DAYS = 30;
 
     /** @var array<string, class-string<Model>> */
-    public const TYPES = ['gorsel' => Media::class, 'yonetici' => User::class];
+    public const TYPES = [
+        'kitap' => Book::class, 'baski' => Edition::class, 'seri' => Series::class, 'set' => BookSet::class, 'yas' => AgeGroup::class, 'tur' => Genre::class,
+        'kisi' => Person::class, 'gorsel' => Media::class, 'yonetici' => User::class,
+    ];
 
     /** Yöneticiyi yalnız süper yönetici görür ve geri yükler. */
     public static function types(?User $user): array
@@ -25,7 +35,7 @@ class Trash
     public static function items(?User $user): Collection
     {
         return collect(self::types($user))
-            ->flatMap(fn ($class, $type) => $class::onlyTrashed()->latest('deleted_at')->get()->mapWithKeys(fn ($m) => ["{$type}-{$m->getKey()}" => [
+            ->flatMap(fn ($class, $type) => $class::onlyTrashed()->when($class === Edition::class, fn ($q) => $q->with('book'))->latest('deleted_at')->get()->mapWithKeys(fn ($m) => ["{$type}-{$m->getKey()}" => [
                 'key' => "{$type}-{$m->getKey()}",
                 'type' => $class::trashLabel(),
                 'title' => $m->activityTitle(),

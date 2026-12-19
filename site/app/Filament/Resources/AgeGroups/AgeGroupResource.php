@@ -1,0 +1,37 @@
+<?php
+
+namespace App\Filament\Resources\AgeGroups;
+
+use App\Filament\Support\TaxonomyResource;
+use App\Models\AgeGroup;
+use BackedEnum;
+use Filament\Support\Icons\Heroicon;
+
+class AgeGroupResource extends TaxonomyResource
+{
+    protected static ?string $model = AgeGroup::class;
+
+    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedCake;
+
+    protected static ?int $navigationSort = 6;
+
+    protected static ?string $modelLabel = 'yaş grubu';
+
+    protected static ?string $pluralModelLabel = 'Yaş grupları';
+
+    protected static bool $hasTitleCaseModelLabel = false;
+
+    protected static ?string $navigationLabel = 'Yaş grupları';
+
+    protected static ?string $slug = 'yas-gruplari';
+
+    protected static function filterName(): string
+    {
+        return 'yas';
+    }
+
+    public static function getPages(): array
+    {
+        return ['index' => Pages\ManageAgeGroups::route('/')];
+    }
+}

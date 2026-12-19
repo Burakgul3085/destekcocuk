@@ -1,4 +1,4 @@
-<x-site :title="null" path="">
+<x-site :scene="true">
     <x-golet>
         <p class="slogan">{{ App\Support\Settings::text('site.slogan') }}</p>
         <h1>{{ t('yakinda.baslik') }}</h1>

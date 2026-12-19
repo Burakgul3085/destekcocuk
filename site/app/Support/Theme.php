@@ -2,6 +2,8 @@
 
 namespace App\Support;
 
+use Intervention\Image\Interfaces\ImageInterface;
+
 class Theme
 {
     /** Siteyle birlikte sunulan yazı tipleri; dışarıdan yazı tipi yüklenmez. */
@@ -30,6 +32,70 @@ class Theme
         }, [$a, $b]);
 
         return (max($l) + 0.05) / (min($l) + 0.05);
+    }
+
+    /** @return list<string> Tek renkten açıktan koyuya beş ton; ortadaki rengin kendisi */
+    public static function tones(?string $hex): array
+    {
+        $base = preg_match('/^#[0-9a-f]{6}$/i', (string) $hex) ? $hex : Settings::get('theme.sea');
+
+        return [self::mix($base, '#ffffff', .28), self::mix($base, '#ffffff', .6), $base, self::mix($base, '#0b1a3a', .74), self::mix($base, '#0b1a3a', .5)];
+    }
+
+    /** @param list<string> $tones */
+    public static function toneCss(array $tones): string
+    {
+        return implode(';', array_map(fn ($i, $tone) => "--t{$i}:{$tone}", array_keys($tones), $tones));
+    }
+
+    private static function mix(string $a, string $b, float $amount): string
+    {
+        [$x, $y] = array_map(fn ($hex) => array_map('hexdec', str_split(ltrim($hex, '#'), 2)), [$a, $b]);
+
+        return vsprintf('#%02x%02x%02x', array_map(fn ($p, $q) => (int) round($p * $amount + $q * (1 - $amount)), $x, $y));
+    }
+
+    /** Resmin göze çarpan rengi: canlı tonlar ağırlıklı sayılır, beyaz ve siyah sayılmaz */
+    public static function dominant(ImageInterface $image): ?string
+    {
+        $small = (clone $image)->scaleDown(48, 48);
+        $buckets = [];
+
+        for ($x = 0; $x < $small->width(); $x++) {
+            for ($y = 0; $y < $small->height(); $y++) {
+                $color = $small->pickColor($x, $y);
+                [$r, $g, $b, $alpha] = $color->toArray();
+                $max = max($r, $g, $b);
+                $delta = $max - min($r, $g, $b);
+                if ($alpha < 200 || $max < 50 || $delta < 28) {
+                    continue;
+                }
+                $hue = match ($max) {
+                    $r => fmod(($g - $b) / $delta + 6, 6),
+                    $g => ($b - $r) / $delta + 2,
+                    default => ($r - $g) / $delta + 4,
+                };
+                $key = (int) floor($hue * 3);
+                $weight = ($delta / $max) ** 2;
+                $bucket = $buckets[$key] ?? [0, 0, 0, 0];
+                $buckets[$key] = [$bucket[0] + $r * $weight, $bucket[1] + $g * $weight, $bucket[2] + $b * $weight, $bucket[3] + $weight];
+            }
+        }
+        if (! $buckets) {
+            return null;
+        }
+
+        usort($buckets, fn ($a, $b) => $b[3] <=> $a[3]);
+        [$r, $g, $b, $total] = $buckets[0];
+
+        // Ortalama alınca renk solar: doygunluğu geri verilir, parlaklığı zemin olabilecek aralıkta tutulur
+        [$r, $g, $b] = array_map(fn ($v) => $v / $total / 255, [$r, $g, $b]);
+        $light = (max($r, $g, $b) + min($r, $g, $b)) / 2;
+        $target = max(.38, min(.64, $light));
+        $room = fn ($l) => min($l, 1 - $l);
+        $gain = min(1.45, $room($target) / max(.001, max(abs($r - $light), abs($g - $light), abs($b - $light))));
+
+        return vsprintf('#%02x%02x%02x', array_map(fn ($v) => (int) round(255 * max(0, min(1, $target + ($v - $light) * $gain))), [$r, $g, $b]));
     }
 
     public static function css(): string

@@ -49,7 +49,7 @@ Kurallar `kararlar.md` dosyasında. Bu dosya neyi, nasıl ve hangi sırayla yapa
 ## İş sırası (her adım sonunda kullanıcıya çalışır hali gösterilir)
 1. Tasarım denemesi: ana sayfa açılışı + 3D kitap (geçici ördek ve deneme kitabı). Onay alınmadan geçilmez. (Onaylandı, 2026-12-19)
 2. Temel: veritabanı, giriş, yetkiler, işlem günlüğü, çöp kutusu, medya, tema, dil. (Yapıldı, 2026-12-20)
-3. Kitaplar: baskılar, seri, set, filtre, detay, önizleme, Satın Al raporu.
+3. Kitaplar: baskılar, seri, set, filtre, detay, önizleme, Satın Al raporu. (Yapıldı, 2026-12-20.)
 4. İçerik: ana sayfa ve sahne düzenleyici, blog, yorum, kişiler, sayfalar, menüler.
 5. İletişim: formlar, toplu alım, otomatik cevap, bülten, e-posta ayarları.
 6. İstatistik, otomatik çeviri, SEO, blog taşıma.

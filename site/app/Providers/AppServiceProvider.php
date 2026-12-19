@@ -2,9 +2,21 @@
 
 namespace App\Providers;
 
+use App\Models\ActivityLog;
+use App\Models\AgeGroup;
+use App\Models\Book;
+use App\Models\BookSet;
+use App\Models\Edition;
+use App\Models\Genre;
+use App\Models\Media;
+use App\Models\Person;
+use App\Models\Series;
+use App\Models\ShopClick;
 use App\Models\User;
+use App\Policies\ContentPolicy;
 use App\Support\Activity;
 use App\Support\MediaStore;
+use App\Support\PageCache;
 use Illuminate\Auth\Events\Failed;
 use Illuminate\Auth\Events\Login;
 use Illuminate\Auth\Events\Logout;
@@ -31,8 +43,19 @@ class AppServiceProvider extends ServiceProvider
 
         config(['livewire.temporary_file_upload' => [
             'rules' => ['required', 'file', 'max:'.(MediaStore::MAX_MB * 1024)],
-            'middleware' => 'throttle:60,1',
+            'middleware' => 'throttle:300,1',
         ] + (array) config('livewire.temporary_file_upload')]);
+
+        foreach ([Media::class, Book::class, Edition::class, BookSet::class, Series::class, AgeGroup::class, Genre::class, Person::class] as $model) {
+            Gate::policy($model, ContentPolicy::class);
+        }
+
+        // Panelde içerik değişince hazır sayfa kopyaları yenilenir
+        Event::listen(['eloquent.saved: *', 'eloquent.deleted: *', 'eloquent.restored: *'], function (string $event, array $data) {
+            if (str_starts_with($data[0]::class, 'App\\Models\\') && ! in_array($data[0]::class, [ActivityLog::class, ShopClick::class, User::class], true)) {
+                DB::afterCommit(fn () => PageCache::flush());
+            }
+        });
 
         // Yalnız süper yöneticiye açık işler
         Gate::define('super', fn (User $user) => $user->isSuperAdmin());
