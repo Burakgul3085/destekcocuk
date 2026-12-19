@@ -1,3 +1,6 @@
+@import '@fontsource-variable/grandstander';
+@import '@fontsource/andika/400.css';
+@import '@fontsource/andika/700.css';
 :root{
   --sari:#FFB900; --turuncu:#FF6B12; --murekkep:#141C2B; --mavi:#1F7A94; --acik:#E6F5F2; --gri:#4F5A6C; --beyaz:#fff;
   --baslik:"Grandstander Variable","Trebuchet MS",sans-serif; --metin:Andika,"Segoe UI",sans-serif; --kagit:url(/sahne/kagit.webp);

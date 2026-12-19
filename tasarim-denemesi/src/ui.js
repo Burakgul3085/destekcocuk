@@ -1,6 +1,4 @@
 // İki sayfada ortak parçalar: üst menü, arama, alt bilgi, hareket ayarı, kitap kartı, kâğıt kenarlar
-import '@fontsource-variable/grandstander'; import '@fontsource/andika/400.css'; import '@fontsource/andika/700.css';
-import './style.css';
 import { duckFlat, wrap, ridge, blob, T } from './art.js';
 import { books, tl } from './veri.js';
 
@@ -18,7 +16,7 @@ export function toast(msg) {
 const etiket = { var: '', on: 'Ön siparişte', yok: 'Tükendi' };
 export const kart = (b) => `
   <li data-yas="${b.age}" style="view-transition-name:k-${b.slug}"><a href="/kitap.html?k=${b.slug}" style="--sirt:${b.ton[4]}">
-    <span class="k3"><span class="govde"><span class="on"><img src="/kapak/${b.slug}.webp" alt="" width="900" height="1200" loading="lazy" decoding="async"></span><span class="sirt"><i>${b.title}</i></span><span class="kenar"></span><span class="ustk"></span></span></span>
+    <span class="k3"><span class="govde"><span class="on"><img src="/kapak/${b.slug}.webp" alt="" width="900" height="1200" decoding="sync"></span><span class="sirt"><i>${b.title}</i></span><span class="kenar"></span><span class="ustk"></span></span></span>
     <span class="bilgi"><strong>${b.title}</strong><span>${b.author}</span><span class="fiyat"><b>${tl(b.price)}</b>${b.old ? `<s>${tl(b.old)}</s>` : ''}</span><span class="etk">${b.age} yaş${etiket[b.stock] ? ` · <em>${etiket[b.stock]}</em>` : ''}</span></span>
   </a></li>`;
 

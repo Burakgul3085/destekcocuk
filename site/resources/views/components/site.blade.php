@@ -38,6 +38,7 @@
         <meta name="robots" content="noindex">
     @endif
     <link rel="icon" href="{{ $icon?->url(480) ?? asset('ikon.svg') }}">
+    <script nonce="{{ Vite::cspNonce() }}">document.documentElement.classList.add('js')</script>
     @vite([...array_values($fonts), 'resources/css/site.css', 'resources/js/site.js', ...array_filter([$script])])
     <style nonce="{{ Vite::cspNonce() }}">{!! Theme::css() !!}</style>
 </head>

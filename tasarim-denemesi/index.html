@@ -5,15 +5,18 @@
   <title>Destek Çocuk – Küçük kalpler için büyük hikâyeler</title>
   <meta name="description" content="Destek Çocuk kitaplarını keşfedin: yaşa göre seçin, sayfalarını çevirin.">
   <link rel="icon" href="/ikon.svg" type="image/svg+xml">
+  <!-- Biçim ve ilk düzen hazır olmadan sayfa çizilmez: yenilemede çıplak yazı görünmesin -->
+  <link rel="stylesheet" href="/src/style.css">
+  <script type="module" blocking="render" src="/src/ana.js"></script>
 </head>
-<body class="ana">
+<body class="ana sahnede">
   <header class="ust"></header>
   <main>
     <section class="sahne" aria-label="Açılan kitap">
       <div class="sabit">
         <canvas aria-hidden="true"></canvas>
         <div class="yazilar">
-          <div class="yazi"><h1>Küçük kalpler için büyük hikâyeler</h1><p class="dugmeler"><a class="dugme" href="#yeni">Kitapları keşfet</a><button type="button" class="dugme bos" data-git="1">Yaşa göre seç</button></p></div>
+          <div class="yazi acik"><h1>Küçük kalpler için büyük hikâyeler</h1><p class="dugmeler"><a class="dugme" href="#yeni">Kitapları keşfet</a><button type="button" class="dugme bos" data-git="1">Yaşa göre seç</button></p></div>
           <div class="yazi"><h2>Kaç yaşında?</h2><p>Bir ağaç seçin, o yaşın kitapları gelsin.</p><p class="dugmeler yaslar"></p></div>
           <div class="yazi"><h2>Macera tek kitapta bitmez</h2><p>Sevdiği kahraman, serinin sonraki kitabında onu bekliyor.</p><p class="dugmeler"><a class="dugme" href="#seri">Seriye bak</a></p></div>
         </div>
@@ -72,6 +75,5 @@
   </main>
   <footer></footer>
   <noscript><p style="padding:2rem">Kitap sahnesini görmek için tarayıcınızda JavaScript açık olmalı.</p></noscript>
-  <script type="module" src="/src/ana.js"></script>
 </body>
 </html>
