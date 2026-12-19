@@ -1,0 +1,41 @@
+<?php
+
+namespace App\Http\Middleware;
+
+use Closure;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Vite;
+use Symfony\Component\HttpFoundation\Response;
+
+class SecurityHeaders
+{
+    public function handle(Request $request, Closure $next): Response
+    {
+        $isPanel = $request->is('yonetim*', 'livewire*');
+        $nonce = Vite::useCspNonce();
+        $response = $next($request);
+
+        // Panel çatısı (Livewire/Alpine) satır içi kod kullanır; herkese açık sayfalarda buna izin verilmez
+        $csp = $isPanel
+            ? "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; worker-src 'self' blob:"
+            : "default-src 'self'; script-src 'self' 'nonce-{$nonce}'; style-src 'self' 'nonce-{$nonce}'; style-src-attr 'unsafe-inline'; img-src 'self' data:; font-src 'self'";
+
+        $headers = [
+            'Content-Security-Policy' => "{$csp}; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'",
+            'X-Content-Type-Options' => 'nosniff',
+            'X-Frame-Options' => 'DENY',
+            'Referrer-Policy' => 'strict-origin-when-cross-origin',
+            'Permissions-Policy' => 'camera=(), microphone=(), geolocation=(), payment=()',
+        ];
+        if ($request->isSecure()) {
+            $headers['Strict-Transport-Security'] = 'max-age=31536000; includeSubDomains';
+        }
+
+        if (! app()->hasDebugModeEnabled() || ! $response->isServerError()) {
+            $response->headers->add($headers);
+        }
+        $response->headers->remove('X-Powered-By');
+
+        return $response;
+    }
+}

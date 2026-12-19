@@ -1,0 +1,81 @@
+<?php
+
+namespace App\Providers\Filament;
+
+use App\Filament\Auth\EditProfile;
+use App\Filament\Auth\Login;
+use App\Filament\Support\InitialsAvatar;
+use App\Http\Middleware\RequirePasswordChange;
+use Filament\Auth\MultiFactor\App\AppAuthentication;
+use Filament\Http\Middleware\Authenticate;
+use Filament\Http\Middleware\AuthenticateSession;
+use Filament\Http\Middleware\DisableBladeIconComponents;
+use Filament\Http\Middleware\DispatchServingFilamentEvent;
+use Filament\Navigation\NavigationGroup;
+use Filament\Navigation\NavigationItem;
+use Filament\Pages\Dashboard;
+use Filament\Panel;
+use Filament\PanelProvider;
+use Filament\Support\Colors\Color;
+use Filament\Support\Icons\Heroicon;
+use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
+use Illuminate\Cookie\Middleware\EncryptCookies;
+use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
+use Illuminate\Routing\Middleware\SubstituteBindings;
+use Illuminate\Session\Middleware\StartSession;
+use Illuminate\View\Middleware\ShareErrorsFromSession;
+
+class AdminPanelProvider extends PanelProvider
+{
+    public function panel(Panel $panel): Panel
+    {
+        return $panel
+            ->default()
+            ->id('admin')
+            ->path('yonetim')
+            ->login(Login::class)
+            ->profile(EditProfile::class, isSimple: false)
+            ->multiFactorAuthentication([AppAuthentication::make()->recoverable()->brandName('Destek Çocuk')], isRequired: fn () => config('panel.two_factor_required'))
+            ->brandName('Destek Çocuk')
+            ->brandLogo(fn () => view('filament.brand'))
+            ->brandLogoHeight('2.6rem')
+            ->favicon(asset('ikon.svg'))
+            ->defaultAvatarProvider(InitialsAvatar::class)
+            ->colors([
+                // 600 tonu marka mavisi: düğmeler mavi zemin, beyaz yazı olur
+                'primary' => [
+                    50 => '#eef8fa', 100 => '#d5edf2', 200 => '#aedbe5', 300 => '#78c1d1', 400 => '#3da5b8',
+                    500 => '#26889f', 600 => '#1a6d85', 700 => '#135871', 800 => '#124a5f', 900 => '#133e50', 950 => '#082836',
+                ],
+                'gray' => Color::Slate,
+                'warning' => Color::Amber,
+            ])
+            ->sidebarCollapsibleOnDesktop()
+            ->unsavedChangesAlerts()
+            ->databaseTransactions()
+            ->navigationGroups([
+                NavigationGroup::make('İçerik'),
+                NavigationGroup::make('Görünüm'),
+                NavigationGroup::make('Yönetim'),
+            ])
+            ->navigationItems([
+                NavigationItem::make('Siteyi aç')->url(fn () => url('/'), shouldOpenInNewTab: true)->icon(Heroicon::OutlinedArrowTopRightOnSquare)->sort(-1),
+            ])
+            ->discoverResources(in: app_path('Filament/Resources'), for: 'App\\Filament\\Resources')
+            ->discoverPages(in: app_path('Filament/Pages'), for: 'App\\Filament\\Pages')
+            ->discoverWidgets(in: app_path('Filament/Widgets'), for: 'App\\Filament\\Widgets')
+            ->pages([Dashboard::class])
+            ->middleware([
+                EncryptCookies::class,
+                AddQueuedCookiesToResponse::class,
+                StartSession::class,
+                AuthenticateSession::class,
+                ShareErrorsFromSession::class,
+                PreventRequestForgery::class,
+                SubstituteBindings::class,
+                DisableBladeIconComponents::class,
+                DispatchServingFilamentEvent::class,
+            ])
+            ->authMiddleware([Authenticate::class, RequirePasswordChange::class]);
+    }
+}

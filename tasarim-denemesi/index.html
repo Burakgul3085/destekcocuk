@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Destek Çocuk – Küçük kalpler için büyük hikâyeler</title>
+  <meta name="description" content="Destek Çocuk kitaplarını keşfedin: yaşa göre seçin, sayfalarını çevirin.">
+  <link rel="icon" href="/ikon.svg" type="image/svg+xml">
+</head>
+<body class="ana">
+  <header class="ust"></header>
+  <main>
+    <section class="sahne" aria-label="Açılan kitap">
+      <div class="sabit">
+        <canvas aria-hidden="true"></canvas>
+        <div class="yazilar">
+          <div class="yazi"><h1>Küçük kalpler için büyük hikâyeler</h1><p class="dugmeler"><a class="dugme" href="#yeni">Kitapları keşfet</a><button type="button" class="dugme bos" data-git="1">Yaşa göre seç</button></p></div>
+          <div class="yazi"><h2>Kaç yaşında?</h2><p>Bir ağaç seçin, o yaşın kitapları gelsin.</p><p class="dugmeler yaslar"></p></div>
+          <div class="yazi"><h2>Macera tek kitapta bitmez</h2><p>Sevdiği kahraman, serinin sonraki kitabında onu bekliyor.</p><p class="dugmeler"><a class="dugme" href="#seri">Seriye bak</a></p></div>
+        </div>
+        <nav class="ayrac" aria-label="Sahne sayfaları"></nav>
+      </div>
+    </section>
+
+    <section class="raf" id="yeni">
+      <div class="kesik" data-renk="raf"></div>
+      <div class="rafbas"><h2>Yeni çıkanlar</h2><div class="suzgec" role="group" aria-label="Yaşa göre süz"></div></div>
+      <div class="rayalan">
+        <ul class="kitaplar ray" tabindex="0" aria-label="Kitap rafı"></ul>
+        <p class="bosraf" hidden>Bu yaş için henüz kitap yok.</p>
+      </div>
+      <div class="rayok"><button type="button" class="yon" data-ray="-1" aria-label="Önceki kitaplar"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><button type="button" class="yon" data-ray="1" aria-label="Sonraki kitaplar"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></div>
+    </section>
+
+    <section class="seri" id="seri">
+      <div class="kesik" data-renk="seri"></div>
+      <div class="seriyazi"><h2>Vakvak’ın Maceraları</h2><p>Küçük bir ördek, dört büyük dünya. Her kitap tek başına okunur, hepsi yan yana gelince yolculuk tamamlanır.</p><p class="dugmeler sol"><a class="dugme" href="/kitap.html">İlk kitaba bak</a></p></div>
+      <div class="yelpaze" data-ilerle></div>
+    </section>
+
+    <section class="icine" id="icine">
+      <div class="kesik" data-renk="icine"></div>
+      <div class="inceleme" aria-label="Deneme kitabını çevirin"><div class="masa"><canvas tabindex="0" role="img" aria-label="Göletin En Cesur Ördeği kitabının üç boyutlu görünümü"></canvas></div></div>
+      <div class="icyazi"><h2>Önce içine bakın</h2><p>Sayfayı köşesinden tutup çevirin. Çizimleri, yazı boyunu ve dili almadan önce görün.</p>
+        <p class="dugmeler sol"><button type="button" class="dugme ac">Kitabı aç</button><span class="cevir" hidden><button type="button" class="yon geri" aria-label="Önceki sayfa"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><output class="sayfa" aria-live="polite"></output><button type="button" class="yon ileri" aria-label="Sonraki sayfa"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></span><a class="metinlink" href="/kitap.html">Kitabın sayfasına git</a></p></div>
+    </section>
+
+    <section class="kisiler" id="kisiler">
+      <div class="kesik" data-renk="kisiler"></div>
+      <img class="susay" src="/cizim/ay.webp" alt="" loading="lazy"><i class="y1"></i><i class="y2"></i><i class="y3"></i><i class="y4"></i><i class="y5"></i>
+      <h2>Hikâyelerin yaşadığı ev</h2>
+      <div class="apartman"><div class="cati" aria-hidden="true"></div><ul></ul></div>
+    </section>
+
+    <section class="blog" id="blog">
+      <div class="kesik" data-renk="blog"></div>
+      <div class="blogbas"><h2>Okuma köşesi</h2><a class="metinlink" href="#" data-sonra="Blog">Bütün yazılar</a></div>
+      <div class="yaziizgara"></div>
+    </section>
+
+    <section class="toplu" id="toplu">
+      <div class="kesik" data-renk="toplu"></div>
+      <div class="topluyazi"><h2>Sınıfınıza bir kamyon hikâye</h2><p>Okul, kütüphane ve kurumlar için toplu alım. Kitapları ve adedi yazın, size özel teklifi hazırlayalım.</p><p class="dugmeler sol"><a class="dugme koyu" href="#" data-sonra="Toplu alım formu">Teklif isteyin</a></p></div>
+      <div class="yolda" data-ilerle aria-hidden="true"><img src="/cizim/kasaba2.webp" alt="" loading="lazy"><img src="/cizim/agac3.webp" alt="" loading="lazy"><img src="/cizim/cam3.webp" alt="" loading="lazy"><img class="kamyon" src="/cizim/kamyon.webp" alt="" loading="lazy"><b></b></div>
+    </section>
+
+    <section class="bulten" id="bulten">
+      <div class="kesik" data-renk="bulten"></div>
+      <div class="bultenyazi"><h2>Şişede mektup var</h2><p>Yeni kitaplar ve okuma önerileri ayda bir size gelsin.</p>
+        <form novalidate><label class="gizli" for="eposta">E-posta adresiniz</label><input id="eposta" type="email" name="eposta" placeholder="E-posta adresiniz" autocomplete="email" required><button class="dugme">Kaydol</button></form></div>
+      <div class="deniz" aria-hidden="true"><img class="sise" src="/cizim/sise.webp" alt="" loading="lazy"></div>
+    </section>
+  </main>
+  <footer></footer>
+  <noscript><p style="padding:2rem">Kitap sahnesini görmek için tarayıcınızda JavaScript açık olmalı.</p></noscript>
+  <script type="module" src="/src/ana.js"></script>
+</body>
+</html>

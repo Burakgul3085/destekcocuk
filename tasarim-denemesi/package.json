@@ -1,0 +1,25 @@
+{
+  "name": "destek-cocuk-tasarim-denemesi",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --port 5180 --strictPort",
+    "build": "vite build"
+  },
+  "dependencies": {
+    "@fontsource-variable/grandstander": "^5.3.1",
+    "@fontsource/andika": "^5.3.1",
+    "gsap": "^3.15.1",
+    "three": "^0.187.0"
+  },
+  "devDependencies": {
+    "@fontsource/caveat-brush": "^5.3.1",
+    "@fontsource/dynapuff": "^5.3.1",
+    "@fontsource/lilita-one": "^5.3.1",
+    "@fontsource/titan-one": "^5.3.1",
+    "@fontsource/yeseva-one": "^5.3.1",
+    "playwright-core": "^1.66.1",
+    "vite": "^8.4.4"
+  }
+}
