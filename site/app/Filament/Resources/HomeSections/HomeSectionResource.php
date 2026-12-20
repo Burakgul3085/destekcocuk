@@ -10,6 +10,7 @@ use App\Models\Person;
 use App\Models\Series;
 use App\Support\Home;
 use App\Support\PageCache;
+use App\Support\Translation\Translator;
 use BackedEnum;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\EditAction;
@@ -57,8 +58,8 @@ class HomeSectionResource extends Resource
             Select::make('type')->label('Bölümün türü')->options(HomeSection::TYPES)->default('raf')->required()->live()->disabledOn('edit')->selectablePlaceholder(false),
             Grid::make(2)->visible(fn (Get $get) => filled($get('type')))->schema([
                 TextInput::make('data.baslik.tr')->label('Başlık')->maxLength(120)->required($is('raf'))->helperText(fn (Get $get) => ['seri' => 'Boşsa serinin adı yazar.', 'onizleme' => 'Boşsa kitabın adı yazar.'][$get('type')] ?? null),
-                TextInput::make('data.baslik.en')->label('Başlık (İngilizce)')->maxLength(120)->helperText('Boşsa Türkçesi görünür.'),
-                Textarea::make('data.metin.tr')->label('Kısa yazı')->rows(3)->maxLength(600), Textarea::make('data.metin.en')->label('Kısa yazı (İngilizce)')->rows(3)->maxLength(600),
+                TextInput::make('data.baslik.en')->label('Başlık (İngilizce)')->maxLength(Translator::limit(120))->helperText(Translator::HINT),
+                Textarea::make('data.metin.tr')->label('Kısa yazı')->rows(3)->maxLength(600), Textarea::make('data.metin.en')->label('Kısa yazı (İngilizce)')->rows(3)->maxLength(Translator::limit(600)),
             ]),
 
             Select::make('data.kaynak')->label('Rafta hangi kitaplar dursun?')->options(['yeni' => 'En yeniler', 'yas' => 'Bir yaş grubu', 'tur' => 'Bir tür', 'secilen' => 'Kendim seçeceğim'])->default('yeni')->required()->live()->selectablePlaceholder(false)->visible($is('raf')),
@@ -77,11 +78,11 @@ class HomeSectionResource extends Resource
             Grid::make(1)->visible($is('yazi'))->schema([
                 MediaPicker::make('data.media_id')->label('Görsel')->helperText('Boşsa yazı ortalanır.'),
                 Toggle::make('data.ters')->label('Görsel sağda dursun'),
-                Grid::make(2)->schema([TextInput::make('data.dugme.tr')->label('Düğmenin yazısı')->maxLength(60), TextInput::make('data.dugme.en')->label('Düğmenin yazısı (İngilizce)')->maxLength(60)]),
+                Grid::make(2)->schema([TextInput::make('data.dugme.tr')->label('Düğmenin yazısı')->maxLength(60), TextInput::make('data.dugme.en')->label('Düğmenin yazısı (İngilizce)')->maxLength(Translator::limit(60))]),
                 ...TargetField::make('Düğme nereye gitsin?', required: false, in: 'data.'),
             ]),
             TextInput::make('data.dugme.tr')->key('seri-dugme')->label('Düğmenin yazısı')->maxLength(60)->helperText(fn (Get $get) => $get('type') === 'seri' ? 'Boşsa serideki kitap sayısı yazar.' : 'Boşsa “Toplu alım” yazar.')->visible($is('seri', 'toplu')),
-            TextInput::make('data.dugme.en')->key('seri-dugme-en')->label('Düğmenin yazısı (İngilizce)')->maxLength(60)->visible($is('seri', 'toplu')),
+            TextInput::make('data.dugme.en')->key('seri-dugme-en')->label('Düğmenin yazısı (İngilizce)')->maxLength(Translator::limit(60))->visible($is('seri', 'toplu')),
 
             ColorPicker::make('data.renk')->label('Zemin rengi')->hex()->regex('/^#[0-9a-fA-F]{6}$/')->validationMessages(['regex' => 'Rengi #3DA5B8 biçiminde yazın.'])->helperText('Boşsa bölümün kendi rengi kullanılır. Yazı rengi zemine göre kendiliğinden koyu ya da açık olur.')->visible(fn (Get $get) => filled($get('type'))),
             Toggle::make('is_visible')->label('Göster')->default(true),

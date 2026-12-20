@@ -46,6 +46,7 @@ Numaralar `Destek_Cocuk_Yayinevi_Sorulari.docx` içindeki bölüm.soru numaralar
 - KVKK, çerez, gizlilik, şirket bilgileri panelden düzenlenir.
 - Süper yönetici "İşlem Günlüğü"nü görür: teknik log değil, okunur cümleler (kim, ne zaman, neyi, eski → yeni).
 - Panelde sayfa istatistikleri + Google Analytics.
+- İstatistik kuralları (6. adımda uygulandı): sitenin kendi sayacı çerez kullanmaz, IP ya da tarayıcı bilgisi saklamaz; aynı kişiyi gün içinde bir kez saymak için kullanılan iz ertesi gün silinir. Robotlar ve yöneticiler sayılmaz. Google Analytics yalnız panelden kimlik girilirse ve ziyaretçi "İzin ver" derse yüklenir (Google Consent Mode v2, reklam izinleri hep kapalı); izin altı ayda bir yeniden sorulur, "Çerez tercihleri" bağlantısından geri alınabilir.
 - 1.2 Bildirim adresleri ve gönderim (SMTP) ayarları panelden. Gmail dışı kurumsal adresler de çalışmalı.
 - 10.1 / 10.2 Form oluşturucu: formlar ve alanları panelden tasarlanır.
 - 10.3 Otomatik cevap olacak, metinleri panelden düzenlenir.
@@ -57,6 +58,8 @@ Numaralar `Destek_Cocuk_Yayinevi_Sorulari.docx` içindeki bölüm.soru numaralar
 
 ## İçerik
 - 7.1 Gelişmiş blog, yöneticiler yazar. 7.2 Dükkan blogundaki Destek Çocuk yazıları taşınacak.
+- Eski blog araştırması (2026-12-21): destekdukkan.com/blog'da 35 yazı var, yalnız Athica haberi Destek Çocuk'u anıyor; çocukla ilgili 2-3 yazı daha var. destekmedyagrubu.com'daki 769 yazının hiçbiri Destek Çocuk yazısı değil. Taşıma aracı hazır (Blog yazıları → Eski blogdan aktar); hangi yazıların taşınacağı kullanıcı onayını bekliyor. Aktarılan yazı taslak olarak gelir.
+- Google görünürlüğü (6. adımda uygulandı): site haritası, robots.txt, blog RSS, kitap/yazı/kişi/seri/set için yapısal bilgi, paylaşım görselleri; her kayıtta isteğe bağlı "Google'da görünüşü" alanları; adres değişince eski adres kalıcı olarak yenisine yönlenir; yönlendirmeler panelden de eklenir.
 - 7.3 Yorum hem blogda hem kitap sayfalarında açık; panelden onaylanınca yayımlanır, onaydan önce düzenlenebilir.
 - 8.1 Yazar/çizer biyografi ve fotoğrafları olacak, aktif/pasif yapılabilir. 8.2 Yabancı yazar fotoğrafı hakkı var. 8.3 Çevirmen sayfası olacak.
 - Yorum kuralları (4. adımda uygulandı): yazan 18 yaşından büyük olduğunu işaretler; e-posta istenmez, IP saklanmaz; içinde internet adresi, e-posta ya da telefon olan yorum kabul edilmez; saatte en çok 6 yorum. Yorum kitaplarda topluca, blogda yazı yazı kapatılabilir.
@@ -66,21 +69,24 @@ Numaralar `Destek_Cocuk_Yayinevi_Sorulari.docx` içindeki bölüm.soru numaralar
 - 9.1–9.3 Etkinlik takvimi ve okul talep formu YOK. Toplu alım dışındaki talepler iletişim sayfasından gelir.
 
 ## Otomatik çeviri (TR → EN, onaylandı)
-- Dış hesap / API anahtarı YOK (DeepL'den vazgeçildi, 2026-12-19). Çeviri programı kendi sunucumuzda çalışacak: açık kaynak model (aday: OPUS-MT tr-en veya LibreTranslate). Kalite örnek metinlerle denenecek; model lisansı ticari kullanıma uygun olmalı (NLLB değil).
+- Dış hesap / API anahtarı YOK (DeepL'den vazgeçildi, 2026-12-19). Çeviri programı kendi sunucumuzda çalışacak: açık kaynak model: Helsinki-NLP OPUS-MT tur-eng (transformer-big, 2022), CC-BY 4.0 lisanslı, ticari kullanıma uygun; kaynak gösterilmesi şartıyla. Seçildi ve kuruldu (2026-12-21).
 - Çeviriler kuyrukta tek tek işlenir, siteyi yavaşlatmaz. Motor değiştirilebilir kurulacak.
 - Türkçe kaydedilince arka planda çevrilir: kitap tanıtımı, blog, biyografi, tür/yaş grubu adları.
 - Elle düzeltilen İngilizce metnin üzerine yazılmaz; Türkçesi değişirse "kontrol edin" uyarısı çıkar.
 - Otomatik çevrilmez: kitap adları (orijinal ad alanı, boşsa Türkçe ad), kişi ve seri adları, yasal metinler.
 - Çeviri programı çalışmazsa panelde sebebini söyleyen açık uyarı çıkar ve İngilizce elle girilebilir. Türkçe kayıt asla engellenmez, sitede Türkçe metin görünür.
 - "Çevirisi eksik içerikler" listesi ve "tekrar dene" butonu. Karakter sınırı yok.
+- Uygulama kuralları (6. adımda): kişinin İngilizcede he/she ile anılması kişi sayfasından seçilir, seçilmezse o biyografi elle yazılır. Kurumsal sayfalarda çeviri sayfa sayfa açılır (KVKK, çerez gibi hukuki metinlerde kapalı kalır). Kişi, seri ve kitap adları ile panelde girilen sözlükteki adlar çevrilmez. Program güvenilir bir karşılık bulamazsa (çok uzun, yarım ya da uygunsuz çıktı) o yazı "Elle yazın" olarak listelenir.
 
 ## Sırası gelince yapılacaklar (planlama bitmeden başlanmaz)
-- [ ] Çeviri programını yerelde kur, 3-4 Destek Çocuk kitabının tanıtımıyla dene, TR/EN yan yana kullanıcıya göster. Beğenilmezse başka yol aranacak.
-- [ ] destekmedyagrubu.com ve destekdukkan.com/blog içinde Destek Çocuk ile ilgili yazıları araştır, listele, kullanıcıya göster, sonra taşı.
+- [x] Çeviri programını yerelde kur, gerçek Destek Çocuk tanıtımlarıyla dene (2026-12-21). TR/EN örnekler kullanıcıya gösterildi; beğenilmezse başka yol aranacak.
+- [x] destekmedyagrubu.com ve destekdukkan.com/blog içinde Destek Çocuk ile ilgili yazıları araştır, listele, kullanıcıya göster (2026-12-21).
+- [ ] Kullanıcı onay verince seçilen eski yazıları taşı.
 - [ ] 3D kitap ve sayfa çevirmeyi kendi hazırladığımız deneme kitabıyla geliştir (karışık PDF + resim); gerçek dosyalar gelince tekrar dene.
 - [ ] Ördek çizimi gelince 3D modelini yap, siteye koymadan onay al. O zamana kadar geçici ördek.
 - [ ] Yayından önce: gerçek yasal metinler girilmiş mi, destekcocuk.com alınmış mı kontrol et.
-- [ ] Çeviri programının sunucu belleğine etkisini yayından önce ölç.
+- [x] Çeviri programının belleği ölçüldü (2026-12-21, yerelde): iş sürerken en çok ~450 MB, 5.200 harf 2 işlemciyle ~18 sn. Sunucuda (KVM 2, 8 GB) yayından önce bir kez daha ölçülecek.
+- [ ] Google Analytics istenirse ölçüm kimliği ve çerez politikası metni panelden girilecek (metni hukukçu onaylamalı).
 
 ## Açık kalanlar (hiçbiri kodlamayı engellemiyor)
 - 14.2 İleride özellik eklenecek, ne olduğu belli değil → yapı modüler kurulacak.

@@ -94,3 +94,35 @@ if (document.body.classList.contains('raflar')) {
   document.addEventListener('change', (e) => { const f = e.target.closest('.secim'); if (!f) return; const p = new URLSearchParams([...new FormData(f)].filter(([, v]) => v)); git(f.action + (p.size ? `?${p}` : ''), { odak: `.secim [name="${e.target.name}"]` }); });
   addEventListener('popstate', () => git(location.href, { ekle: false }));
 }
+
+/* ---- Google Analytics: yalnız izin verilirse yüklenir; izin altı ay sonra yeniden sorulur ---- */
+const analiz = json('analiz'), bant = $('.cerez'), IZIN = 'cerez-izni';
+if (analiz.id && bant) {
+  const oku = () => { try { const v = JSON.parse(localStorage.getItem(IZIN)); return v && Date.now() - v.t < 182 * 864e5 ? v : null; } catch { return null; } };
+  const yukle = () => {
+    if (window.gtag) return; window.dataLayer = window.dataLayer || [];
+    window.gtag = function gtag() { window.dataLayer.push(arguments); }; // eslint-disable-line prefer-rest-params
+    gtag('consent', 'default', { ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied', analytics_storage: 'granted' });
+    gtag('js', new Date()); gtag('config', analiz.id);
+    document.head.append(Object.assign(document.createElement('script'), { async: true, src: `https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(analiz.id)}` }));
+  };
+  const sil = () => document.cookie.split(';').map((c) => c.split('=')[0].trim()).filter((n) => /^_ga/.test(n)).forEach((n) => {
+    for (const d of ['', location.hostname, `.${location.hostname.replace(/^www\./, '')}`]) document.cookie = `${n}=; Max-Age=0; path=/${d ? `; domain=${d}` : ''}`;
+  });
+  const ayar = $('.cerezac');
+  const sec = (evet) => {
+    const onceki = oku(); try { localStorage.setItem(IZIN, JSON.stringify({ a: evet, t: Date.now() })); } catch { /* özel pencere */ }
+    bant.hidden = true; ayar.hidden = false; ayar.focus({ preventScroll: true });
+    if (evet) yukle(); else if (onceki?.a) { window[`ga-disable-${analiz.id}`] = true; window.gtag?.('consent', 'update', { analytics_storage: 'denied' }); sil(); location.reload(); }
+  };
+  for (const b of $$('[data-cerez]', bant)) b.addEventListener('click', () => sec(b.dataset.cerez === '1'));
+  ayar?.addEventListener('click', () => { bant.hidden = false; $('[data-cerez]', bant).focus(); });
+  const v = oku(); if (v) { ayar.hidden = false; if (v.a) yukle(); else sil(); } else bant.hidden = false;
+}
+
+/* ---- ziyaret sayacı: çerez bırakmaz; yalnız açılan sayfanın adresi ve gelinen sitenin adı gider ---- */
+const say = () => {
+  if (navigator.webdriver) return; let k = ''; try { k = new URL(document.referrer).host; } catch { /* doğrudan gelmiş */ }
+  navigator.sendBeacon?.(metin.sayac, new URLSearchParams({ yol: location.pathname, kaynak: k, utm: new URLSearchParams(location.search).get('utm_source') || '' }));
+};
+if (document.prerendering) document.addEventListener('prerenderingchange', say, { once: true }); else say();

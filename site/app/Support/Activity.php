@@ -61,6 +61,12 @@ class Activity
     {
         $isLocalized = fn ($v) => is_array($v) && (array_key_exists('tr', $v) || array_key_exists('en', $v));
 
+        // Google görünüşü: başlık ve açıklama ayrı satır
+        $isSeo = fn ($v) => is_array($v) && (array_key_exists('title', $v) || array_key_exists('description', $v));
+        if ($isSeo($old) || $isSeo($new)) {
+            return [...self::compare('Google başlığı', $old['title'] ?? null, $new['title'] ?? null), ...self::compare('Google açıklaması', $old['description'] ?? null, $new['description'] ?? null)];
+        }
+
         if ($isLocalized($old) || $isLocalized($new)) {
             $out = [];
             foreach (['tr' => 'Türkçe', 'en' => 'İngilizce'] as $code => $language) {

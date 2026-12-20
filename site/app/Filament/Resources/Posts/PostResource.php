@@ -5,8 +5,10 @@ namespace App\Filament\Resources\Posts;
 use App\Filament\Resources\Books\BookResource;
 use App\Filament\Support\BodyBuilder;
 use App\Filament\Support\MediaPicker;
+use App\Filament\Support\SeoFields;
 use App\Models\Post;
 use App\Models\PostCategory;
+use App\Support\Translation\Translator;
 use BackedEnum;
 use Filament\Actions\Action;
 use Filament\Actions\ActionGroup;
@@ -58,8 +60,8 @@ class PostResource extends Resource
             Grid::make(['default' => 1, 'xl' => 3])->schema([
                 Grid::make(1)->columnSpan(['xl' => 2])->schema([
                     Section::make('Yazı')->columns(2)->schema([
-                        TextInput::make('title.tr')->label('Başlık')->required()->maxLength(160), TextInput::make('title.en')->label('Başlık (İngilizce)')->maxLength(160)->helperText('Boşsa İngilizce sitede Türkçesi görünür.'),
-                        Textarea::make('excerpt.tr')->label('Özet')->rows(2)->maxLength(300)->helperText('Listede ve Google’da görünür. Boşsa yazının ilk cümleleri alınır.'), Textarea::make('excerpt.en')->label('Özet (İngilizce)')->rows(2)->maxLength(300),
+                        TextInput::make('title.tr')->label('Başlık')->required()->maxLength(160), TextInput::make('title.en')->label('Başlık (İngilizce)')->maxLength(Translator::limit(160))->helperText(Translator::HINT),
+                        Textarea::make('excerpt.tr')->label('Özet')->rows(2)->maxLength(300)->helperText('Listede ve Google’da görünür. Boşsa yazının ilk cümleleri alınır.'), Textarea::make('excerpt.en')->label('Özet (İngilizce)')->rows(2)->maxLength(Translator::limit(300)),
                     ]),
                     BodyBuilder::make(),
                 ]),
@@ -67,7 +69,7 @@ class PostResource extends Resource
                     Toggle::make('is_published')->label('Yayınla')->helperText('Kapalıyken yalnız siz görürsünüz.'),
                     DateTimePicker::make('published_at')->label('Yayın zamanı')->seconds(false)->displayFormat('d.m.Y H:i')->helperText('Boşsa hemen yayınlanır. İleri bir tarih seçerseniz yazı o an kendiliğinden görünür.'),
                     Select::make('post_category_id')->label('Kategori')->options($categories)->placeholder('Seçilmedi')
-                        ->createOptionForm([TextInput::make('name.tr')->label('Kategori adı')->required()->maxLength(80), TextInput::make('name.en')->label('İngilizce adı')->maxLength(80)])
+                        ->createOptionForm([TextInput::make('name.tr')->label('Kategori adı')->required()->maxLength(80), TextInput::make('name.en')->label('İngilizce adı')->maxLength(Translator::limit(80))])
                         ->createOptionUsing(fn (array $data) => PostCategory::create($data)->getKey()),
                     MediaPicker::make('cover_id')->label('Kapak görseli')->helperText('Yatay görsel iyi durur, en az 1200 piksel genişlik.'),
                     TextInput::make('author')->label('Yazan')->maxLength(120)->helperText('Boşsa ad görünmez.'),
@@ -75,6 +77,7 @@ class PostResource extends Resource
                     BookResource::slug('blog'),
                 ]),
             ]),
+            SeoFields::make(),
         ]);
     }
 

@@ -24,12 +24,15 @@ use App\Models\SceneVersion;
 use App\Models\Series;
 use App\Models\ShopClick;
 use App\Models\Subscriber;
+use App\Models\TranslationState;
 use App\Models\User;
 use App\Notifications\PasswordLink;
 use App\Policies\ContentPolicy;
 use App\Support\Activity;
 use App\Support\MediaStore;
 use App\Support\PageCache;
+use App\Support\Translation\Engine;
+use App\Support\Translation\Translator;
 use Filament\Auth\Notifications\ResetPassword;
 use Illuminate\Auth\Events\Failed;
 use Illuminate\Auth\Events\Login;
@@ -48,7 +51,12 @@ use Illuminate\Validation\Rules\Password;
 class AppServiceProvider extends ServiceProvider
 {
     /** Değişince sitedeki sayfaları etkilemeyen kayıtlar */
-    private const NOT_ON_SITE = [ActivityLog::class, ShopClick::class, User::class, FormSubmission::class, Subscriber::class, Newsletter::class, NewsletterDelivery::class];
+    private const NOT_ON_SITE = [ActivityLog::class, ShopClick::class, User::class, FormSubmission::class, Subscriber::class, Newsletter::class, NewsletterDelivery::class, TranslationState::class];
+
+    public function register(): void
+    {
+        $this->app->bind(Engine::class, fn ($app) => $app->make(config('ceviri.engine')));
+    }
 
     public function boot(): void
     {
@@ -77,6 +85,10 @@ class AppServiceProvider extends ServiceProvider
                 DB::afterCommit(fn () => PageCache::flush());
             }
         });
+
+        // Türkçesi değişen içerik çeviri sırasına girer
+        Event::listen(['eloquent.saved: *', 'eloquent.restored: *'], fn (string $event, array $data) => DB::afterCommit(fn () => Translator::note($data[0])) ?? null);
+        Event::listen('eloquent.forceDeleted: *', fn (string $event, array $data) => Translator::forget($data[0]));
 
         // Panelin şifre yenileme e-postası bizim postacıyla gider
         $this->app->bind(ResetPassword::class, PasswordLink::class);

@@ -31,5 +31,19 @@ Site `/` (Türkçe) ve `/en`; panel `/yonetim`. Testler: `php artisan test` (`de
 - Bülten gönderimi `App\Support\Mailing`: `bulten:gonder` her dakika sıradakileri saatlik sınıra göre yollar, kimseye iki kez gitmez.
 - Başvurular iki yıl, onaylanmayan bülten kayıtları otuz gün sonra silinir (`veri:temizle`).
 - Sunucuda kuyruk çalışmalı (`php artisan queue:work`): form bildirimi, otomatik cevap, şifre yenileme e-postası ve filigran yenileme buradan gider.
-- Sunucuda `php artisan schedule:run` her dakika çalışmalı (bülten gönderimi, çöp kutusu ve eski başvuru temizliği).
+- Sunucuda `php artisan schedule:run` her dakika çalışmalı (bülten gönderimi, otomatik çeviri, çöp kutusu ve eski başvuru temizliği).
 - İki adımlı giriş varsayılan olarak zorunludur; yalnız yerelde `PANEL_2FA_REQUIRED=false`.
+
+## Otomatik çeviri (TR → EN)
+- Program `ceviri/` içinde. Kurulum (Python 3.12 gerekir, ~380 MB yer): `python3.12 ceviri/kur.py /opt/ceviri`. Komut sonunda `.env` için `CEVIRI_PYTHON`, `CEVIRI_MODEL`, `CEVIRI_ISLEMCI` satırlarını yazar. Model resmi Helsinki-NLP dosyasından indirilir, sha256 ile denetlenir.
+- Model: Helsinki-NLP OPUS-MT tur-eng, lisansı CC-BY 4.0 (kaynak gösterilmeli; LICENSE ve README model klasöründe durur).
+- `ceviri:calistir` her dakika (zamanlayıcıdan) sıradakileri tek tek çevirir; `ceviri:esitle` her gece bütün içeriği gözden geçirir. Zamanlayıcı çalışmazsa panelin ana ekranında uyarı çıkar.
+- Çeviri sırasında bellek en çok ~450 MB. Motoru değiştirmek için `App\Support\Translation\Engine` arayüzünü yazan bir sınıf yapıp `config/ceviri.php` içinde göster.
+- Çevrilecek alanlar her modelin `translatable()` listesindedir; kuralların tek yeri `App\Support\Translation\Translator`.
+
+## İstatistik ve Google
+- Ziyaret sayacı `App\Support\Visits` (çerezsiz; günlük iz `visit_marks` ertesi gün `veri:temizle` ile silinir), rapor `VisitReport`.
+- Site haritası `/sitemap.xml`, `/robots.txt`, blog akışı `/blog/rss` kod içinden üretilir (`SeoController`); `public/robots.txt` olmamalı.
+- Yapısal bilgi (schema.org) `App\Support\Seo`. Adresi değişen kayıt için yönlendirme `App\Support\Redirects` (HasSlug kendiliğinden ekler).
+- Google Analytics yalnız panelde kimlik girilirse ve ziyaretçi izin verirse yüklenir (`resources/js/site.js`, Consent Mode v2). İzin verilmeden Google'a hiçbir şey gitmez.
+- Eski WordPress blogundan aktarma: panelde Blog yazıları → "Eski blogdan aktar" ya da `php artisan blog:aktar <adres>`. Yalnız `BlogImport::HOSTS` içindeki sitelerden okur, yazılar taslak gelir.

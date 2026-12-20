@@ -6,6 +6,7 @@ use App\Filament\Auth\EditProfile;
 use App\Filament\Auth\Login;
 use App\Filament\Auth\RequestPasswordReset;
 use App\Filament\Support\InitialsAvatar;
+use App\Filament\Support\TranslationNotice;
 use App\Http\Controllers\PanelController;
 use App\Http\Middleware\RequirePasswordChange;
 use Filament\Auth\MultiFactor\App\AppAuthentication;
@@ -20,6 +21,7 @@ use Filament\Panel;
 use Filament\PanelProvider;
 use Filament\Support\Colors\Color;
 use Filament\Support\Icons\Heroicon;
+use Filament\View\PanelsRenderHook;
 use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
 use Illuminate\Cookie\Middleware\EncryptCookies;
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
@@ -54,6 +56,7 @@ class AdminPanelProvider extends PanelProvider
                 'gray' => Color::Slate,
                 'warning' => Color::Amber,
             ])
+            ->renderHook(PanelsRenderHook::PAGE_START, TranslationNotice::show(...))
             ->sidebarCollapsibleOnDesktop()
             ->unsavedChangesAlerts()
             ->databaseTransactions()
@@ -61,6 +64,7 @@ class AdminPanelProvider extends PanelProvider
                 NavigationGroup::make('Kitaplar'),
                 NavigationGroup::make('İçerik'),
                 NavigationGroup::make('İletişim'),
+                NavigationGroup::make('Raporlar'),
                 NavigationGroup::make('Görünüm'),
                 NavigationGroup::make('Yönetim'),
             ])

@@ -3,8 +3,10 @@
 namespace App\Models;
 
 use App\Models\Concerns\HasLocales;
+use App\Models\Concerns\HasSeo;
 use App\Models\Concerns\HasSlug;
 use App\Models\Concerns\RecordsActivity;
+use App\Models\Concerns\Translates;
 use App\Models\Concerns\Trashable;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -16,11 +18,16 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 #[Fillable(['name', 'slug', 'description', 'color', 'is_published', 'sort'])]
 class Series extends Model
 {
-    use HasFactory, HasLocales, HasSlug, RecordsActivity, Trashable;
+    use HasFactory, HasLocales, HasSeo, HasSlug, RecordsActivity, Translates, Trashable;
 
     protected $table = 'series';
 
     protected $casts = ['description' => 'array', 'is_published' => 'boolean'];
+
+    public static function translatable(): array
+    {
+        return ['description', 'seo'];
+    }
 
     protected static function booted(): void
     {
@@ -48,7 +55,7 @@ class Series extends Model
 
     public static function activityFields(): array
     {
-        return ['name' => 'Ad', 'description' => 'Tanıtım', 'color' => 'Renk', 'is_published' => 'Yayında', 'slug' => 'Adres'];
+        return ['seo' => 'Google görünüşü', 'name' => 'Ad', 'description' => 'Tanıtım', 'color' => 'Renk', 'is_published' => 'Yayında', 'slug' => 'Adres'];
     }
 
     public static function trashLabel(): string

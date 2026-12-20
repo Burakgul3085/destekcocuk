@@ -4,8 +4,10 @@ namespace App\Models;
 
 use App\Models\Concerns\HasComments;
 use App\Models\Concerns\HasLocales;
+use App\Models\Concerns\HasSeo;
 use App\Models\Concerns\HasSlug;
 use App\Models\Concerns\RecordsActivity;
+use App\Models\Concerns\Translates;
 use App\Models\Concerns\Trashable;
 use App\Support\Settings;
 use App\Support\Theme;
@@ -23,12 +25,17 @@ use Illuminate\Support\Facades\URL;
 #[Fillable(['title', 'title_en', 'slug', 'description', 'series_id', 'series_no', 'color', 'released_on', 'is_published'])]
 class Book extends Model
 {
-    use HasComments, HasFactory, HasLocales, HasSlug, RecordsActivity, Trashable;
+    use HasComments, HasFactory, HasLocales, HasSeo, HasSlug, RecordsActivity, Translates, Trashable;
 
     /** Kart ve listelerde gereken ilişkiler */
     public const CARD = ['visibleEditions.front', 'authors', 'ageGroups'];
 
     protected $casts = ['description' => 'array', 'released_on' => 'date', 'is_published' => 'boolean'];
+
+    public static function translatable(): array
+    {
+        return ['description', 'seo'];
+    }
 
     protected static function booted(): void
     {
@@ -144,7 +151,7 @@ class Book extends Model
 
     public static function activityFields(): array
     {
-        return [
+        return ['seo' => 'Google görünüşü',
             'title' => 'Ad', 'title_en' => 'İngilizce adı', 'description' => 'Tanıtım', 'series_no' => 'Serideki sırası', 'color' => 'Renk',
             'released_on' => 'Çıkış tarihi', 'is_published' => 'Yayında', 'slug' => 'Adres',
         ];

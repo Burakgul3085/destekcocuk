@@ -8,6 +8,7 @@ use App\Models\Form;
 use App\Support\FormFields;
 use App\Support\Postman;
 use App\Support\Settings;
+use App\Support\Translation\Translator;
 use BackedEnum;
 use Filament\Actions\Action;
 use Filament\Actions\ActionGroup;
@@ -61,26 +62,26 @@ class FormResource extends Resource
             Section::make('Form')->columns(2)->schema([
                 TextInput::make('name')->label('Formun adı')->required()->maxLength(120)->helperText('Yalnız panelde ve bildirim e-postasının konusunda görünür.'),
                 Toggle::make('is_open')->label('Form açık')->default(true)->inline(false)->helperText('Kapatınca sitede görünmez.'),
-                TextInput::make('title.tr')->label('Başlık')->maxLength(120), TextInput::make('title.en')->label('Başlık (İngilizce)')->maxLength(120)->helperText('Boşsa İngilizce sitede Türkçesi görünür.'),
-                Textarea::make('text.tr')->label('Başlığın altındaki yazı')->rows(2)->maxLength(600), Textarea::make('text.en')->label('Başlığın altındaki yazı (İngilizce)')->rows(2)->maxLength(600),
+                TextInput::make('title.tr')->label('Başlık')->maxLength(120), TextInput::make('title.en')->label('Başlık (İngilizce)')->maxLength(Translator::limit(120))->helperText(Translator::HINT),
+                Textarea::make('text.tr')->label('Başlığın altındaki yazı')->rows(2)->maxLength(600), Textarea::make('text.en')->label('Başlığın altındaki yazı (İngilizce)')->rows(2)->maxLength(Translator::limit(600)),
             ]),
             Section::make('Sorular')->description('Formun altında “18 yaşından büyüğüm” kutusu kendiliğinden durur; çocuklardan bilgi almamak için kaldırılamaz.')->schema([
                 Repeater::make('fields')->hiddenLabel()->addActionLabel('Soru ekle')->minItems(1)->maxItems(40)->defaultItems(1)->collapsed(fn (string $operation) => $operation === 'edit')->cloneable()->reorderableWithButtons()->columns(2)
                     ->itemLabel(fn (array $state) => ($state['label']['tr'] ?? null) ? $state['label']['tr'].' ('.Str::before(FormFields::TYPES[$state['type'] ?? ''] ?? '', ' (').')' : 'Yeni soru')
                     ->schema([
                         Hidden::make('id'),
-                        TextInput::make('label.tr')->label('Soru')->required()->maxLength(300)->live(onBlur: true), TextInput::make('label.en')->label('Soru (İngilizce)')->maxLength(300),
+                        TextInput::make('label.tr')->label('Soru')->required()->maxLength(300)->live(onBlur: true), TextInput::make('label.en')->label('Soru (İngilizce)')->maxLength(Translator::limit(300)),
                         Select::make('type')->label('Cevap türü')->options(FormFields::TYPES)->default('metin')->required()->live()->selectablePlaceholder(false),
                         Grid::make(2)->columnSpan(1)->schema([Toggle::make('required')->label('Zorunlu')->inline(false), Toggle::make('half')->label('Yarım genişlik')->inline(false)]),
                         Repeater::make('options')->label('Seçenekler')->visible($choice)->required($choice)->minItems(1)->maxItems(60)->defaultItems(2)->addActionLabel('Seçenek ekle')->columnSpanFull()->compact()->table([TableColumn::make('Seçenek'), TableColumn::make('İngilizcesi')])->schema([
                             TextInput::make('tr')->label('Seçenek')->required()->maxLength(160), TextInput::make('en')->label('İngilizcesi')->maxLength(160),
                         ]),
-                        TextInput::make('help.tr')->label('Altındaki açıklama')->maxLength(300), TextInput::make('help.en')->label('Altındaki açıklama (İngilizce)')->maxLength(300),
+                        TextInput::make('help.tr')->label('Altındaki açıklama')->maxLength(300), TextInput::make('help.en')->label('Altındaki açıklama (İngilizce)')->maxLength(Translator::limit(300)),
                     ]),
             ]),
             Section::make('Gönderince')->columns(2)->schema([
-                TextInput::make('button.tr')->label('Düğmenin yazısı')->maxLength(40)->placeholder('Gönder'), TextInput::make('button.en')->label('Düğmenin yazısı (İngilizce)')->maxLength(40)->placeholder('Send'),
-                Textarea::make('success.tr')->label('Teşekkür yazısı')->rows(2)->maxLength(400), Textarea::make('success.en')->label('Teşekkür yazısı (İngilizce)')->rows(2)->maxLength(400),
+                TextInput::make('button.tr')->label('Düğmenin yazısı')->maxLength(40)->placeholder('Gönder'), TextInput::make('button.en')->label('Düğmenin yazısı (İngilizce)')->maxLength(Translator::limit(40))->placeholder('Send'),
+                Textarea::make('success.tr')->label('Teşekkür yazısı')->rows(2)->maxLength(400), Textarea::make('success.en')->label('Teşekkür yazısı (İngilizce)')->rows(2)->maxLength(Translator::limit(400)),
             ]),
             Section::make('Yayınevine bildirim')->schema([
                 TagsInput::make('notify')->label('Yeni başvuru gelince kime e-posta gitsin?')->placeholder('Adresi yazıp Enter’a basın')->nestedRecursiveRules(['email', 'max:190'])->trim()
@@ -89,8 +90,8 @@ class FormResource extends Resource
             Section::make('Otomatik cevap')->description('Formu dolduran kişiye hemen giden e-posta. Formda “E-posta” türünde bir soru olmalı.')->columns(2)->schema([
                 Toggle::make('reply_on')->label('Otomatik cevap gönder')->live()->columnSpanFull(),
                 ...array_map(fn ($field) => $field->visible(fn (Get $get) => (bool) $get('reply_on')), [
-                    TextInput::make('reply_subject.tr')->label('Konu')->required()->maxLength(160), TextInput::make('reply_subject.en')->label('Konu (İngilizce)')->maxLength(160),
-                    Textarea::make('reply_body.tr')->label('Metin')->required()->rows(7)->maxLength(4000)->helperText('{ad} yazdığınız yere kişinin ilk kısa yazı sorusuna verdiği cevap, yani adı gelir.'), Textarea::make('reply_body.en')->label('Metin (İngilizce)')->rows(7)->maxLength(4000),
+                    TextInput::make('reply_subject.tr')->label('Konu')->required()->maxLength(160), TextInput::make('reply_subject.en')->label('Konu (İngilizce)')->maxLength(Translator::limit(160)),
+                    Textarea::make('reply_body.tr')->label('Metin')->required()->rows(7)->maxLength(4000)->helperText('{ad} yazdığınız yere kişinin ilk kısa yazı sorusuna verdiği cevap, yani adı gelir.'), Textarea::make('reply_body.en')->label('Metin (İngilizce)')->rows(7)->maxLength(Translator::limit(4000)),
                 ]),
             ]),
         ]);

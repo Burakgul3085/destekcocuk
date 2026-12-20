@@ -2,7 +2,7 @@
     use App\Support\Theme;
     $tones = Theme::tones($post->cover?->color);
 @endphp
-<x-site :title="$post->label()" :description="$post->summary()" :image="$post->cover?->url(960)" class="yazisayfa" :index="! $draft" :style="Theme::toneCss($tones)">
+<x-site :title="$post->label()" :description="$post->summary()" :image="$post->cover?->url(960)" class="yazisayfa" :index="! $draft" :seo="$post" type="article" :schema="[App\Support\Seo::post($post), App\Support\Seo::breadcrumbs(array_filter([t('menu.posts') => lroute('posts.index'), $post->category?->label() => $post->category ? lroute('posts.category', $post->category->slug) : null, $post->label() => lroute('posts.show', $post->slug)]))]" :style="Theme::toneCss($tones)">
     @if ($draft)<p class="taslak">{{ t('blog.taslak') }}</p>@endif
     <article class="yazisi">
         <header>

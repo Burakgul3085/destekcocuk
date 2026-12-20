@@ -1,11 +1,14 @@
 <?php
 
+use App\Http\Middleware\NoSessionForVisitors;
 use App\Http\Middleware\SecurityHeaders;
 use App\Http\Middleware\SetLocale;
+use App\Support\Redirects;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\Request;
+use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -14,9 +17,15 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        $middleware->append([SecurityHeaders::class, SetLocale::class]);
+        $middleware->append([SecurityHeaders::class, SetLocale::class, NoSessionForVisitors::class]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
+        // Adresi değişmiş sayfaya eski adresten gelen, yeni adrese gider
+        $exceptions->render(function (NotFoundHttpException $e, Request $request) {
+            if ($request->isMethod('GET') && ! $request->is('yonetim*', 'livewire*') && ($to = Redirects::find($request))) {
+                return redirect($to, 301);
+            }
+        });
         $exceptions->shouldRenderJsonWhen(
             fn (Request $request) => $request->is('api/*') || $request->expectsJson(),
         );

@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Models\Concerns\HasLocales;
 use App\Models\Concerns\RecordsActivity;
+use App\Models\Concerns\Translates;
 use App\Models\Concerns\Trashable;
 use App\Support\FormFields;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -16,11 +17,16 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 #[Fillable(['name', 'title', 'text', 'fields', 'button', 'success', 'notify', 'reply_on', 'reply_subject', 'reply_body', 'is_open'])]
 class Form extends Model
 {
-    use HasLocales, RecordsActivity, Trashable;
+    use HasLocales, RecordsActivity, Translates, Trashable;
 
     protected $attributes = ['is_open' => true, 'reply_on' => false];
 
     protected $casts = ['title' => 'array', 'text' => 'array', 'fields' => 'array', 'button' => 'array', 'success' => 'array', 'notify' => 'array', 'reply_on' => 'boolean', 'reply_subject' => 'array', 'reply_body' => 'array', 'is_open' => 'boolean'];
+
+    public static function translatable(): array
+    {
+        return ['title', 'text', 'fields', 'button', 'success', 'reply_subject', 'reply_body'];
+    }
 
     protected static function booted(): void
     {

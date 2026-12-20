@@ -7,7 +7,7 @@
     $mm = fn ($v) => rtrim(rtrim(number_format($v / 10, 1, app()->getLocale() === 'en' ? '.' : ',', ''), '0'), ',.');
     $texts = App\Support\Viewer::texts();
 @endphp
-<x-site :title="$title" :description="$chosen->description ?: $book->localized('description')" :image="$chosen->front?->url(960)" class="detay" script="resources/js/kitap.js" :index="! $draft"
+<x-site :title="$title" :description="$chosen->description ?: $book->localized('description')" :image="$chosen->front?->url(960)" class="detay" script="resources/js/kitap.js" :index="! $draft" :seo="$book" type="book" :schema="[App\Support\Seo::book($book, $chosen), App\Support\Seo::breadcrumbs([t('menu.books') => lroute('books.index'), $title => lroute('books.show', $book->slug)])]"
     :style="App\Support\Theme::toneCss($tones)">
     @if ($draft)<p class="taslak">{{ t('kitap.taslak') }}</p>@endif
     <div class="oyun">

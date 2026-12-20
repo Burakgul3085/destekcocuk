@@ -1,6 +1,0 @@
-User-agent: *
-Disallow: /yonetim
-Disallow: /git/
-Disallow: /en/git/
-Disallow: /ara
-Disallow: /en/search

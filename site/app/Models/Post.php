@@ -4,8 +4,10 @@ namespace App\Models;
 
 use App\Models\Concerns\HasComments;
 use App\Models\Concerns\HasLocales;
+use App\Models\Concerns\HasSeo;
 use App\Models\Concerns\HasSlug;
 use App\Models\Concerns\RecordsActivity;
+use App\Models\Concerns\Translates;
 use App\Models\Concerns\Trashable;
 use App\Support\Blocks;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -16,12 +18,17 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Str;
 
-#[Fillable(['title', 'slug', 'excerpt', 'body', 'post_category_id', 'cover_id', 'author', 'is_published', 'published_at', 'comments_open'])]
+#[Fillable(['title', 'slug', 'excerpt', 'body', 'post_category_id', 'cover_id', 'author', 'is_published', 'published_at', 'comments_open', 'source'])]
 class Post extends Model
 {
-    use HasComments, HasLocales, HasSlug, RecordsActivity, Trashable;
+    use HasComments, HasLocales, HasSeo, HasSlug, RecordsActivity, Translates, Trashable;
 
     protected $casts = ['title' => 'array', 'excerpt' => 'array', 'body' => 'array', 'is_published' => 'boolean', 'published_at' => 'datetime', 'comments_open' => 'boolean'];
+
+    public static function translatable(): array
+    {
+        return ['title', 'excerpt', 'body', 'seo'];
+    }
 
     protected static function booted(): void
     {
@@ -97,7 +104,7 @@ class Post extends Model
 
     public static function activityFields(): array
     {
-        return [
+        return ['seo' => 'Google görünüşü',
             'title' => 'Başlık', 'excerpt' => 'Özet', 'body' => 'Yazı', 'author' => 'Yazan', 'cover_id' => 'Kapak görseli', 'is_published' => 'Yayında',
             'published_at' => 'Yayın zamanı', 'comments_open' => 'Yoruma açık', 'slug' => 'Adres',
         ];

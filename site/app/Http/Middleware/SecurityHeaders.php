@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Support\Settings;
 use Closure;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Vite;
@@ -20,8 +21,14 @@ class SecurityHeaders
             ? "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; worker-src 'self' blob:"
             : "default-src 'self'; script-src 'self' 'nonce-{$nonce}'; style-src 'self' 'nonce-{$nonce}'; style-src-attr 'unsafe-inline'; img-src 'self' data:; font-src 'self'";
 
+        // Google Analytics girildiyse yalnız onun adreslerine izin verilir; ziyaretçi izin vermezse dosyası hiç yüklenmez
+        $google = ! $isPanel && Settings::get('stats.ga') ? ' https://www.googletagmanager.com https://*.google-analytics.com https://*.analytics.google.com' : '';
+        if ($google) {
+            $csp = str_replace(["script-src 'self'", "img-src 'self' data:"], ["script-src 'self' https://www.googletagmanager.com", "img-src 'self' data:{$google}"], $csp);
+        }
+
         $headers = [
-            'Content-Security-Policy' => "{$csp}; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'",
+            'Content-Security-Policy' => "{$csp}; connect-src 'self'{$google}; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'",
             'X-Content-Type-Options' => 'nosniff',
             'X-Frame-Options' => 'DENY',
             'Referrer-Policy' => 'strict-origin-when-cross-origin',

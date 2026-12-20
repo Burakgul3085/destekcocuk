@@ -3,9 +3,12 @@
 namespace App\Models;
 
 use App\Models\Concerns\HasLocales;
+use App\Models\Concerns\HasSeo;
 use App\Models\Concerns\HasSlug;
 use App\Models\Concerns\RecordsActivity;
+use App\Models\Concerns\Translates;
 use App\Models\Concerns\Trashable;
+use App\Support\Translation\Pronouns;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
@@ -15,12 +18,30 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 
 /** Yazar, çizer, çevirmen. Profil sayfası kişi bazında açılıp kapanır. */
-#[Fillable(['name', 'slug', 'photo_id', 'bio', 'quote', 'has_profile'])]
+#[Fillable(['name', 'slug', 'photo_id', 'bio', 'quote', 'pronoun', 'has_profile'])]
 class Person extends Model
 {
-    use HasFactory, HasLocales, HasSlug, RecordsActivity, Trashable;
+    use HasFactory, HasLocales, HasSeo, HasSlug, RecordsActivity, Translates, Trashable;
 
     protected $casts = ['bio' => 'array', 'quote' => 'array', 'has_profile' => 'boolean'];
+
+    public static function translatable(): array
+    {
+        return ['bio', 'quote', 'seo'];
+    }
+
+    /** Gerçek bir kişi yanlış anılmasın: he mi she mi olduğu panelde seçilmeden çeviri siteye konmaz */
+    public function adaptTranslation(string $english): array
+    {
+        $fitted = Pronouns::fit($english, $this->pronoun);
+
+        return [$fitted, $fitted === null ? 'İngilizcede “he” mi “she” mi yazılacağını kişinin sayfasından seçin.' : null];
+    }
+
+    public function translationOutdated(): bool
+    {
+        return $this->wasChanged('pronoun');
+    }
 
     public function photo(): BelongsTo
     {
@@ -58,7 +79,7 @@ class Person extends Model
 
     public static function activityFields(): array
     {
-        return ['name' => 'Ad soyad', 'photo_id' => 'Fotoğraf', 'bio' => 'Biyografi', 'quote' => 'Kısa söz', 'has_profile' => 'Profil sayfası', 'slug' => 'Adres'];
+        return ['seo' => 'Google görünüşü', 'name' => 'Ad soyad', 'photo_id' => 'Fotoğraf', 'bio' => 'Biyografi', 'quote' => 'Kısa söz', 'pronoun' => 'İngilizcede anılışı', 'has_profile' => 'Profil sayfası', 'slug' => 'Adres'];
     }
 
     public static function trashLabel(): string

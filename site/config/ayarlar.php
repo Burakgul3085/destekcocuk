@@ -37,6 +37,15 @@ return [
 
     'comments.books' => ['label' => 'Kitap sayfalarında yorum', 'default' => true],
 
+    'seo.indexing' => ['label' => 'Google’da görünsün', 'default' => true],
+    'seo.verify' => ['label' => 'Search Console doğrulama kodu', 'default' => null],
+    'seo.image' => ['label' => 'Paylaşım görseli', 'default' => null, 'model' => Media::class],
+    'stats.ga' => ['label' => 'Google Analytics ölçüm kimliği', 'default' => null],
+    'stats.cookie_page' => ['label' => 'Çerez politikası sayfası', 'default' => null, 'model' => Page::class],
+
+    'translation.on' => ['label' => 'Otomatik çeviri', 'default' => true],
+    'translation.words' => ['label' => 'Çeviri sözlüğü', 'default' => [['tr' => 'Destek Çocuk', 'en' => 'Destek Çocuk'], ['tr' => 'Destek Dükkan', 'en' => 'Destek Dükkan'], ['tr' => 'Destek Medya Grubu', 'en' => 'Destek Media Group']]],
+
     'preview.watermark' => ['label' => 'Filigran', 'default' => true],
     'preview.watermark_image' => ['label' => 'Filigran görseli', 'default' => null],
     'preview.watermark_opacity' => ['label' => 'Filigran belirginliği', 'default' => 16],

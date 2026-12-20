@@ -6,6 +6,7 @@ use App\Enums\Binding;
 use App\Enums\Stock;
 use App\Filament\Support\LinkPicker;
 use App\Filament\Support\MediaPicker;
+use App\Filament\Support\SeoFields;
 use App\Filament\Support\ShopFields;
 use App\Models\AgeGroup;
 use App\Models\Book;
@@ -14,6 +15,7 @@ use App\Models\Genre;
 use App\Models\Person;
 use App\Models\Series;
 use App\Support\Languages;
+use App\Support\Translation\Translator;
 use BackedEnum;
 use Filament\Actions\Action;
 use Filament\Actions\ActionGroup;
@@ -74,7 +76,7 @@ class BookResource extends Resource
                 TextInput::make('title')->label('Kitabın adı')->required()->maxLength(250),
                 TextInput::make('title_en')->label('İngilizce adı')->maxLength(250)->helperText('Boşsa İngilizce sitede Türkçe adı görünür.'),
                 Textarea::make('description.tr')->label('Tanıtım yazısı')->rows(7)->maxLength(6000)->helperText('Paragraf ayırmak için bir satır boş bırakın.'),
-                Textarea::make('description.en')->label('Tanıtım yazısı (İngilizce)')->rows(7)->maxLength(6000)->helperText('Boşsa İngilizce sitede Türkçesi görünür.'),
+                Textarea::make('description.en')->label('Tanıtım yazısı (İngilizce)')->rows(7)->maxLength(Translator::limit(6000))->helperText(Translator::HINT),
                 self::people('authors', 'Yazar'),
                 self::people('illustrators', 'Çizer'),
                 LinkPicker::make('ageGroups', 'Yaş grubu', AgeGroup::class),
@@ -98,6 +100,7 @@ class BookResource extends Resource
                 ColorPicker::make('color')->label('Sayfa rengi')->hex()->regex('/^#[0-9a-fA-F]{6}$/')->validationMessages(['regex' => 'Rengi #3DA5B8 biçiminde yazın.'])->helperText('Boşsa renk kapaktan alınır.'),
                 self::slug('kitaplar'),
             ]),
+            SeoFields::make(),
         ]);
     }
 
@@ -143,7 +146,7 @@ class BookResource extends Resource
     public static function slug(string $path): TextInput
     {
         return TextInput::make('slug')->label('Sayfa adresi')->prefix("/{$path}/")->maxLength(200)->regex('/^[a-z0-9]+(-[a-z0-9]+)*$/')->unique(ignoreRecord: true)->visibleOn('edit')->required()
-            ->validationMessages(['regex' => 'Yalnız küçük harf, rakam ve tire kullanın.'])->helperText('Değişirse eski bağlantılar çalışmaz.');
+            ->validationMessages(['regex' => 'Yalnız küçük harf, rakam ve tire kullanın.'])->helperText('Değiştirirseniz eski adrese gelenler yeni adrese gönderilir.');
     }
 
     public static function table(Table $table): Table

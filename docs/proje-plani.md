@@ -52,7 +52,7 @@ Kurallar `kararlar.md` dosyasında. Bu dosya neyi, nasıl ve hangi sırayla yapa
 3. Kitaplar: baskılar, seri, set, filtre, detay, önizleme, Satın Al raporu. (Yapıldı, 2026-12-20.)
 4. İçerik: ana sayfa ve sahne düzenleyici, blog, yorum, kişiler, sayfalar, menüler. (Yapıldı, 2026-12-20. Ana sayfadaki toplu alım ve bülten bölümleri 5. adımda eklendi.)
 5. İletişim: formlar, toplu alım, otomatik cevap, bülten, e-posta ayarları. (Yapıldı, 2026-12-20. Panelde şifre sıfırlama da eklendi. Gerçek bir posta hesabıyla gönderim, hesap girilince denenecek.)
-6. İstatistik, otomatik çeviri, SEO, blog taşıma.
+6. İstatistik, otomatik çeviri, SEO, blog taşıma. (Yapıldı, 2026-12-21. Eski yazıların hangilerinin taşınacağı kullanıcı onayını bekliyor.)
 7. Son denetim: güvenlik, hız, telefon/tablet/tarayıcı testleri, gerçek dosyalar.
 8. Sunucuya kurulum, yedek, yayın.
 

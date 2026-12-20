@@ -36,15 +36,12 @@ class Shop
 
     public static function record(Request $request, Edition|BookSet $product): void
     {
-        $agent = (string) $request->userAgent();
-        $isRobot = $agent === '' || preg_match('/bot|crawl|spider|slurp|preview|facebookexternalhit|curl|wget|python|monitor/i', $agent);
-
-        if ($isRobot || str_contains((string) $request->header('Sec-Purpose', $request->header('Purpose')), 'prefetch')) {
+        if (Robots::is($request)) {
             return;
         }
 
         // Aynı kişinin art arda basması tek sayılır. Anahtar yarım dakika sonra silinir, kimlik bilgisi saklanmaz.
-        $key = 'tik:'.hash('sha256', implode('|', [$request->ip(), $agent, $product::shopType(), $product->getKey()]));
+        $key = 'tik:'.hash('sha256', implode('|', [$request->ip(), $request->userAgent(), $product::shopType(), $product->getKey()]));
         if (! Cache::add($key, 1, 30)) {
             return;
         }

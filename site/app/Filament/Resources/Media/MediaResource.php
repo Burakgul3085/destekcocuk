@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\Media;
 
 use App\Models\Media;
+use App\Support\Translation\Translator;
 use BackedEnum;
 use Filament\Actions\Action;
 use Filament\Actions\ActionGroup;
@@ -47,7 +48,7 @@ class MediaResource extends Resource
         return $schema->columns(1)->components([
             TextInput::make('name')->label('Ad')->required()->maxLength(200)->helperText('Yalnız panelde aramak için.'),
             TextInput::make('alt.tr')->label('Açıklama (Türkçe)')->maxLength(250)->helperText('Görme engelli ziyaretçilere okunur, arama motorları da kullanır.'),
-            TextInput::make('alt.en')->label('Açıklama (İngilizce)')->maxLength(250),
+            TextInput::make('alt.en')->label('Açıklama (İngilizce)')->maxLength(Translator::limit(250)),
         ]);
     }
 

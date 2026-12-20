@@ -3,9 +3,11 @@
 namespace App\Models;
 
 use App\Models\Concerns\HasLocales;
+use App\Models\Concerns\HasSeo;
 use App\Models\Concerns\HasSlug;
 use App\Models\Concerns\RecordsActivity;
 use App\Models\Concerns\SoldInShop;
+use App\Models\Concerns\Translates;
 use App\Models\Concerns\Trashable;
 use App\Support\Theme;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -20,11 +22,16 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 #[Fillable(['name', 'name_en', 'slug', 'description', 'isbn', 'price', 'list_price', 'stock', 'shop_url', 'cover_id', 'color', 'is_published', 'sort'])]
 class BookSet extends Model
 {
-    use HasFactory, HasLocales, HasSlug, RecordsActivity, SoldInShop, Trashable;
+    use HasFactory, HasLocales, HasSeo, HasSlug, RecordsActivity, SoldInShop, Translates, Trashable;
 
     protected $casts = ['description' => 'array', 'is_published' => 'boolean'];
 
     protected $attributes = ['stock' => 'in_stock'];
+
+    public static function translatable(): array
+    {
+        return ['description', 'seo'];
+    }
 
     protected static function booted(): void
     {
@@ -77,7 +84,7 @@ class BookSet extends Model
 
     public static function activityFields(): array
     {
-        return ['name' => 'Ad', 'name_en' => 'İngilizce adı', 'description' => 'Tanıtım', ...self::shopFields(), 'cover_id' => 'Görsel', 'color' => 'Renk', 'is_published' => 'Yayında', 'slug' => 'Adres'];
+        return ['seo' => 'Google görünüşü', 'name' => 'Ad', 'name_en' => 'İngilizce adı', 'description' => 'Tanıtım', ...self::shopFields(), 'cover_id' => 'Görsel', 'color' => 'Renk', 'is_published' => 'Yayında', 'slug' => 'Adres'];
     }
 
     public static function trashLabel(): string

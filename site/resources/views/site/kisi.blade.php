@@ -4,7 +4,7 @@
     $bio = $person->localized('bio');
     $roles = $shelves->keys()->map(fn ($k) => t(['yazdi' => 'kisi.yazar', 'cizdi' => 'kisi.cizer', 'cevirdi' => 'kisi.cevirmen'][$k]))->join(', ');
 @endphp
-<x-site :title="$person->name" :description="$bio ?: $person->name.', '.$roles" :image="$person->photo?->url(960)" class="kisisayfa" :style="Theme::toneCss($tones)">
+<x-site :title="$person->name" :description="$bio ?: $person->name.', '.$roles" :image="$person->photo?->url(960)" :seo="$person" type="profile" :schema="[App\Support\Seo::person($person), App\Support\Seo::breadcrumbs([t('menu.people') => lroute('people.index'), $person->name => lroute('people.show', $person->slug)])]" class="kisisayfa" :style="Theme::toneCss($tones)">
     <section class="kisibas">
         <div @class(['pencere', 'foto' => $person->photo])>@if ($person->photo)<img src="{{ $person->photo->url(960) }}" alt="{{ $person->name }}" width="{{ $person->photo->width }}" height="{{ $person->photo->height }}">@else<img src="/gorsel/sahne/{{ ['ordek', 'tilki', 'ayi', 'baykus'][$person->id % 4] }}.webp" alt="" width="460" height="560">@endif</div>
         <div>

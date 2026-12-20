@@ -1,5 +1,5 @@
 @php($tones = $set->tones())
-<x-site :title="$set->label()" :description="$set->localized('description')" :image="$set->cover?->url(960)" class="detay" :style="App\Support\Theme::toneCss($tones)">
+<x-site :title="$set->label()" :description="$set->localized('description')" :image="$set->cover?->url(960)" :seo="$set" :schema="[App\Support\Seo::set($set), App\Support\Seo::breadcrumbs([t('menu.sets') => lroute('sets.index'), $set->label() => lroute('sets.show', $set->slug)])]" class="detay" :style="App\Support\Theme::toneCss($tones)">
     <div class="oyun">
         <x-kontur/>
         <div class="setgorsel buyuk-gorsel">@if ($set->cover)<img src="{{ $set->cover->url(1600) }}" alt="" width="{{ $set->cover->width }}" height="{{ $set->cover->height }}">@elseif ($set->books->isNotEmpty())<x-yelpaze :books="$set->books"/>@endif</div>

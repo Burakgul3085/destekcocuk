@@ -3,11 +3,14 @@
 namespace App\Support;
 
 use App\Enums\NewsletterStatus;
+use App\Enums\TranslationStatus;
 use App\Models\Form;
 use App\Models\FormSubmission;
 use App\Models\MailAccount;
 use App\Models\Newsletter;
+use App\Models\TranslationState;
 use App\Models\User;
+use App\Support\Translation\Translator;
 use Illuminate\Support\Facades\Cache;
 
 /** Panelin başında görünen uyarılar: e-postalar gidiyor mu, arka plan işleri çalışıyor mu? */
@@ -45,6 +48,13 @@ class Health
         }
         if (Newsletter::where('status', NewsletterStatus::Sending)->exists() && ! self::schedulerRuns()) {
             $out[] = ['Bülten ilerlemiyor', 'Sunucudaki zamanlayıcı çalışmıyor. Siteyi kuran kişiye haber verin.'];
+        }
+        if (Translator::enabled() && TranslationState::whereIn('status', [TranslationStatus::Waiting, TranslationStatus::Failed])->exists()) {
+            if ($problem = Translator::problem()) {
+                $out[] = ['Otomatik çeviri çalışmıyor', "{$problem} Türkçe içerik etkilenmez; İngilizcesini elle yazabilirsiniz. Siteyi kuran kişiye haber verin."];
+            } elseif (TranslationState::where('status', TranslationStatus::Waiting)->where('updated_at', '<', now()->subMinutes(30))->whereNull('retry_at')->exists() && ! self::schedulerRuns()) {
+                $out[] = ['Çeviriler sırada bekliyor', 'Sunucudaki zamanlayıcı çalışmıyor. Siteyi kuran kişiye haber verin.'];
+            }
         }
 
         return $out;

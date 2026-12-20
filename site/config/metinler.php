@@ -14,6 +14,13 @@ return [
     'genel.icerige_gec' => $m('Genel', 'Klavye kullanıcıları için atlama bağlantısı', 'İçeriğe geç', 'Skip to content'),
     'genel.dil' => $m('Genel', 'Dil bağlantısının okunuşu', 'Siteyi İngilizce göster', 'Show the site in Turkish'),
 
+    'cerez.baslik' => $m('Çerez izni', 'Başlık', 'Çerez tercihiniz', 'Your cookie choice'),
+    'cerez.metin' => $m('Çerez izni', 'Açıklama', 'Siteyi nasıl kullandığınızı anlamak için Google Analytics çerezlerini kullanmak istiyoruz. İzin vermezseniz site aynı şekilde çalışır.', 'We would like to use Google Analytics cookies to understand how the site is used. If you decline, the site works just the same.'),
+    'cerez.kabul' => $m('Çerez izni', 'İzin düğmesi', 'İzin ver', 'Allow'),
+    'cerez.red' => $m('Çerez izni', 'Ret düğmesi', 'İzin verme', 'Decline'),
+    'cerez.politika' => $m('Çerez izni', 'Politika bağlantısı', 'Çerez politikası', 'Cookie policy'),
+    'cerez.ayar' => $m('Çerez izni', 'Sitenin altındaki bağlantı', 'Çerez tercihleri', 'Cookie preferences'),
+
     'genel.kapat' => $m('Genel', 'Kapat düğmesi', 'Kapat', 'Close'),
     'hareket.durdur' => $m('Genel', 'Hareketi durdurma düğmesi', 'Hareketi durdur', 'Stop motion'),
     'hareket.baslat' => $m('Genel', 'Hareketi başlatma düğmesi', 'Hareketi başlat', 'Start motion'),

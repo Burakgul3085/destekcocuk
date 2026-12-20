@@ -3,8 +3,10 @@
 namespace App\Models;
 
 use App\Models\Concerns\HasLocales;
+use App\Models\Concerns\HasSeo;
 use App\Models\Concerns\HasSlug;
 use App\Models\Concerns\RecordsActivity;
+use App\Models\Concerns\Translates;
 use App\Models\Concerns\Trashable;
 use App\Support\Blocks;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -14,13 +16,13 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\URL;
 
 /** Hakkımızda, KVKK, çerez politikası gibi panelden yazılan sayfalar */
-#[Fillable(['title', 'slug', 'description', 'body', 'is_published'])]
+#[Fillable(['title', 'slug', 'description', 'body', 'is_published', 'auto_translate'])]
 class Page extends Model
 {
-    use HasLocales, HasSlug, RecordsActivity, Trashable;
+    use HasLocales, HasSeo, HasSlug, RecordsActivity, Translates, Trashable;
 
     /** Sitenin ve panelin kullandığı adresler */
-    public const RESERVED = ['kitaplar', 'books', 'seriler', 'series', 'setler', 'sets', 'yazarlar-cizerler', 'authors', 'blog', 'ara', 'search', 'git', 'yorum', 'en', 'tr', 'yonetim', 'livewire', 'up', 'storage', 'build', 'gorsel', 'toplu-alim', 'iletisim', 'contact', 'bulk-orders', 'bulten', 'newsletter', 'form'];
+    public const RESERVED = ['kitaplar', 'books', 'seriler', 'series', 'setler', 'sets', 'yazarlar-cizerler', 'authors', 'blog', 'ara', 'search', 'git', 'yorum', 'en', 'tr', 'yonetim', 'livewire', 'up', 'storage', 'build', 'gorsel', 'toplu-alim', 'iletisim', 'contact', 'bulk-orders', 'bulten', 'newsletter', 'form', 'sayac'];
 
     protected static function booted(): void
     {
@@ -31,7 +33,20 @@ class Page extends Model
         });
     }
 
-    protected $casts = ['title' => 'array', 'description' => 'array', 'body' => 'array', 'is_published' => 'boolean'];
+    protected $casts = ['title' => 'array', 'description' => 'array', 'body' => 'array', 'is_published' => 'boolean', 'auto_translate' => 'boolean'];
+
+    protected $attributes = ['auto_translate' => false];
+
+    public static function translatable(): array
+    {
+        return ['title', 'description', 'body', 'seo'];
+    }
+
+    /** KVKK ve çerez metni gibi hukuki yazılar programa bırakılmaz; hangi sayfanın çevrileceğini yönetici seçer */
+    public function translatesItself(): bool
+    {
+        return $this->auto_translate;
+    }
 
     #[Scope]
     protected function published(Builder $query): void
@@ -66,7 +81,7 @@ class Page extends Model
 
     public static function activityFields(): array
     {
-        return ['title' => 'Başlık', 'description' => 'Arama motoru açıklaması', 'body' => 'İçerik', 'is_published' => 'Yayında', 'slug' => 'Adres'];
+        return ['seo' => 'Google görünüşü', 'title' => 'Başlık', 'description' => 'Arama motoru açıklaması', 'body' => 'İçerik', 'is_published' => 'Yayında', 'slug' => 'Adres'];
     }
 
     public function activityValue(string $field, mixed $value): mixed

@@ -5,10 +5,12 @@ namespace App\Filament\Resources\BookSets;
 use App\Filament\Resources\Books\BookResource;
 use App\Filament\Support\LinkPicker;
 use App\Filament\Support\MediaPicker;
+use App\Filament\Support\SeoFields;
 use App\Filament\Support\ShopFields;
 use App\Models\Book;
 use App\Models\BookSet;
 use App\Support\PageCache;
+use App\Support\Translation\Translator;
 use BackedEnum;
 use Filament\Actions\ActionGroup;
 use Filament\Actions\DeleteAction;
@@ -55,12 +57,13 @@ class BookSetResource extends Resource
                 TextInput::make('name_en')->label('İngilizce adı')->maxLength(200)->helperText('Boşsa İngilizce sitede Türkçesi görünür.'),
                 LinkPicker::make('books', 'İçindeki kitaplar', Book::class, ordered: true)->columnSpanFull()->required()->helperText('Sitede seçtiğiniz sırayla görünür.'),
                 Textarea::make('description.tr')->label('Tanıtım')->rows(4)->maxLength(4000),
-                Textarea::make('description.en')->label('Tanıtım (İngilizce)')->rows(4)->maxLength(4000),
+                Textarea::make('description.en')->label('Tanıtım (İngilizce)')->rows(4)->maxLength(Translator::limit(4000)),
                 MediaPicker::make('cover_id')->label('Set görseli')->helperText('Boşsa kitapların kapakları yan yana görünür.'),
                 ColorPicker::make('color')->label('Sayfa rengi')->hex()->regex('/^#[0-9a-fA-F]{6}$/')->validationMessages(['regex' => 'Rengi #3DA5B8 biçiminde yazın.'])->helperText('Boşsa renk görselden alınır.'),
             ]),
             Section::make('Satış')->columns(3)->schema(ShopFields::form()),
             Section::make('Yayın')->columns(2)->schema([Toggle::make('is_published')->label('Sitede yayınla')->default(false), BookResource::slug('setler')]),
+            SeoFields::make(),
         ]);
     }
 

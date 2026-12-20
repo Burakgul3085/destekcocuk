@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Models\Concerns\RecordsActivity;
+use App\Models\Concerns\Translates;
 use App\Models\Concerns\Trashable;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
@@ -11,7 +12,7 @@ use Illuminate\Database\Eloquent\Model;
 #[Fillable(['type', 'data', 'is_visible', 'sort'])]
 class HomeSection extends Model
 {
-    use RecordsActivity, Trashable;
+    use RecordsActivity, Translates, Trashable;
 
     public const TYPES = [
         'raf' => 'Kitap rafı', 'seri' => 'Öne çıkan seri', 'onizleme' => 'Sayfaları çevrilen kitap', 'setler' => 'Setler',
@@ -21,6 +22,11 @@ class HomeSection extends Model
     private const TEXTS = ['baslik', 'metin', 'dugme'];
 
     protected $casts = ['data' => 'array', 'is_visible' => 'boolean'];
+
+    public static function translatable(): array
+    {
+        return ['data'];
+    }
 
     protected static function booted(): void
     {

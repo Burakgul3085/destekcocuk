@@ -1,5 +1,5 @@
 @php($tones = App\Support\Theme::tones($series->color ?: $series->books->first()->tones()[2]))
-<x-site :title="$series->name" :description="$series->localized('description')" :image="$series->books->first()->edition()->front?->url(960)" class="seridetay" :style="App\Support\Theme::toneCss($tones)">
+<x-site :title="$series->name" :description="$series->localized('description')" :image="$series->books->first()->edition()->front?->url(960)" :seo="$series" :schema="[App\Support\Seo::series($series), App\Support\Seo::breadcrumbs([t('menu.series') => lroute('series.index'), $series->name => lroute('series.show', $series->slug)])]" class="seridetay" :style="App\Support\Theme::toneCss($tones)">
     <section class="seri">
         <div class="seriyazi">
             <p class="yol"><a href="{{ lroute('series.index') }}">{{ t('menu.series') }}</a></p>

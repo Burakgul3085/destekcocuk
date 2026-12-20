@@ -1,4 +1,4 @@
-@props(['title' => null, 'description' => null, 'index' => true, 'scene' => false, 'image' => null, 'script' => null])
+@props(['title' => null, 'description' => null, 'index' => true, 'scene' => false, 'image' => null, 'script' => null, 'seo' => null, 'type' => 'website', 'schema' => []])
 @php
     use App\Models\Media;
     use App\Support\Menus;    use App\Support\Settings;
@@ -12,7 +12,12 @@
     $legal = Menus::items('yasal');
     $social = Menus::social();
     $contact = App\Support\Contact::info();
-    $full = $title ? "{$title} – {$name}" : $name.' – '.Settings::text('site.slogan');
+    $full = $seo?->seo('title') ?: ($title ? "{$title} – {$name}" : $name.' – '.Settings::text('site.slogan'));
+    $about = Str::limit(trim(preg_replace('/\s+/u', ' ', $seo?->seo('description') ?: $description ?: Settings::text('site.description'))), 170);
+    $index = $index && Settings::get('seo.indexing');
+    $share = $image ? url($image) : (($default = Settings::get('seo.image') ? Media::find(Settings::get('seo.image')) : null) ? url($default->url(1600)) : null);
+    $analytics = Settings::get('stats.ga');
+    $cookiePage = $analytics && Settings::get('stats.cookie_page') ? App\Models\Page::published()->find(Settings::get('stats.cookie_page')) : null;
     [$first, $rest] = array_pad(explode(' ', $name, 2), 2, null);
 @endphp
 <!doctype html>
@@ -21,19 +26,31 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <title>{{ $full }}</title>
-    <meta name="description" content="{{ Str::limit($description ?: Settings::text('site.description'), 170) }}">
+    <meta name="description" content="{{ $about }}">
     <meta name="theme-color" content="{{ Settings::get('theme.sea') }}">
-    <meta property="og:title" content="{{ $title ?? $name }}">
-    @if ($image)
-        <meta property="og:image" content="{{ url($image) }}">
+    <meta property="og:site_name" content="{{ $name }}">
+    <meta property="og:type" content="{{ $type }}">
+    <meta property="og:title" content="{{ $seo?->seo('title') ?: $title ?? $name }}">
+    <meta property="og:description" content="{{ $about }}">
+    <meta property="og:url" content="{{ same_page(app()->getLocale()) }}">
+    <meta property="og:locale" content="{{ app()->getLocale() === 'en' ? 'en_US' : 'tr_TR' }}">
+    <meta name="twitter:card" content="{{ $share ? 'summary_large_image' : 'summary' }}">
+    @if ($share)
+        <meta property="og:image" content="{{ $share }}">
+    @endif
+    @if (Settings::get('seo.verify'))
+        <meta name="google-site-verification" content="{{ Settings::get('seo.verify') }}">
     @endif
     @if ($index)
         <link rel="canonical" href="{{ same_page(app()->getLocale()) }}">
         <link rel="alternate" hreflang="tr" href="{{ same_page('tr') }}">
         <link rel="alternate" hreflang="en" href="{{ same_page('en') }}">
+        <link rel="alternate" hreflang="x-default" href="{{ same_page('tr') }}">
     @else
         <meta name="robots" content="noindex">
     @endif
+    <link rel="alternate" type="application/rss+xml" title="{{ $name }} – {{ t('menu.posts') }}" href="{{ lroute('posts.feed') }}">
+    <script type="application/ld+json" nonce="{{ Vite::cspNonce() }}">{!! App\Support\Seo::graph($schema) !!}</script>
     <link rel="icon" href="{{ $icon?->url(480) ?? asset('ikon.svg') }}">
     @foreach (Theme::fontFiles() as $file)
         <link rel="preload" as="font" type="font/woff2" href="{{ $file }}" crossorigin>
@@ -86,7 +103,7 @@
                 <div class="markalar"><p>{{ t('menu.markalar') }}</p><ul>@foreach ($brands as $b)<li>@if ($b['adres'])<a href="{{ $b['adres'] }}" target="_blank" rel="noopener" @if ($b['logo']) aria-label="{{ $b['ad'] }}" @endif>@endif @if ($b['logo'])<img src="{{ $b['logo']->url(480) }}" alt="{{ $b['adres'] ? '' : $b['ad'] }}" width="{{ $b['logo']->width }}" height="{{ $b['logo']->height }}" loading="lazy">@else{{ $b['ad'] }}@endif @if ($b['adres'])</a>@endif</li>@endforeach</ul></div>
             @endif
             <div class="hak"><p>© {{ now()->year }} {{ $name }}</p>
-                @if ($legal)<nav aria-label="{{ t('menu.yasal') }}">@foreach ($legal as $item)<a href="{{ $item['adres'] }}" @if ($item['dis']) target="_blank" rel="noopener" @endif>{{ $item['ad'] }}</a>@endforeach</nav>@endif
+                @if ($legal || $analytics)<nav aria-label="{{ t('menu.yasal') }}">@foreach ($legal as $item)<a href="{{ $item['adres'] }}" @if ($item['dis']) target="_blank" rel="noopener" @endif>{{ $item['ad'] }}</a>@endforeach @if ($analytics)<button type="button" class="cerezac" hidden>{{ t('cerez.ayar') }}</button>@endif</nav>@endif
             </div>
         </div>
     </footer>
@@ -100,6 +117,13 @@
         <p hidden>{{ t('arama.yok') }}</p>
         <a class="metinlink tumu" href="#" hidden>{{ t('arama.tumu') }}</a>
     </dialog>
-    <script type="application/json" id="metin">{!! Js::encode(['dur' => t('hareket.durdur'), 'oyna' => t('hareket.baslat')]) !!}</script>
+    @if ($analytics)
+        <section class="cerez" hidden aria-labelledby="cerez-baslik">
+            <div><h2 id="cerez-baslik">{{ t('cerez.baslik') }}</h2><p>{{ t('cerez.metin') }} @if ($cookiePage)<a href="{{ lroute('pages.show', $cookiePage->slug) }}">{{ t('cerez.politika') }}</a>@endif</p></div>
+            <div class="cerezdugme"><button type="button" class="dugme koyu" data-cerez="0">{{ t('cerez.red') }}</button><button type="button" class="dugme koyu" data-cerez="1">{{ t('cerez.kabul') }}</button></div>
+        </section>
+        <script type="application/json" id="analiz">{!! Js::encode(['id' => $analytics]) !!}</script>
+    @endif
+    <script type="application/json" id="metin">{!! Js::encode(['dur' => t('hareket.durdur'), 'oyna' => t('hareket.baslat'), 'sayac' => route('sayac', [], false)]) !!}</script>
 </body>
 </html>

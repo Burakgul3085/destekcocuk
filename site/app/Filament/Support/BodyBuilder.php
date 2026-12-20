@@ -5,6 +5,7 @@ namespace App\Filament\Support;
 use App\Models\Book;
 use App\Models\Form;
 use App\Support\Blocks;
+use App\Support\Translation\Translator;
 use Filament\Forms\Components\Builder;
 use Filament\Forms\Components\Builder\Block;
 use Filament\Forms\Components\RichEditor;
@@ -35,18 +36,18 @@ class BodyBuilder
                 ]),
                 Block::make('gorsel')->icon(Heroicon::OutlinedPhoto)->label(fn (?array $state) => self::title('Görsel', $state['yazi']['tr'] ?? ''))->columns(2)->schema([
                     MediaPicker::make('media_id')->label('Görsel')->required()->columnSpanFull(),
-                    TextInput::make('yazi.tr')->label('Altındaki yazı')->maxLength(200), TextInput::make('yazi.en')->label('Altındaki yazı (İngilizce)')->maxLength(200),
+                    TextInput::make('yazi.tr')->label('Altındaki yazı')->maxLength(200), TextInput::make('yazi.en')->label('Altındaki yazı (İngilizce)')->maxLength(Translator::limit(200)),
                     Toggle::make('genis')->label('Yazıdan daha geniş dursun'),
                 ]),
                 Block::make('kitap')->icon(Heroicon::OutlinedBookOpen)->label('Kitaplar')->schema([
                     Select::make('books')->label('Kitaplar')->multiple()->searchable()->required()->maxItems(8)->options(fn () => Book::orderBy('title')->pluck('title', 'id')->all())->helperText('Kapakları ve fiyatlarıyla görünür. Yayında olmayan kitap sitede çıkmaz.'),
                 ]),
                 Block::make('alinti')->icon(Heroicon::OutlinedChatBubbleBottomCenterText)->label(fn (?array $state) => self::title('Alıntı', $state['soz']['tr'] ?? ''))->columns(2)->schema([
-                    Textarea::make('soz.tr')->label('Söz')->required()->rows(3)->maxLength(500), Textarea::make('soz.en')->label('Söz (İngilizce)')->rows(3)->maxLength(500),
+                    Textarea::make('soz.tr')->label('Söz')->required()->rows(3)->maxLength(500), Textarea::make('soz.en')->label('Söz (İngilizce)')->rows(3)->maxLength(Translator::limit(500)),
                     TextInput::make('kim')->label('Kimin sözü')->maxLength(120),
                 ]),
                 Block::make('dugme')->icon(Heroicon::OutlinedCursorArrowRays)->label(fn (?array $state) => self::title('Düğme', $state['yazi']['tr'] ?? ''))->columns(2)->schema([
-                    TextInput::make('yazi.tr')->label('Düğmenin yazısı')->maxLength(60)->helperText('Boşsa gittiği yerin adı yazar.'), TextInput::make('yazi.en')->label('Düğmenin yazısı (İngilizce)')->maxLength(60),
+                    TextInput::make('yazi.tr')->label('Düğmenin yazısı')->maxLength(60)->helperText('Boşsa gittiği yerin adı yazar.'), TextInput::make('yazi.en')->label('Düğmenin yazısı (İngilizce)')->maxLength(Translator::limit(60)),
                     ...TargetField::make(),
                 ]),
                 $forMail ? null : Block::make('form')->icon(Heroicon::OutlinedClipboardDocumentList)->label('Form')->schema([

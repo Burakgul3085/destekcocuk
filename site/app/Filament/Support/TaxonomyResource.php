@@ -4,6 +4,7 @@ namespace App\Filament\Support;
 
 use App\Filament\Resources\Books\BookResource;
 use App\Support\PageCache;
+use App\Support\Translation\Translator;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\EditAction;
 use Filament\Forms\Components\TextInput;
@@ -30,7 +31,7 @@ abstract class TaxonomyResource extends Resource
     {
         return $schema->columns(1)->components([
             TextInput::make('name.tr')->label('Ad')->required()->maxLength(80),
-            TextInput::make('name.en')->label('İngilizce adı')->maxLength(80)->helperText('Boşsa İngilizce sitede Türkçesi görünür.'),
+            TextInput::make('name.en')->label('İngilizce adı')->maxLength(Translator::limit(80))->helperText(Translator::HINT),
             BookResource::slug('kitaplar')->prefix(static::path()),
         ]);
     }

@@ -4,7 +4,9 @@ namespace App\Filament\Resources\Pages;
 
 use App\Filament\Resources\Books\BookResource;
 use App\Filament\Support\BodyBuilder;
+use App\Filament\Support\SeoFields;
 use App\Models\Page;
+use App\Support\Translation\Translator;
 use BackedEnum;
 use Filament\Actions\Action;
 use Filament\Actions\ActionGroup;
@@ -44,12 +46,14 @@ class PageResource extends Resource
     {
         return $schema->columns(1)->components([
             Section::make('Sayfa')->columns(2)->schema([
-                TextInput::make('title.tr')->label('Başlık')->required()->maxLength(160), TextInput::make('title.en')->label('Başlık (İngilizce)')->maxLength(160)->helperText('Boşsa İngilizce sitede Türkçesi görünür.'),
-                Textarea::make('description.tr')->label('Arama motoru açıklaması')->rows(2)->maxLength(200)->helperText('Boşsa sayfanın ilk cümleleri alınır.'), Textarea::make('description.en')->label('Arama motoru açıklaması (İngilizce)')->rows(2)->maxLength(200),
+                TextInput::make('title.tr')->label('Başlık')->required()->maxLength(160), TextInput::make('title.en')->label('Başlık (İngilizce)')->maxLength(Translator::limit(160))->helperText('Boşsa İngilizce sitede Türkçesi görünür.'),
+                Textarea::make('description.tr')->label('Arama motoru açıklaması')->rows(2)->maxLength(200)->helperText('Boşsa sayfanın ilk cümleleri alınır.'), Textarea::make('description.en')->label('Arama motoru açıklaması (İngilizce)')->rows(2)->maxLength(Translator::limit(200)),
                 BookResource::slug('')->prefix('/')->notIn(Page::RESERVED)->validationMessages(['not_in' => 'Bu adresi sitenin kendisi kullanıyor, başka bir adres yazın.', 'regex' => 'Yalnız küçük harf, rakam ve tire kullanın.']),
                 Toggle::make('is_published')->label('Sitede yayınla')->helperText('Yayınlayınca bağlantısını Menüler bölümünden ekleyin.')->inline(false),
+                Toggle::make('auto_translate')->label('İngilizcesi kendiliğinden hazırlansın')->helperText('Hakkımızda gibi sayfalarda açın. KVKK, çerez ve sözleşme gibi hukuki metinlerde kapalı kalsın.')->inline(false),
             ]),
             BodyBuilder::make(),
+            SeoFields::make(false),
         ]);
     }
 

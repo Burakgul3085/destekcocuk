@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Models\Concerns\HasLocales;
 use App\Models\Concerns\RecordsActivity;
+use App\Models\Concerns\Translates;
 use App\Models\Concerns\Trashable;
 use App\Support\MediaStore;
 use App\Support\Scene;
@@ -19,9 +20,14 @@ use Illuminate\Support\Facades\Storage;
 class Media extends Model
 {
     /** @use HasFactory<MediaFactory> */
-    use HasFactory, HasLocales, RecordsActivity, Trashable;
+    use HasFactory, HasLocales, RecordsActivity, Translates, Trashable;
 
     protected $casts = ['alt' => 'array', 'sizes' => 'array'];
+
+    public static function translatable(): array
+    {
+        return ['alt'];
+    }
 
     protected static function booted(): void
     {

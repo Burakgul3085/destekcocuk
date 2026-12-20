@@ -4,10 +4,14 @@ namespace App\Filament\Resources\People;
 
 use App\Filament\Resources\Books\BookResource;
 use App\Filament\Support\MediaPicker;
+use App\Filament\Support\SeoFields;
 use App\Models\Person;
+use App\Support\Translation\Pronouns;
+use App\Support\Translation\Translator;
 use BackedEnum;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\EditAction;
+use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
@@ -52,11 +56,14 @@ class PersonResource extends Resource
                 ->validationMessages(['unique' => 'Bu kişi zaten kayıtlı.']),
             MediaPicker::make('photo_id')->label('Fotoğraf')->helperText('Yüzün ortada olduğu bir fotoğraf seçin. Boşsa sevimli bir hayvan görünür.'),
             TextInput::make('quote.tr')->label('Kısa söz')->maxLength(90)->helperText('Evdeki penceresinin üstüne gelince çıkan cümle.'),
-            TextInput::make('quote.en')->label('Kısa söz (İngilizce)')->maxLength(90),
+            TextInput::make('quote.en')->label('Kısa söz (İngilizce)')->maxLength(Translator::limit(90)),
             Textarea::make('bio.tr')->label('Biyografi')->rows(6)->maxLength(4000)->helperText('Paragraf arasında bir satır boşluk bırakın.'),
-            Textarea::make('bio.en')->label('Biyografi (İngilizce)')->rows(4)->maxLength(4000)->helperText('Boşsa Türkçesi görünür.'),
+            Textarea::make('bio.en')->label('Biyografi (İngilizce)')->rows(4)->maxLength(Translator::limit(4000))->helperText(Translator::HINT),
+            Select::make('pronoun')->label('İngilizcede nasıl anılsın?')->options(Pronouns::CHOICES)->placeholder('Seçilmedi')
+                ->helperText('Türkçedeki “o”, İngilizcede he ya da she olur. Seçmezseniz içinde bu sözcükler geçen biyografi çevrilmez, İngilizcesini elle yazarsınız.'),
             Toggle::make('has_profile')->label('Sitede kendi sayfası olsun')->default(true)->helperText('Kapalıysa adına tıklanınca kitapları listelenir. Yayında kitabı olmayan kişi zaten görünmez.'),
             BookResource::slug('yazarlar-cizerler'),
+            SeoFields::make(),
         ]);
     }
 

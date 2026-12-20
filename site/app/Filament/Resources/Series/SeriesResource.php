@@ -3,8 +3,10 @@
 namespace App\Filament\Resources\Series;
 
 use App\Filament\Resources\Books\BookResource;
+use App\Filament\Support\SeoFields;
 use App\Models\Series;
 use App\Support\PageCache;
+use App\Support\Translation\Translator;
 use BackedEnum;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\EditAction;
@@ -46,10 +48,11 @@ class SeriesResource extends Resource
         return $schema->columns(1)->components([
             TextInput::make('name')->label('Serinin adı')->required()->maxLength(200),
             Textarea::make('description.tr')->label('Tanıtım')->rows(4)->maxLength(2000),
-            Textarea::make('description.en')->label('Tanıtım (İngilizce)')->rows(4)->maxLength(2000),
+            Textarea::make('description.en')->label('Tanıtım (İngilizce)')->rows(4)->maxLength(Translator::limit(2000)),
             ColorPicker::make('color')->label('Sayfa rengi')->hex()->regex('/^#[0-9a-fA-F]{6}$/')->validationMessages(['regex' => 'Rengi #3DA5B8 biçiminde yazın.'])->helperText('Boşsa renk ilk kitabın kapağından alınır.'),
             Toggle::make('is_published')->label('Sitede yayınla')->default(true),
             BookResource::slug('seriler'),
+            SeoFields::make(),
         ]);
     }
 

@@ -6,6 +6,7 @@ use App\Filament\Support\TargetField;
 use App\Models\MenuItem;
 use App\Support\Links;
 use App\Support\PageCache;
+use App\Support\Translation\Translator;
 use BackedEnum;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\EditAction;
@@ -47,7 +48,7 @@ class MenuItemResource extends Resource
                 ->helperText('En alt satır KVKK ve çerez gibi yasal metinler içindir.'),
             ...TargetField::make(),
             TextInput::make('label.tr')->label('Yazısı')->maxLength(40)->helperText('Boşsa gittiği yerin adı yazar.'),
-            TextInput::make('label.en')->label('Yazısı (İngilizce)')->maxLength(40),
+            TextInput::make('label.en')->label('Yazısı (İngilizce)')->maxLength(Translator::limit(40)),
             Toggle::make('is_visible')->label('Göster')->default(true),
         ]);
     }

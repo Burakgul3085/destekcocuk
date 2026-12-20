@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Builder;
 /** Yaş grubu, tür ve blog kategorisi gibi, panelden eklenip sıralanan başlıklar */
 trait IsTaxonomy
 {
-    use HasLocales, HasSlug, RecordsActivity, Trashable;
+    use HasLocales, HasSlug, RecordsActivity, Translates, Trashable;
 
     protected function initializeIsTaxonomy(): void
     {
@@ -21,6 +21,11 @@ trait IsTaxonomy
             $model->sort ??= (int) static::max('sort') + 1;
         });
         static::addGlobalScope('order', fn (Builder $query) => $query->orderBy($query->qualifyColumn('sort'))->orderBy($query->qualifyColumn('id')));
+    }
+
+    public static function translatable(): array
+    {
+        return ['name'];
     }
 
     public function label(): string

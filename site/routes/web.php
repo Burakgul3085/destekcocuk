@@ -10,8 +10,10 @@ use App\Http\Controllers\NewsletterController;
 use App\Http\Controllers\PageController;
 use App\Http\Controllers\PersonController;
 use App\Http\Controllers\PostController;
+use App\Http\Controllers\SeoController;
 use App\Http\Controllers\SeriesController;
 use App\Http\Controllers\SetController;
+use App\Http\Controllers\VisitController;
 use App\Http\Middleware\CachePage;
 use App\Models\Comment;
 use App\Models\Page;
@@ -20,7 +22,7 @@ use Illuminate\Support\Facades\Route;
 
 // Dil, adresten anlaşılır (SetLocale): Türkçe kökte, İngilizce /en altında
 $pages = fn (array $path) => function () use ($path) {
-    Route::middleware(CachePage::class)->group(function () use ($path) {
+    Route::withoutMiddleware(PreventRequestForgery::class)->middleware(CachePage::class)->group(function () use ($path) {
         Route::get('/', HomeController::class)->name('home');
         Route::get($path['books'], [BookController::class, 'index'])->name('books.index');
         Route::get("{$path['books']}/{slug}", [BookController::class, 'show'])->name('books.show');
@@ -31,6 +33,7 @@ $pages = fn (array $path) => function () use ($path) {
         Route::get($path['people'], [PersonController::class, 'index'])->name('people.index');
         Route::get("{$path['people']}/{slug}", [PersonController::class, 'show'])->name('people.show');
         Route::get('blog', [PostController::class, 'index'])->name('posts.index');
+        Route::get('blog/rss', [SeoController::class, 'feed'])->name('posts.feed');
         Route::get("blog/{$path['category']}/{slug}", [PostController::class, 'index'])->name('posts.category');
         Route::get('blog/{slug}', [PostController::class, 'show'])->name('posts.show');
         Route::get($path['contact'], [ContactController::class, 'contact'])->name('contact');
@@ -53,7 +56,11 @@ $pages = fn (array $path) => function () use ($path) {
 Route::name('tr.')->group($pages(['books' => 'kitaplar', 'series' => 'seriler', 'sets' => 'setler', 'people' => 'yazarlar-cizerler', 'category' => 'kategori', 'search' => 'ara', 'contact' => 'iletisim', 'bulk' => 'toplu-alim', 'newsletter' => 'bulten', 'confirm' => 'onay', 'leave' => 'cikis']));
 Route::prefix('en')->name('en.')->group($pages(['books' => 'books', 'series' => 'series', 'sets' => 'sets', 'people' => 'authors', 'category' => 'category', 'search' => 'search', 'contact' => 'contact', 'bulk' => 'bulk-orders', 'newsletter' => 'newsletter', 'confirm' => 'confirm', 'leave' => 'unsubscribe']));
 
+Route::get('robots.txt', [SeoController::class, 'robots']);
+Route::get('sitemap.xml', [SeoController::class, 'sitemap'])->name('sitemap');
+Route::post('sayac', VisitController::class)->withoutMiddleware(PreventRequestForgery::class)->middleware('throttle:120,1')->name('sayac');
+
 // Panelden açılan sayfalar kök adreste durur (/hakkimizda); sitenin kendi adresleri bu adları alamaz
 foreach (['tr' => '', 'en' => 'en/'] as $locale => $prefix) {
-    Route::get("{$prefix}{slug}", PageController::class)->where('slug', '(?!(?:'.implode('|', Page::RESERVED).')$)[a-z0-9-]+')->middleware(CachePage::class)->name("{$locale}.pages.show");
+    Route::get("{$prefix}{slug}", PageController::class)->where('slug', '(?!(?:'.implode('|', Page::RESERVED).')$)[a-z0-9-]+')->withoutMiddleware(PreventRequestForgery::class)->middleware(CachePage::class)->name("{$locale}.pages.show");
 }

@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Models\Concerns\HasLocales;
 use App\Models\Concerns\RecordsActivity;
+use App\Models\Concerns\Translates;
 use App\Models\Concerns\Trashable;
 use App\Support\Links;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -12,11 +13,16 @@ use Illuminate\Database\Eloquent\Model;
 #[Fillable(['place', 'label', 'target', 'url', 'is_visible', 'sort'])]
 class MenuItem extends Model
 {
-    use HasLocales, RecordsActivity, Trashable;
+    use HasLocales, RecordsActivity, Translates, Trashable;
 
     public const PLACES = ['ust' => 'Üst menü', 'alt' => 'Alt menü', 'yasal' => 'En alt satır'];
 
     protected $casts = ['label' => 'array', 'is_visible' => 'boolean'];
+
+    public static function translatable(): array
+    {
+        return ['label'];
+    }
 
     protected static function booted(): void
     {

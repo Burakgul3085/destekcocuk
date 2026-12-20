@@ -4,11 +4,11 @@ namespace App\Filament\Pages;
 
 use App\Filament\Resources\Books\BookResource;
 use App\Filament\Resources\BookSets\BookSetResource;
+use App\Filament\Support\HasPeriod;
 use App\Support\ClickReport;
 use BackedEnum;
 use Filament\Actions\Action;
 use Filament\Pages\Page;
-use Filament\Support\Components\Attributes\Exposed;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Concerns\InteractsWithTable;
@@ -17,61 +17,27 @@ use Filament\Tables\Table;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Str;
 use Livewire\Attributes\Computed;
-use Livewire\Attributes\Url;
-use Symfony\Component\HttpFoundation\StreamedResponse;
 use UnitEnum;
 
 class ClickReportPage extends Page implements HasTable
 {
-    use InteractsWithTable;
-
-    public const PRESETS = [7 => 'Son 7 gün', 30 => 'Son 30 gün', 90 => 'Son 90 gün', 365 => 'Son 1 yıl'];
+    use HasPeriod, InteractsWithTable;
 
     protected string $view = 'filament.satin-al-raporu';
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedChartBar;
 
-    protected static string|UnitEnum|null $navigationGroup = 'Kitaplar';
+    protected static string|UnitEnum|null $navigationGroup = 'Raporlar';
 
-    protected static ?int $navigationSort = 8;
+    protected static ?int $navigationSort = 2;
 
     protected static ?string $title = 'Satın Al raporu';
 
     protected static ?string $slug = 'satin-al-raporu';
 
-    #[Url(as: 'bas')]
-    public ?string $from = null;
-
-    #[Url(as: 'son')]
-    public ?string $to = null;
-
-    public function mount(): void
-    {
-        $this->normalize();
-    }
-
-    public function updated(string $name): void
-    {
-        if (in_array($name, ['from', 'to'], true)) {
-            $this->normalize();
-            $this->resetPage();
-        }
-    }
-
     public function getSubheading(): string
     {
         return 'Ziyaretçilerin kaç kez Satın Al düğmesine basıp Destek Dükkan’a gittiğini gösterir. Satış sayısı değildir; satışı Dükkan’ın kendi raporunda görürsünüz.';
-    }
-
-    #[Exposed]
-    public function preset(int $days): void
-    {
-        if (isset(self::PRESETS[$days])) {
-            $this->to = today()->toDateString();
-            $this->from = today()->subDays($days - 1)->toDateString();
-            $this->normalize();
-            $this->resetPage();
-        }
     }
 
     #[Computed]
@@ -82,7 +48,7 @@ class ClickReportPage extends Page implements HasTable
 
     protected function getHeaderActions(): array
     {
-        return [Action::make('csv')->label('Excel için indir')->icon(Heroicon::OutlinedArrowDownTray)->color('gray')->action(fn () => $this->csv())->disabled(fn () => $this->report->totals()['toplam'] === 0)];
+        return [Action::make('csv')->label('Excel için indir')->icon(Heroicon::OutlinedArrowDownTray)->color('gray')->action(fn () => $this->csv('satin-al', ['Ürün', 'Tür', 'Tıklama', 'Payı (%)'], $this->report->products()->map(fn ($r) => [$r['ad'], $r['tur'], $r['sayi'], number_format($r['pay'], 1, ',', '')])->values()))->disabled(fn () => $this->report->totals()['toplam'] === 0)];
     }
 
     public function table(Table $table): Table
@@ -109,34 +75,5 @@ class ClickReportPage extends Page implements HasTable
             ])
             ->emptyStateHeading('Bu tarihlerde tıklama yok')
             ->emptyStateIcon(Heroicon::OutlinedCursorArrowRays);
-    }
-
-    private function csv(): StreamedResponse
-    {
-        $report = $this->report;
-
-        return response()->streamDownload(function () use ($report) {
-            $out = fopen('php://output', 'w');
-            fwrite($out, "\xEF\xBB\xBF"); // Excel Türkçe harfleri doğru açsın
-            $write = fn (array $row) => fputcsv($out, array_map(self::cell(...), $row), ';', '"', '');
-            $write(['Ürün', 'Tür', 'Tıklama', 'Payı (%)']);
-            foreach ($report->products() as $row) {
-                $write([$row['ad'], $row['tur'], $row['sayi'], number_format($row['pay'], 1, ',', '')]);
-            }
-            fclose($out);
-        }, "satin-al-{$report->from->toDateString()}-{$report->to->toDateString()}.csv", ['Content-Type' => 'text/csv; charset=UTF-8']);
-    }
-
-    /** Excel "=" ya da "+" ile başlayan adı formül sanıp çalıştırmasın */
-    private static function cell(mixed $value): string
-    {
-        return is_string($value) && preg_match('/^[=+\-@\t\r]/', $value) ? "'{$value}" : (string) $value;
-    }
-
-    private function normalize(): void
-    {
-        unset($this->report);
-        $this->from = $this->report->from->toDateString();
-        $this->to = $this->report->to->toDateString();
     }
 }

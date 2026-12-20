@@ -2,6 +2,7 @@
 
 namespace App\Models\Concerns;
 
+use App\Support\Redirects;
 use Illuminate\Support\Str;
 
 /** Sayfa adresi boş bırakılırsa addan üretilir; aynısı varsa sonuna sayı eklenir. */
@@ -12,6 +13,12 @@ trait HasSlug
         static::saving(function ($model) {
             if (blank($model->slug)) {
                 $model->slug = static::freeSlug($model->activityTitle(), $model->getKey());
+            }
+        });
+        // Adres değişince eski adres yeni adrese yönlenir
+        static::updating(function ($model) {
+            if ($model->isDirty('slug') && filled($model->getOriginal('slug'))) {
+                Redirects::moved($model, $model->getOriginal('slug'), $model->slug);
             }
         });
     }
