@@ -20,6 +20,7 @@ use App\Models\Page;
 use App\Models\Person;
 use App\Models\Post;
 use App\Models\PostCategory;
+use App\Models\Redirect;
 use App\Models\SceneVersion;
 use App\Models\Series;
 use App\Models\ShopClick;
@@ -73,7 +74,7 @@ class AppServiceProvider extends ServiceProvider
             'middleware' => 'throttle:300,1',
         ] + (array) config('livewire.temporary_file_upload')]);
 
-        foreach ([Media::class, Book::class, Edition::class, BookSet::class, Series::class, AgeGroup::class, Genre::class, Person::class, Post::class, PostCategory::class, Page::class, Comment::class, MenuItem::class, HomeSection::class, SceneVersion::class, Form::class, FormSubmission::class, Subscriber::class, Newsletter::class] as $model) {
+        foreach ([Media::class, Book::class, Edition::class, BookSet::class, Series::class, AgeGroup::class, Genre::class, Person::class, Post::class, PostCategory::class, Page::class, Comment::class, MenuItem::class, HomeSection::class, SceneVersion::class, Form::class, FormSubmission::class, Subscriber::class, Newsletter::class, Redirect::class] as $model) {
             Gate::policy($model, ContentPolicy::class);
         }
 

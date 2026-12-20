@@ -18,6 +18,8 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->append([SecurityHeaders::class, SetLocale::class, NoSessionForVisitors::class]);
+        // Sunucuda yalnız sitenin kendi adresiyle gelen istek kabul edilir: sahte adresle e-posta bağlantısı ya da sayfa kopyası üretilemez
+        $middleware->trustHosts();
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         // Adresi değişmiş sayfaya eski adresten gelen, yeni adrese gider

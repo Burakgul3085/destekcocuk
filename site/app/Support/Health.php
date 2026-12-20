@@ -30,6 +30,12 @@ class Health
     /** @return list<array{0: string, 1: string}> [başlık, açıklama] */
     public static function problems(User $user): array
     {
+        if (app()->isProduction() && config('app.debug')) {
+            $out[] = ['Sitede hata ayrıntıları açık', 'Bir hata olursa ziyaretçi sitenin iç bilgilerini görebilir. Siteyi kuran kişiye haber verin (APP_DEBUG=false olmalı).'];
+        }
+        if (app()->isProduction() && ! str_starts_with((string) config('app.url'), 'https://')) {
+            $out[] = ['Site güvenli bağlantı (https) kullanmıyor', 'Giriş bilgileri şifresiz gidebilir. Siteyi kuran kişiye haber verin.'];
+        }
         $fix = $user->isSuperAdmin() ? '“E-posta ayarları” ekranından girin.' : 'Süper yönetici “E-posta ayarları” ekranından girebilir.';
         $out = [];
 

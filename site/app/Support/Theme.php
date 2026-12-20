@@ -42,9 +42,17 @@ class Theme
     }
 
     /** Beyaz ya da koyu yazıdan zeminde daha iyi okunanı */
+    /** Panelde kayıtlı tema rengi; #RRGGBB değilse varsayılanı */
+    public static function color(string $key): string
+    {
+        $value = (string) Settings::get("theme.{$key}");
+
+        return preg_match('/^#[0-9a-fA-F]{6}$/', $value) ? $value : config('ayarlar')["theme.{$key}"]['default'];
+    }
+
     public static function textOn(string $background): string
     {
-        $ink = Settings::get('theme.ink');
+        $ink = self::color('ink');
 
         return self::contrast('#ffffff', $background) >= self::contrast($ink, $background) ? '#ffffff' : $ink;
     }
@@ -67,7 +75,7 @@ class Theme
     /** @return list<string> Tek renkten açıktan koyuya beş ton; ortadaki rengin kendisi */
     public static function tones(?string $hex): array
     {
-        $base = preg_match('/^#[0-9a-f]{6}$/i', (string) $hex) ? $hex : Settings::get('theme.sea');
+        $base = preg_match('/^#[0-9a-f]{6}$/i', (string) $hex) ? $hex : self::color('sea');
 
         return [self::mix($base, '#ffffff', .28), self::mix($base, '#ffffff', .6), $base, self::mix($base, '#0b1a3a', .74), self::mix($base, '#0b1a3a', .5)];
     }
@@ -130,9 +138,11 @@ class Theme
 
     public static function css(): string
     {
-        $c = fn (string $key) => Settings::get("theme.{$key}");
-        $heading = self::HEADING_FONTS[$c('heading_font')] ?? 'Grandstander';
-        $body = self::BODY_FONTS[$c('body_font')] ?? 'Andika';
+        // Renk yalnız #RRGGBB biçiminde sayfaya yazılır
+        $c = fn (string $key) => self::color($key);
+        // Yazı tipi yalnız hazır listedeki adlardan biri olabilir
+        $heading = self::HEADING_FONTS[Settings::get('theme.heading_font')] ?? 'Grandstander';
+        $body = self::BODY_FONTS[Settings::get('theme.body_font')] ?? 'Andika';
         $vars = [
             'ana' => $c('primary'), 'ana-ust' => self::textOn($c('primary')), 'murekkep' => $c('ink'), 'vurgu' => $c('accent'),
             'derin' => $c('deep'), 'derin-ust' => self::textOn($c('deep')), 'deniz' => $c('sea'), 'deniz-ust' => self::textOn($c('sea')),

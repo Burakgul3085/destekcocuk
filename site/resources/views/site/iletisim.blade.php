@@ -3,7 +3,7 @@
     use App\Support\Theme;
     $title = Settings::text('contact.title') ?: t('menu.contact');
 @endphp
-<x-site :title="$title" :description="Settings::text('contact.text')" class="iletisimsayfa" :style="Theme::toneCss(Theme::tones(Settings::get('theme.sea')))">
+<x-site :title="$title" :description="Settings::text('contact.text')" class="iletisimsayfa" :style="Theme::toneCss(Theme::tones(App\Support\Theme::color('sea')))">
     <section @class(['postane', 'formsuz' => ! $form, 'bilgili' => collect($info)->contains(fn ($v) => filled($v))])>
         <img class="pbulut p1" src="/gorsel/sahne/bulut1.webp" alt="" width="640" height="265"><img class="pbulut p2" src="/gorsel/sahne/bulut1.webp" alt="" width="640" height="265">
         <div class="postabilgi">

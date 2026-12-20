@@ -43,6 +43,28 @@ class SiteTest extends TestCase
         $this->get('/en')->assertSee('We are about to open our book');
     }
 
+    public function test_chosen_fonts_reach_the_page_and_bad_colors_do_not(): void
+    {
+        $this->withoutScene();
+        // Panel dışından bozuk değer yazılsa bile sayfanın stiline kod giremez
+        Settings::save(['theme.heading_font' => 'baloo-2', 'theme.body_font' => 'nunito', 'theme.primary' => 'red}</style><script>alert(1)</script>', 'theme.ink' => '#12'], 'temayı');
+
+        $css = Theme::css();
+        $this->assertStringContainsString('--baslik:"Baloo 2"', $css);
+        $this->assertStringContainsString('--metin:"Nunito"', $css);
+        $this->assertStringContainsString('--ana:#FFB900', $css);
+        $this->assertStringContainsString('--murekkep:#141C2B', $css);
+        $this->get('/')->assertOk()->assertDontSee('alert(1)', false);
+
+        Settings::save(['theme.heading_font' => 'olmayan'], 'temayı');
+        $this->assertStringContainsString('--baslik:"Grandstander"', Theme::css());
+    }
+
+    public function test_favicon_address_points_to_the_icon(): void
+    {
+        $this->get('/favicon.ico')->assertRedirect(asset('ikon.svg'));
+    }
+
     public function test_empty_english_falls_back_to_turkish(): void
     {
         Settings::save(['site.slogan' => ['tr' => 'Yalnız Türkçe', 'en' => null]], 'site bilgilerini');

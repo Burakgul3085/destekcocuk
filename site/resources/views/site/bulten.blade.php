@@ -6,7 +6,7 @@
     $text = match ($adim) { 'form' => Settings::text('newsletter.text'), 'onay' => $write('bulten.onay_metin'), 'uye' => t('bulten.uye_metin'), 'cikis' => $write('bulten.cikis_metin'), 'ciktiniz' => t('bulten.ciktiniz_metin') };
 @endphp
 <x-site :title="$title" :description="$adim === 'form' ? $text : null" class="bultensayfa" :index="$adim === 'form'">
-    <section class="bulten" style="--r:{{ Settings::get('theme.sea') }};--ru:{{ App\Support\Theme::textOn(Settings::get('theme.sea')) }}">
+    <section class="bulten" style="--r:{{ App\Support\Theme::color('sea') }};--ru:{{ App\Support\Theme::textOn(App\Support\Theme::color('sea')) }}">
         <div class="bultenyazi">
             <h1>{{ $title }}</h1>
             <p class="bolumyazi">{!! nl2br(e($text)) !!}</p>

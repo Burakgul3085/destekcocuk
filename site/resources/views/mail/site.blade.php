@@ -2,7 +2,7 @@
 @php
     use App\Support\Settings;
     use App\Support\Theme;
-    $sea = Settings::get('theme.sea'); $deep = Settings::get('theme.deep'); $main = Settings::get('theme.primary'); $ink = Settings::get('theme.ink');
+    $sea = App\Support\Theme::color('sea'); $deep = App\Support\Theme::color('deep'); $main = App\Support\Theme::color('primary'); $ink = App\Support\Theme::color('ink');
     $font = "font-family:'Trebuchet MS',Verdana,Arial,sans-serif";
     $address = collect(Settings::get('contact.addresses'))->pluck('adres')->filter()->first();
 @endphp

@@ -62,7 +62,7 @@ class Catalog
             $ids = self::search($filters['q']);
             $query->whereIn('books.id', $ids);
             if ($ids && ! isset($filters['sirala'])) {
-                return $query->orderByRaw('field(books.id, '.implode(',', $ids).')'); // en iyi eşleşen önce; numaralar bizden gelir
+                return $query->orderByRaw('field(books.id, '.implode(',', array_map('intval', $ids)).')'); // en iyi eşleşen önce; numaralar bizden gelir
             }
         }
 

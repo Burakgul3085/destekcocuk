@@ -56,7 +56,7 @@ class Home
     {
         $chosen = $section->data['renk'] ?? null;
 
-        return is_string($chosen) && preg_match('/^#[0-9a-f]{6}$/i', $chosen) ? $chosen : ($data['ton'] ?? self::COLORS[$section->type] ?? (string) Settings::get('theme.primary'));
+        return is_string($chosen) && preg_match('/^#[0-9a-f]{6}$/i', $chosen) ? $chosen : ($data['ton'] ?? self::COLORS[$section->type] ?? Theme::color('primary'));
     }
 
     private static function shelf(HomeSection $s): ?array
@@ -134,7 +134,7 @@ class Home
 
     private static function newsletter(): ?array
     {
-        return Mailing::open() ? ['ton' => (string) Settings::get('theme.sea')] : null;
+        return Mailing::open() ? ['ton' => Theme::color('sea')] : null;
     }
 
     private static function text(HomeSection $s): ?array

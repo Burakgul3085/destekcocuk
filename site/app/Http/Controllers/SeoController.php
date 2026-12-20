@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Book;
 use App\Models\BookSet;
+use App\Models\Media;
 use App\Models\Page;
 use App\Models\Person;
 use App\Models\Post;
@@ -12,6 +13,7 @@ use App\Models\Series;
 use App\Support\Links;
 use App\Support\PageCache;
 use App\Support\Settings;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Response;
 
 /** Arama motorları için: site haritası, robots.txt ve blog akışı (RSS) */
@@ -31,6 +33,14 @@ class SeoController extends Controller
         }
 
         return response(implode("\n", $lines)."\n")->header('Content-Type', 'text/plain; charset=UTF-8');
+    }
+
+    /** Tarayıcılar ve arama motorları sayfaya bakmadan /favicon.ico ister: panelde seçilen simgeye gönderilir */
+    public function favicon(): RedirectResponse
+    {
+        $icon = Settings::get('site.favicon') ? Media::find(Settings::get('site.favicon')) : null;
+
+        return redirect($icon?->url(480) ?? asset('ikon.svg'))->header('Cache-Control', 'public, max-age=86400');
     }
 
     public function sitemap(): Response

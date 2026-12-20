@@ -57,6 +57,7 @@ Route::name('tr.')->group($pages(['books' => 'kitaplar', 'series' => 'seriler', 
 Route::prefix('en')->name('en.')->group($pages(['books' => 'books', 'series' => 'series', 'sets' => 'sets', 'people' => 'authors', 'category' => 'category', 'search' => 'search', 'contact' => 'contact', 'bulk' => 'bulk-orders', 'newsletter' => 'newsletter', 'confirm' => 'confirm', 'leave' => 'unsubscribe']));
 
 Route::get('robots.txt', [SeoController::class, 'robots']);
+Route::get('favicon.ico', [SeoController::class, 'favicon']);
 Route::get('sitemap.xml', [SeoController::class, 'sitemap'])->name('sitemap');
 Route::post('sayac', VisitController::class)->withoutMiddleware(PreventRequestForgery::class)->middleware('throttle:120,1')->name('sayac');
 

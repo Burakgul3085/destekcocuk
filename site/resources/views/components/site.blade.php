@@ -27,7 +27,7 @@
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <title>{{ $full }}</title>
     <meta name="description" content="{{ $about }}">
-    <meta name="theme-color" content="{{ Settings::get('theme.sea') }}">
+    <meta name="theme-color" content="{{ App\Support\Theme::color('sea') }}">
     <meta property="og:site_name" content="{{ $name }}">
     <meta property="og:type" content="{{ $type }}">
     <meta property="og:title" content="{{ $seo?->seo('title') ?: $title ?? $name }}">

@@ -42,6 +42,9 @@ class SecurityHeaders
             $response->headers->add($headers);
         }
         $response->headers->remove('X-Powered-By');
+        if (! headers_sent()) {
+            header_remove('X-Powered-By'); // PHP'nin kendi eklediği sürüm bilgisi
+        }
 
         return $response;
     }
