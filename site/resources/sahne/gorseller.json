@@ -1,0 +1,346 @@
+{
+ "gunes": {
+  "ad": "Güneş",
+  "grup": "Gök",
+  "w": 520,
+  "h": 520
+ },
+ "ay": {
+  "ad": "Ay",
+  "grup": "Gök",
+  "w": 520,
+  "h": 520
+ },
+ "yildiz": {
+  "ad": "Yıldız",
+  "grup": "Gök",
+  "w": 160,
+  "h": 160
+ },
+ "bulut1": {
+  "ad": "Bulut 1",
+  "grup": "Gök",
+  "w": 640,
+  "h": 265
+ },
+ "bulut2": {
+  "ad": "Bulut 2",
+  "grup": "Gök",
+  "w": 640,
+  "h": 265
+ },
+ "bulut3": {
+  "ad": "Bulut 3",
+  "grup": "Gök",
+  "w": 640,
+  "h": 265
+ },
+ "pembebulut": {
+  "ad": "Pembe bulut",
+  "grup": "Gök",
+  "w": 640,
+  "h": 265
+ },
+ "gecebulut": {
+  "ad": "Gece bulutu",
+  "grup": "Gök",
+  "w": 640,
+  "h": 265
+ },
+ "balon": {
+  "ad": "Balon",
+  "grup": "Gök",
+  "w": 480,
+  "h": 744
+ },
+ "kus": {
+  "ad": "Kuş 1",
+  "grup": "Gök",
+  "w": 300,
+  "h": 220
+ },
+ "kus2": {
+  "ad": "Kuş 2",
+  "grup": "Gök",
+  "w": 300,
+  "h": 220
+ },
+ "tepe1": {
+  "ad": "Yeşil tepeler",
+  "grup": "Orman ve kır",
+  "w": 1800,
+  "h": 460
+ },
+ "tepe2": {
+  "ad": "Turuncu tepeler",
+  "grup": "Orman ve kır",
+  "w": 1800,
+  "h": 460
+ },
+ "agac1": {
+  "ad": "Ağaç 1",
+  "grup": "Orman ve kır",
+  "w": 440,
+  "h": 640
+ },
+ "agac2": {
+  "ad": "Ağaç 2",
+  "grup": "Orman ve kır",
+  "w": 440,
+  "h": 640
+ },
+ "agac3": {
+  "ad": "Sonbahar ağacı",
+  "grup": "Orman ve kır",
+  "w": 440,
+  "h": 640
+ },
+ "cam1": {
+  "ad": "Çam 1",
+  "grup": "Orman ve kır",
+  "w": 440,
+  "h": 680
+ },
+ "cam2": {
+  "ad": "Çam 2",
+  "grup": "Orman ve kır",
+  "w": 440,
+  "h": 680
+ },
+ "cam3": {
+  "ad": "Sonbahar çamı",
+  "grup": "Orman ve kır",
+  "w": 440,
+  "h": 680
+ },
+ "cali": {
+  "ad": "Çalı",
+  "grup": "Orman ve kır",
+  "w": 420,
+  "h": 210
+ },
+ "calimercan": {
+  "ad": "Mercan çalı",
+  "grup": "Orman ve kır",
+  "w": 420,
+  "h": 210
+ },
+ "saz": {
+  "ad": "Saz",
+  "grup": "Orman ve kır",
+  "w": 360,
+  "h": 488
+ },
+ "cimen": {
+  "ad": "Çimen",
+  "grup": "Orman ve kır",
+  "w": 1000,
+  "h": 167
+ },
+ "cimenkizil": {
+  "ad": "Kızıl çimen",
+  "grup": "Orman ve kır",
+  "w": 1000,
+  "h": 167
+ },
+ "cicek": {
+  "ad": "Çiçekler",
+  "grup": "Orman ve kır",
+  "w": 440,
+  "h": 322
+ },
+ "mantar": {
+  "ad": "Mantar",
+  "grup": "Orman ve kır",
+  "w": 260,
+  "h": 260
+ },
+ "yas1": {
+  "ad": "Tabelalı ağaç 1",
+  "grup": "Yazılı ağaçlar",
+  "w": 560,
+  "h": 504,
+  "tabela": [
+   0.5,
+   0.3478,
+   0.155
+  ]
+ },
+ "yas2": {
+  "ad": "Tabelalı ağaç 2",
+  "grup": "Yazılı ağaçlar",
+  "w": 560,
+  "h": 627,
+  "tabela": [
+   0.5,
+   0.3443,
+   0.155
+  ]
+ },
+ "yas3": {
+  "ad": "Tabelalı ağaç 3",
+  "grup": "Yazılı ağaçlar",
+  "w": 600,
+  "h": 828,
+  "tabela": [
+   0.5,
+   0.3087,
+   0.155
+  ]
+ },
+ "yas4": {
+  "ad": "Tabelalı ağaç 4",
+  "grup": "Yazılı ağaçlar",
+  "w": 640,
+  "h": 1075,
+  "tabela": [
+   0.5,
+   0.2536,
+   0.155
+  ]
+ },
+ "kasaba1": {
+  "ad": "Kasaba 1",
+  "grup": "Ev ve yol",
+  "w": 1100,
+  "h": 978
+ },
+ "kasaba2": {
+  "ad": "Kasaba 2",
+  "grup": "Ev ve yol",
+  "w": 1100,
+  "h": 978
+ },
+ "kulube": {
+  "ad": "Kulübe",
+  "grup": "Ev ve yol",
+  "w": 420,
+  "h": 476
+ },
+ "fener": {
+  "ad": "Deniz feneri",
+  "grup": "Ev ve yol",
+  "w": 420,
+  "h": 945
+ },
+ "kamyon": {
+  "ad": "Kamyon",
+  "grup": "Ev ve yol",
+  "w": 900,
+  "h": 492
+ },
+ "yigin": {
+  "ad": "Kitap yığını",
+  "grup": "Ev ve yol",
+  "w": 640,
+  "h": 524
+ },
+ "dalga1": {
+  "ad": "Dalga 1",
+  "grup": "Deniz",
+  "w": 1800,
+  "h": 260
+ },
+ "dalga2": {
+  "ad": "Dalga 2",
+  "grup": "Deniz",
+  "w": 1800,
+  "h": 260
+ },
+ "dalga3": {
+  "ad": "Dalga 3",
+  "grup": "Deniz",
+  "w": 1800,
+  "h": 260
+ },
+ "kayik": {
+  "ad": "Kayık",
+  "grup": "Deniz",
+  "w": 760,
+  "h": 266
+ },
+ "balina": {
+  "ad": "Balina",
+  "grup": "Deniz",
+  "w": 900,
+  "h": 557
+ },
+ "balik": {
+  "ad": "Balık 1",
+  "grup": "Deniz",
+  "w": 260,
+  "h": 165
+ },
+ "balik2": {
+  "ad": "Balık 2",
+  "grup": "Deniz",
+  "w": 260,
+  "h": 165
+ },
+ "sise": {
+  "ad": "Şişe",
+  "grup": "Deniz",
+  "w": 520,
+  "h": 371
+ },
+ "ordek": {
+  "ad": "Ördek",
+  "grup": "Karakterler",
+  "w": 520,
+  "h": 375
+ },
+ "tilki": {
+  "ad": "Tilki",
+  "grup": "Karakterler",
+  "w": 460,
+  "h": 560
+ },
+ "ayi": {
+  "ad": "Ayı",
+  "grup": "Karakterler",
+  "w": 460,
+  "h": 560
+ },
+ "baykus": {
+  "ad": "Baykuş",
+  "grup": "Karakterler",
+  "w": 400,
+  "h": 500
+ },
+ "dal1": {
+  "ad": "Yeşil dal",
+  "grup": "Öndeki dallar",
+  "w": 900,
+  "h": 834
+ },
+ "dal2": {
+  "ad": "Sonbahar dalı",
+  "grup": "Öndeki dallar",
+  "w": 900,
+  "h": 834
+ },
+ "dal3": {
+  "ad": "Gece dalı",
+  "grup": "Öndeki dallar",
+  "w": 900,
+  "h": 834
+ },
+ "zemin-golet": {
+  "ad": "Gölet zemini",
+  "grup": "Sayfa zeminleri",
+  "w": 2000,
+  "h": 1286
+ },
+ "zemin-orman": {
+  "ad": "Orman zemini",
+  "grup": "Sayfa zeminleri",
+  "w": 2000,
+  "h": 1286
+ },
+ "zemin-deniz": {
+  "ad": "Deniz zemini",
+  "grup": "Sayfa zeminleri",
+  "w": 2000,
+  "h": 1286
+ }
+}

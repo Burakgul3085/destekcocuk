@@ -3,14 +3,11 @@
 namespace App\Models\Concerns;
 
 use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 
-/** Yaş grubu ve tür gibi, panelden eklenip sıralanan kitap başlıkları */
+/** Yaş grubu, tür ve blog kategorisi gibi, panelden eklenip sıralanan başlıklar */
 trait IsTaxonomy
 {
     use HasLocales, HasSlug, RecordsActivity, Trashable;
-
-    abstract public function books(): BelongsToMany;
 
     protected function initializeIsTaxonomy(): void
     {
@@ -20,7 +17,9 @@ trait IsTaxonomy
 
     protected static function bootIsTaxonomy(): void
     {
-        static::creating(fn ($model) => $model->sort ??= (int) static::max('sort') + 1);
+        static::creating(function ($model) {
+            $model->sort ??= (int) static::max('sort') + 1;
+        });
         static::addGlobalScope('order', fn (Builder $query) => $query->orderBy($query->qualifyColumn('sort'))->orderBy($query->qualifyColumn('id')));
     }
 

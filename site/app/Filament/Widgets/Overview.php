@@ -2,12 +2,15 @@
 
 namespace App\Filament\Widgets;
 
+use App\Enums\CommentStatus;
 use App\Filament\Pages\ClickReportPage;
 use App\Filament\Pages\Prices;
 use App\Filament\Pages\TrashPage;
 use App\Filament\Resources\Books\BookResource;
+use App\Filament\Resources\Comments\CommentResource;
 use App\Filament\Support\ShopFields;
 use App\Models\Book;
+use App\Models\Comment;
 use App\Models\Edition;
 use App\Support\ClickReport;
 use App\Support\Trash;
@@ -22,7 +25,10 @@ class Overview extends StatsOverviewWidget
         $incomplete = Book::whereHas('editions', fn ($q) => $q->incomplete())->count();
         $stale = Edition::whereHas('book', fn ($q) => $q->withoutTrashed())->whereNotNull('price')->where('price_updated_at', '<', now()->subDays(ShopFields::STALE_DAYS))->count();
 
+        $waiting = Comment::where('status', CommentStatus::Pending)->count();
+
         return [
+            Stat::make('Onay bekleyen yorum', $waiting)->description($waiting ? 'Okuyup onaylayın' : 'Hepsi okundu')->url(CommentResource::getUrl()),
             Stat::make('Sitedeki kitap', $live)->description(Book::count() - $live.' kitap yayında değil')->url(BookResource::getUrl()),
             Stat::make('Satın Al tıklaması', ClickReport::between(null, null)->totals()['toplam'])->description('Son 30 gün, raporu aç')->url(ClickReportPage::getUrl()),
             Stat::make('Bilgisi eksik kitap', $incomplete)->description('Kapak, fiyat ya da Dükkan adresi yok')->url(BookResource::getUrl('index', ['filters' => ['missing' => ['isActive' => 1]]])),

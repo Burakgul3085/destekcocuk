@@ -1,0 +1,23 @@
+{{-- Blog yazısı ve sayfaların gövdesi (App\Support\Blocks) --}}
+@props(['blocks'])
+<div class="metin">
+    @foreach ($blocks as $b)
+        @switch($b['tur'])
+            @case('metin')
+                <div class="duzyazi" lang="{{ $b['dil'] }}">{!! $b['html'] !!}</div>
+                @break
+            @case('gorsel')
+                <figure @class(['genis' => $b['genis']])><img src="{{ $b['media']->url(1600) }}" @if ($b['media']->sizes) srcset="{{ collect($b['media']->sizes)->keys()->map(fn ($w) => $b['media']->url($w)." {$w}w")->join(', ') }}" sizes="(max-width:900px) 92vw, 1000px" @endif alt="{{ $b['alt'] }}" width="{{ $b['media']->width }}" height="{{ $b['media']->height }}" loading="lazy">@if ($b['yazi'])<figcaption>{{ $b['yazi'] }}</figcaption>@endif</figure>
+                @break
+            @case('alinti')
+                <blockquote class="alinti" lang="{{ $b['dil'] }}"><p>{!! nl2br(e($b['soz'])) !!}</p>@if ($b['kim'])<footer>{{ $b['kim'] }}</footer>@endif</blockquote>
+                @break
+            @case('kitap')
+                <ul class="kitaplar yazikitap">@foreach ($b['books'] as $book)<x-kitap :book="$book"/>@endforeach</ul>
+                @break
+            @case('dugme')
+                <p><a class="dugme" href="{{ $b['link']['adres'] }}" @if ($b['link']['dis']) target="_blank" rel="noopener" @endif>{{ $b['yazi'] }}</a></p>
+                @break
+        @endswitch
+    @endforeach
+</div>

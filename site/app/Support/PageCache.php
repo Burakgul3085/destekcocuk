@@ -2,6 +2,7 @@
 
 namespace App\Support;
 
+use App\Models\Post;
 use Illuminate\Support\Facades\Cache;
 
 /**
@@ -22,6 +23,14 @@ class PageCache
         Cache::forever(self::VERSION, bin2hex(random_bytes(8)));
     }
 
+    /** Saniye: en çok bir gün; ileri tarihli blog yazısı varsa onun yayın anına kadar */
+    public static function lifetime(): int
+    {
+        $next = Post::where('is_published', true)->where('published_at', '>', now())->min('published_at');
+
+        return $next ? (int) max(1, min(86400, ceil(now()->diffInSeconds($next)))) : 86400;
+    }
+
     /** İçerik değişene kadar saklanan değer */
     public static function remember(string $key, callable $make, int $seconds = 86400): mixed
     {
@@ -33,7 +42,7 @@ class PageCache
         }
 
         $data = $make();
-        Cache::put($key, ['v' => $version, 'd' => $data], $seconds);
+        Cache::put($key, ['v' => $version, 'd' => $data], min($seconds, self::lifetime()));
 
         return $data;
     }

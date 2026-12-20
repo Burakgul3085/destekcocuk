@@ -83,6 +83,7 @@ class Activity
             $value instanceof HasLabel => (string) $value->getLabel(),
             $value instanceof BackedEnum => (string) $value->value,
             $value instanceof DateTimeInterface => $value->format('d.m.Y H:i'),
+            is_array($value) && is_array($value[0] ?? null) => Str::limit(collect($value)->map(fn ($row) => implode(' ', array_filter($row, is_string(...))))->join(', '), 160),
             is_array($value) => Str::limit(json_encode($value, JSON_UNESCAPED_UNICODE), 160),
             default => Str::limit(trim(strip_tags((string) $value)), 160),
         };

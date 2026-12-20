@@ -1,3 +1,4 @@
+@import './icerik.css';
 /* Renkler ve yazı tipleri panelden gelir (App\Support\Theme): --ana, --ana-ust, --murekkep, --vurgu, --derin, --deniz, --baslik, --metin
    --t0..--t4: kitabın, serinin ya da setin kendi renginden açıktan koyuya beş ton */
 :root{

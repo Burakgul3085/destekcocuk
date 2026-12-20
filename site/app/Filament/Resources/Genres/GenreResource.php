@@ -23,9 +23,9 @@ class GenreResource extends TaxonomyResource
 
     protected static ?string $slug = 'turler';
 
-    protected static function filterName(): string
+    protected static function path(): string
     {
-        return 'tur';
+        return '/kitaplar?tur=';
     }
 
     public static function getPages(): array

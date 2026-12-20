@@ -5,7 +5,6 @@ namespace App\Support;
 use App\Enums\Stock;
 use App\Models\AgeGroup;
 use App\Models\Book;
-use App\Models\BookSet;
 use App\Models\Edition;
 use App\Models\Genre;
 use App\Models\Person;
@@ -21,16 +20,6 @@ class Catalog
     public const FILTERS = ['yas', 'tur', 'seri', 'kisi', 'dil', 'durum', 'sirala', 'q'];
 
     public const SORTS = ['yeni', 'ad', 'ucuz', 'pahali'];
-
-    /** Menüde yalnız içi dolu bölümler çıkar @return array<string, string> */
-    public static function menu(): array
-    {
-        $keys = PageCache::remember('katalog.menu', fn () => array_values(array_filter([
-            'books.index', Series::published()->exists() ? 'series.index' : null, BookSet::published()->exists() ? 'sets.index' : null,
-        ])));
-
-        return array_combine($keys, array_map(fn ($key) => t('menu.'.strtok($key, '.')), $keys));
-    }
 
     /** Sonuç vermeyecek seçenek hiç gösterilmez @return array<string, array<string, string>> */
     public static function options(): array

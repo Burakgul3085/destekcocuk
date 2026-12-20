@@ -9,6 +9,11 @@ return [
     'site.logo' => ['label' => 'Logo', 'default' => null],
     'site.favicon' => ['label' => 'Sekme simgesi', 'default' => null],
 
+    'footer.social' => ['label' => 'Sosyal medya', 'default' => []],
+    'footer.brands' => ['label' => 'Grup markaları', 'default' => []],
+
+    'comments.books' => ['label' => 'Kitap sayfalarında yorum', 'default' => true],
+
     'preview.watermark' => ['label' => 'Filigran', 'default' => true],
     'preview.watermark_image' => ['label' => 'Filigran görseli', 'default' => null],
     'preview.watermark_opacity' => ['label' => 'Filigran belirginliği', 'default' => 16],

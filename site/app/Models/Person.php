@@ -2,19 +2,44 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\HasLocales;
 use App\Models\Concerns\HasSlug;
 use App\Models\Concerns\RecordsActivity;
 use App\Models\Concerns\Trashable;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\Scope;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 
-/** Yazar, çizer, çevirmen. Profil sayfaları 4. adımda eklenecek. */
-#[Fillable(['name', 'slug'])]
+/** Yazar, çizer, çevirmen. Profil sayfası kişi bazında açılıp kapanır. */
+#[Fillable(['name', 'slug', 'photo_id', 'bio', 'quote', 'has_profile'])]
 class Person extends Model
 {
-    use HasFactory, HasSlug, RecordsActivity, Trashable;
+    use HasFactory, HasLocales, HasSlug, RecordsActivity, Trashable;
+
+    protected $casts = ['bio' => 'array', 'quote' => 'array', 'has_profile' => 'boolean'];
+
+    public function photo(): BelongsTo
+    {
+        return $this->belongsTo(Media::class, 'photo_id');
+    }
+
+    /** Profil sayfası olan: açık ve sitede en az bir kitabı bulunan */
+    #[Scope]
+    protected function listed(Builder $query): void
+    {
+        $query->where('has_profile', true)->where(fn ($q) => $q->whereHas('books', fn ($b) => $b->published())
+            ->orWhereHas('translations', fn ($e) => $e->where('is_published', true)->whereHas('book', fn ($b) => $b->withoutTrashed()->published())));
+    }
+
+    /** Profili açıksa sayfası, değilse kitapları */
+    public function url(): string
+    {
+        return $this->has_profile ? lroute('people.show', $this->slug) : lroute('books.index', ['kisi' => $this->slug]);
+    }
 
     public function books(): BelongsToMany
     {
@@ -33,7 +58,7 @@ class Person extends Model
 
     public static function activityFields(): array
     {
-        return ['name' => 'Ad soyad', 'slug' => 'Adres'];
+        return ['name' => 'Ad soyad', 'photo_id' => 'Fotoğraf', 'bio' => 'Biyografi', 'quote' => 'Kısa söz', 'has_profile' => 'Profil sayfası', 'slug' => 'Adres'];
     }
 
     public static function trashLabel(): string

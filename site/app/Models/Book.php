@@ -2,10 +2,12 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\HasComments;
 use App\Models\Concerns\HasLocales;
 use App\Models\Concerns\HasSlug;
 use App\Models\Concerns\RecordsActivity;
 use App\Models\Concerns\Trashable;
+use App\Support\Settings;
 use App\Support\Theme;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -21,7 +23,7 @@ use Illuminate\Support\Facades\URL;
 #[Fillable(['title', 'title_en', 'slug', 'description', 'series_id', 'series_no', 'color', 'released_on', 'is_published'])]
 class Book extends Model
 {
-    use HasFactory, HasLocales, HasSlug, RecordsActivity, Trashable;
+    use HasComments, HasFactory, HasLocales, HasSlug, RecordsActivity, Trashable;
 
     /** Kart ve listelerde gereken ilişkiler */
     public const CARD = ['visibleEditions.front', 'authors', 'ageGroups'];
@@ -31,7 +33,9 @@ class Book extends Model
     protected static function booted(): void
     {
         // Veritabanı kendi silseydi sayfa dosyaları diskte kalırdı
-        static::forceDeleting(fn (Book $book) => $book->editions()->withTrashed()->get()->each->forceDelete());
+        static::forceDeleting(function (Book $book) {
+            $book->editions()->withTrashed()->get()->each->forceDelete();
+        });
     }
 
     public function editions(): HasMany
@@ -116,6 +120,16 @@ class Book extends Model
     public function tones(?Edition $edition = null): array
     {
         return Theme::tones($this->color ?: ($edition ?? $this->edition())?->front?->color);
+    }
+
+    public static function commentType(): string
+    {
+        return 'kitap';
+    }
+
+    public function commentsOpen(): bool
+    {
+        return (bool) Settings::get('comments.books');
     }
 
     public function activityTitle(): string

@@ -1,0 +1,35 @@
+/* Yalnız ana sayfa: sahne ve bölümlerin dizilişi */
+.ustsuz .ust{background:none;box-shadow:none}.ustsuz.koyu .ust{color:#fff}.ustsuz.koyu .logo i{color:var(--ana)}.ustsuz:not(.koyu) .logo i{color:color-mix(in oklab,var(--vurgu) 84%,#000)}.ustsuz.koyu .sahne :focus-visible,.ustsuz.koyu .ust :focus-visible{outline-color:#fff}
+.sahne{height:calc((var(--n)*107 + 99)*1vh);background:var(--zemin);transition:background 1s;position:relative}.sahne.tek{height:100vh;height:100svh}
+.sabit{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden}
+/* sahne yüklenene kadar ilk karesi durur; bakılan nokta ekranın %65'inde (dikte %66) olduğundan üst üste oturur */
+.ilk img{position:absolute;inset:0;width:100%;height:100%;max-width:none;object-fit:cover;object-position:50% 65%}
+@media (max-aspect-ratio:4/5){.ilk img{object-position:50% 66%}}
+.sabit canvas{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity .3s}.sabit.hazir canvas{opacity:1}
+.yazilar{position:absolute;inset:calc(var(--ust) + 3.2vh) 0 auto;display:grid;pointer-events:none}
+.yazi{grid-area:1/1;display:grid;align-content:start;gap:1rem;justify-items:center;text-align:center;padding:0 var(--kenar);opacity:0;visibility:hidden;transform:translateY(14px);transition:opacity .35s,transform .5s,visibility 0s .35s}.yazi>p:not(.dugmeler){font-size:1.22rem;max-width:44ch}.yazi .dugmeler{justify-content:center}
+.yazi.acik{opacity:1;visibility:visible;transform:none;transition:opacity .5s .25s,transform .7s .25s var(--yay),visibility 0s .25s}.yazi.acik>*{pointer-events:auto}.koyu .yazi{color:#fff}
+.atlalink{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.atlalink:focus{position:static;width:auto;height:auto;clip-path:none;background:#fff;color:var(--murekkep);padding:.6rem 1.1rem;border-radius:12px;font-weight:700}
+.dugme.bos{background:#fff;color:var(--murekkep);box-shadow:0 5px 0 #BCD0D6,0 12px 18px -6px #0c173355}.dugme.bos:hover{box-shadow:0 7px 0 #BCD0D6,0 18px 22px -6px #0c173355}.dugme.bos:active{box-shadow:0 1px 0 #BCD0D6}
+.ayrac{position:absolute;right:0;top:56%;transform:translateY(-50%);display:grid;gap:.5rem;justify-items:end}
+.ayrac button{min-height:44px;min-width:86px;border-radius:11px 0 0 11px;background:#fff;font-weight:700;font-size:1rem;transition:padding .3s,background .3s;text-align:left;padding:0 .95rem;color:var(--murekkep);box-shadow:0 5px 14px #0c173333}
+.ayrac button:hover,.ayrac button:focus-visible,.ayrac [aria-current]{padding-right:2rem}.ayrac [aria-current]{background:var(--ana);color:var(--ana-ust)}
+.sahnesiz .sahne{height:auto}.sahnesiz .sabit{position:relative;height:auto;padding:calc(var(--ust) + 3.2vh) 0 9rem}.sahnesiz .ilk img{height:100vh;height:100svh;mask-image:linear-gradient(#000 82%,#0000)}.sahnesiz .yazi:first-child{min-height:calc(100svh - var(--ust) - 3.2vh)}.sahnesiz .sabit canvas,.sahnesiz .ayrac{display:none}.sahnesiz .yazilar{position:relative;inset:auto;gap:3rem}.sahnesiz .yazi{grid-area:auto;opacity:1;visibility:visible;transform:none;color:var(--murekkep)}.sahnesiz .yazi>*{pointer-events:auto}
+
+.ana .seri,.ana .setler,.ana .raf{flex:none}.ana .ilkbolum{padding-top:calc(var(--ust) + 3rem)!important}
+.ana .raf{color:var(--ru);padding:1.5rem 0 clamp(9rem,15vw,15rem)}.rafyazi{padding:.8rem var(--kenar) 0;font-size:1.15rem;max-width:62ch;box-sizing:content-box}
+.ray{--ara:clamp(1.4rem,3.2vw,3.4rem);display:flex;gap:var(--ara);overflow-x:auto;scroll-snap-type:x proximity;scroll-padding:var(--kenar);padding:4.5rem var(--kenar) 1rem;scrollbar-width:none}.ray::-webkit-scrollbar{display:none}.ray li{flex:0 0 clamp(190px,20vw,310px);scroll-snap-align:start}.ray li:first-child .k3::after{left:-100vw}.ray li:last-child .k3::after,.ray li.son .k3::after{right:-100vw}.ray li.bas .k3::after{left:-100vw}
+.rayok{display:flex;flex-wrap:wrap;gap:.6rem 1.6rem;align-items:center;padding:1.6rem var(--kenar) 0}.oklar{display:flex;gap:.6rem}.rafbos{padding:3rem var(--kenar);font-size:1.2rem}
+.suzgec button{flex:none;white-space:nowrap;min-height:48px;padding:0 1.15rem;border-radius:13px;font-weight:700;background:#fff;color:var(--murekkep)}.suzgec button:hover{background:color-mix(in oklab,var(--ana) 26%,#fff)}.suzgec [aria-pressed=true]{background:var(--murekkep)!important;color:#fff}
+.ana .seri{color:var(--ru);padding-top:1rem}.seriyazi .dugmeler{margin-top:1.8rem}
+.icine{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:1rem 3rem;align-items:center;padding:1rem var(--kenar) clamp(9rem,17vw,17rem) 0}.icine .inceleme{position:relative;top:0;height:min(78vh,780px);min-height:0}.icyazi>p:not(:last-child){max-width:36ch;font-size:1.22rem;margin:1.2rem 0 .8rem}.ana.buyuk .icine{z-index:30}.ana.buyuk .icine .inceleme{position:fixed;height:100dvh}
+.ana .setler{padding:2.5rem var(--kenar) clamp(9rem,15vw,15rem)}.ana .kisiler{padding-bottom:0}.ana .apartman{padding-bottom:3.5rem}.evlink{position:relative;max-width:1060px;margin:0 auto;padding:1.5rem 0 clamp(10rem,17vw,17rem);background:repeating-linear-gradient(#0000 0 17px,#9A302E55 17px 19px),var(--kagit),#CF4739;background-size:auto,512px,auto;background-blend-mode:normal,multiply}
+.yazibolum{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:2rem clamp(2rem,6vw,6rem);align-items:center;padding:2.5rem var(--kenar) clamp(9rem,15vw,15rem)}.yazibolum .dugmeler{margin-top:1.6rem}.yazigorsel{width:100%;max-height:560px;object-fit:contain}.ters .yazigorsel{order:2}.yazibolum.gorselsiz{grid-template-columns:minmax(0,1fr);text-align:center;justify-items:center}.gorselsiz .dugmeler{justify-content:center}
+.ana .bolum:last-of-type{padding-bottom:clamp(5rem,8vw,8rem)}.ana .kisiler:last-of-type{padding-bottom:0}
+
+@media (max-width:1120px){.icine,.yazibolum{grid-template-columns:minmax(0,1fr)}.icine{padding-left:0}.icyazi{padding-left:var(--kenar)}.icine .inceleme{height:min(62svh,640px)}.ters .yazigorsel{order:0}}
+@media (max-width:760px){.yazilar{top:calc(var(--ust) + 1.6vh)}.ray{padding-top:3rem}.ray li{flex-basis:58vw}.icine .inceleme{height:58svh}.yazi>p:not(.dugmeler){font-size:1.08rem}}
+@media (max-width:760px),(orientation:portrait){.ayrac{inset:auto 0 4.5svh;transform:none;display:flex;flex-wrap:wrap;justify-content:center}.ayrac button,.ayrac button:hover,.ayrac [aria-current],.ayrac button:focus-visible{min-width:0;padding:0 1.1rem;border-radius:12px}}
+@media (max-width:400px){.yazi .dugme{padding-inline:1rem;font-size:1rem}.yazi .dugmeler{gap:.6rem}}
+@media (max-height:460px) and (orientation:landscape){.ana{--ust:52px}.yazilar{top:var(--ust)}}
+@media (max-height:640px) and (min-width:761px){.sabit h1{font-size:2.4rem}.sabit h2{font-size:2.1rem}.yazi{gap:.5rem}.yazi .dugme{min-height:44px}}

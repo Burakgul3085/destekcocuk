@@ -5,10 +5,16 @@ namespace App\Support;
 use App\Models\AgeGroup;
 use App\Models\Book;
 use App\Models\BookSet;
+use App\Models\Comment;
 use App\Models\Edition;
 use App\Models\Genre;
+use App\Models\HomeSection;
 use App\Models\Media;
+use App\Models\MenuItem;
+use App\Models\Page;
 use App\Models\Person;
+use App\Models\Post;
+use App\Models\PostCategory;
 use App\Models\Series;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Model;
@@ -22,7 +28,8 @@ class Trash
     /** @var array<string, class-string<Model>> */
     public const TYPES = [
         'kitap' => Book::class, 'baski' => Edition::class, 'seri' => Series::class, 'set' => BookSet::class, 'yas' => AgeGroup::class, 'tur' => Genre::class,
-        'kisi' => Person::class, 'gorsel' => Media::class, 'yonetici' => User::class,
+        'kisi' => Person::class, 'yazi' => Post::class, 'kategori' => PostCategory::class, 'sayfa' => Page::class, 'yorum' => Comment::class,
+        'menu' => MenuItem::class, 'bolum' => HomeSection::class, 'gorsel' => Media::class, 'yonetici' => User::class,
     ];
 
     /** Yöneticiyi yalnız süper yönetici görür ve geri yükler. */

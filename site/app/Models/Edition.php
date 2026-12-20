@@ -32,7 +32,9 @@ class Edition extends Model
 
     protected static function booted(): void
     {
-        static::forceDeleting(fn (Edition $edition) => $edition->pages()->get()->each->delete());
+        static::forceDeleting(function (Edition $edition) {
+            $edition->pages()->get()->each->delete();
+        });
     }
 
     public function book(): BelongsTo

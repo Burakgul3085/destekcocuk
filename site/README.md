@@ -19,7 +19,13 @@ Site `/` (Türkçe) ve `/en`; panel `/yonetim`. Testler: `php artisan test` (`de
 - Önizleme sayfaları yalnız `PageStore` üzerinden kaydedilir; filigransız aslı `storage/app/private/sayfa` içinde kalır. PDF, yöneticinin tarayıcısında resme çevrilir (`resources/js/panel-kapak.js`), sunucuya ek program gerekmez.
 - Satın Al `/git/{tür}/{no}` üzerinden gider: yalnız `config/panel.php` içindeki dükkan adreslerine izin verilir, tıklama sayılır, ziyaretçi bilgisi tutulmaz.
 - Herkese açık sayfaların hazır kopyası saklanır (`CachePage`), kayıt değişince kendiliğinden yenilenir. Model olayı üretmeyen toplu güncellemeden sonra `PageCache::flush()` çağrılmalı.
-- Örnek kitaplar (yalnız yerel): `php artisan db:seed --class=OrnekKitaplar`.
+- Ana sayfa sahnesi `SceneVersion` içinde JSON olarak durur; tek denetim yeri `App\Support\Scene`. Panelde kaydedilirken ilk kareleri tarayıcıda çizilip birlikte gelir (`resources/js/ilk-kare.js`); sayfa açılırken 3D yüklenene kadar bu kareler görünür.
+- Siteyle gelen sahne `resources/sahne/varsayilan.json`. O dosya ya da `resources/js/stage.js` değişirse: `npm run build`, sonra `tasarim-denemesi` içinde `node tools/site-ilk-kare.mjs` (hazır sahnenin ilk karelerini yeniler).
+- Bağlantı hedefleri (menü, düğme, sahne parçası) adres olarak değil "tür:numara" olarak saklanır ve `App\Support\Links` ile çözülür.
+- Blog ve sayfa gövdesi bloklardan oluşur, yalnız `App\Support\Blocks` üzerinden temizlenip basılır.
+- Panelden açılan sayfaların adresi kökte durur (`/hakkimizda`); sitenin kendi adresleri `Page::RESERVED` ile korunur. Yeni kök adres ekleyince oraya da yaz.
+- Model olaylarında (`creating`, `forceDeleting`...) kapalı fonksiyon değer döndürmemeli; döndürürse sonraki dinleyiciler çalışmaz.
+- Örnek kitap ve içerik (yalnız yerel): `php artisan db:seed --class=OrnekKitaplar`, sonra `--class=OrnekIcerik`.
 - Sunucuda kuyruk çalışmalı (`php artisan queue:work`): filigran ayarı değişince sayfalar arka planda yenilenir.
 - Sunucuda `php artisan schedule:run` her dakika çalışmalı (çöp kutusu 30 gün sonunda temizlenir).
 - İki adımlı giriş varsayılan olarak zorunludur; yalnız yerelde `PANEL_2FA_REQUIRED=false`.

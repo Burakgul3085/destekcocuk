@@ -20,26 +20,31 @@ abstract class TaxonomyResource extends Resource
 {
     protected static string|UnitEnum|null $navigationGroup = 'Kitaplar';
 
-    /** Sitedeki süzgeç adı: /kitaplar?yas=... */
-    abstract protected static function filterName(): string;
+    /** Nerede kullanıldığı: [ilişki, "kitap" gibi adı] */
+    protected static array $usedBy = ['books', 'kitap'];
+
+    /** Adresin başı: /kitaplar?yas= */
+    abstract protected static function path(): string;
 
     public static function form(Schema $schema): Schema
     {
         return $schema->columns(1)->components([
             TextInput::make('name.tr')->label('Ad')->required()->maxLength(80),
             TextInput::make('name.en')->label('İngilizce adı')->maxLength(80)->helperText('Boşsa İngilizce sitede Türkçesi görünür.'),
-            BookResource::slug('kitaplar?'.static::filterName().'=')->prefix('/kitaplar?'.static::filterName().'='),
+            BookResource::slug('kitaplar')->prefix(static::path()),
         ]);
     }
 
     public static function table(Table $table): Table
     {
+        [$relation, $noun] = static::$usedBy;
+
         return $table
-            ->modifyQueryUsing(fn (Builder $query) => $query->withCount('books'))
+            ->modifyQueryUsing(fn (Builder $query) => $query->withCount("{$relation} as kullanim"))
             ->columns([
                 TextColumn::make('name')->label('Ad')->state(fn (Model $r) => $r->activityTitle())->weight('bold')->wrap(),
                 TextColumn::make('en')->label('İngilizce adı')->state(fn (Model $r) => $r->name['en'] ?? null)->placeholder('Girilmemiş'),
-                TextColumn::make('books_count')->label('Kitap sayısı'),
+                TextColumn::make('kullanim')->label(str($noun)->ucfirst()->append(' sayısı')->toString()),
             ])
             ->reorderable('sort')
             ->reorderRecordsTriggerAction(fn ($action, bool $isReordering) => $action->button()->label($isReordering ? 'Sıralamayı bitir' : 'Sırayı değiştir'))
@@ -48,7 +53,7 @@ abstract class TaxonomyResource extends Resource
             ->recordActions([
                 EditAction::make(),
                 DeleteAction::make()->modalHeading(fn (Model $r) => "“{$r->activityTitle()}” silinsin mi?")
-                    ->modalDescription(fn (Model $r) => ($r->books_count ? "{$r->books_count} kitapta kullanılıyor, o kitaplardan da kalkar. " : '').'Çöp kutusuna taşınır, 30 gün içinde geri yüklenebilir.'),
+                    ->modalDescription(fn (Model $r) => ($r->kullanim ? "{$r->kullanim} {$noun} içinde kullanılıyor, onlardan da kalkar. " : '').'Çöp kutusuna taşınır, 30 gün içinde geri yüklenebilir.'),
             ])
             ->emptyStateHeading('Henüz kayıt yok');
     }

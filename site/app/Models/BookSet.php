@@ -28,7 +28,9 @@ class BookSet extends Model
 
     protected static function booted(): void
     {
-        static::creating(fn (BookSet $set) => $set->sort ??= (int) static::max('sort') + 1);
+        static::creating(function (BookSet $set) {
+            $set->sort ??= (int) static::max('sort') + 1;
+        });
     }
 
     public function books(): BelongsToMany

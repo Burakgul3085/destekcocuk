@@ -1,0 +1,197 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Filament\Pages\SceneEditor;
+use App\Models\ActivityLog;
+use App\Models\AgeGroup;
+use App\Models\HomeSection;
+use App\Models\Person;
+use App\Models\SceneVersion;
+use App\Support\Home;
+use App\Support\PageStore;
+use App\Support\Scene;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\ValidationException;
+use Livewire\Livewire;
+use Tests\Concerns\MakesContent;
+use Tests\TestCase;
+
+class HomeTest extends TestCase
+{
+    use MakesContent;
+
+    private function scene(): array
+    {
+        $html = $this->get('/')->assertOk()->getContent();
+        preg_match('~id="sahne-veri">(.*?)</script>~s', $html, $m);
+
+        return json_decode($m[1] ?? 'null', true) ?? [];
+    }
+
+    public function test_ready_made_scene_opens_on_an_empty_site(): void
+    {
+        $this->get('/')->assertOk()->assertSee('<h1>Küçük kalpler için büyük hikâyeler</h1>', false)->assertSee('Yaşa göre seç')->assertDontSee('Serilere bak');
+        $this->get('/en')->assertSee('<h1>Big stories for little hearts</h1>', false);
+        $scene = $this->scene();
+        $this->assertCount(3, $scene['sayfalar']);
+        foreach ($scene['sayfalar'] as $page) {
+            foreach ([...$page['parcalar'], ...$page['cevre'], ['u' => $page['baski']], ['u' => $page['dal']]] as $piece) {
+                $this->assertFileExists(public_path($piece['u']));
+            }
+        }
+        foreach (Scene::posters() as $file) {
+            $this->assertFileExists(public_path($file));
+        }
+        $this->assertSame([], array_filter($scene['sayfalar'][1]['parcalar'], fn ($p) => isset($p['tabela'])), 'yaş grubu yokken tabelalı ağaç çizilmez');
+    }
+
+    public function test_age_trees_follow_the_age_groups(): void
+    {
+        foreach (['0-3 yaş', '3-5 yaş'] as $name) {
+            $this->book()->ageGroups()->attach(AgeGroup::create(['name' => ['tr' => $name, 'en' => null]]));
+        }
+        cache()->flush();
+        $trees = array_values(array_filter($this->scene()['sayfalar'][1]['parcalar'], fn ($p) => isset($p['tabela'])));
+        $this->assertSame([['0-3 yaş', '/kitaplar?yas=0-3-yas'], ['3-5 yaş', '/kitaplar?yas=3-5-yas']], array_map(fn ($p) => [$p['yazi'], $p['href']], $trees));
+        $this->get('/')->assertSee('href="/kitaplar?yas=3-5-yas">3-5 yaş</a>', false);
+    }
+
+    public function test_old_opening_page_stays_when_nothing_is_shown(): void
+    {
+        $this->withoutScene();
+        $this->get('/')->assertOk()->assertSee('Kitabımızı açmak üzereyiz');
+        $this->section('yazi', ['baslik' => ['tr' => 'Merhaba dünya']]);
+        $this->get('/')->assertSee('Merhaba dünya')->assertDontSee('açmak üzereyiz')->assertDontSee('sahne-veri')->assertSee('<h1 class="gizli">', false);
+    }
+
+    public function test_sections_show_content_in_panel_order_and_hide_when_empty(): void
+    {
+        $this->withoutScene();
+        $age = AgeGroup::create(['name' => ['tr' => '0-3 yaş', 'en' => null]]);
+        [$a, $b] = [$this->book(['title' => 'Aaa Kitabı'], ['front_id' => $this->cover()->id]), $this->book(['title' => 'Bbb Kitabı'])];
+        $a->ageGroups()->attach($age);
+        $a->authors()->attach(Person::create(['name' => 'Elif Örnek']));
+        PageStore::store($a->editions()->first(), $this->picture());
+
+        $made = collect(HomeSection::TYPES)->keys()->mapWithKeys(fn ($type) => [$type => $this->section($type, ['baslik' => ['tr' => "Bölüm {$type}", 'en' => null]])]);
+        $made['raf']->update(['data' => ['baslik' => ['tr' => 'Seçilenler'], 'kaynak' => 'secilen', 'books' => [(string) $b->id, (string) $a->id]]]);
+        $made['yazi']->update(['data' => ['baslik' => ['tr' => 'Yazı <i>bölümü</i>'], 'target' => 'sayfa:books.index', 'renk' => '#102030']]);
+        $this->assertSame(['raf', 'onizleme', 'kisiler', 'yazi'], Home::sections()->pluck('tur')->all());
+        $this->assertTrue(Home::isEmpty($made['blog']));
+        $this->get('/')->assertSeeInOrder(['Seçilenler', 'Bbb Kitabı', 'Aaa Kitabı', 'Bölüm onizleme', 'Elif Örnek', 'Yazı &lt;i&gt;bölümü&lt;/i&gt;'], false)->assertSee('--r:#102030;--ru:#ffffff', false);
+
+        $made['kisiler']->update(['is_visible' => false]);
+        $made['yazi']->update(['sort' => 0]);
+        $this->get('/')->assertDontSee('Elif Örnek</strong>', false)->assertSeeInOrder(['Yazı &lt;i&gt;', 'Seçilenler'], false);
+        $made['raf']->update(['data' => ['baslik' => ['tr' => 'Yaşa göre'], 'kaynak' => 'yas', 'grup_id' => $age->id]]);
+        $this->get('/')->assertSee('Aaa Kitabı')->assertDontSee('Bbb Kitabı');
+    }
+
+    public function test_scene_is_saved_with_posters_and_can_be_restored(): void
+    {
+        $this->asAdmin();
+        $data = Scene::data();
+        $data['sayfalar'][0]['baslik']['tr'] = 'Yepyeni başlık';
+        $data['sayfalar'][1]['gizli'] = true;
+        $upload = fn () => collect($this->posters())->map(fn ($path, $name) => UploadedFile::fake()->createWithContent("{$name}.jpg", file_get_contents($path)))->all();
+
+        $page = Livewire::test(SceneEditor::class)->assertOk();
+        foreach ($upload() as $name => $file) {
+            $page->set("kareler.{$name}", $file);
+        }
+        $page->call('store', json_encode($data), null);
+        $first = SceneVersion::sole();
+        $page->assertReturned(['surum' => $first->id]);
+        $this->assertCount(6, Storage::disk('public')->files("sahne/{$first->folder}"));
+        $this->get('/')->assertSee('Yepyeni başlık')->assertSee("/sahne/{$first->folder}/genis-kapali.webp", false);
+        $this->assertCount(2, $this->scene()['sayfalar']);
+        $this->assertStringContainsString('sahnesini güncelledi', ActivityLog::latest('id')->first()->description ?? json_encode(ActivityLog::latest('id')->first()->toArray(), JSON_UNESCAPED_UNICODE));
+
+        // Başka pencerede açık kalan eski düzenleyici üstüne yazamaz
+        $page->call('store', json_encode($data), null);
+        $this->assertArrayHasKey('hata', $page->effects['returns'][0] ?? []);
+        $this->assertSame(1, SceneVersion::count());
+
+        Scene::restoreDefault();
+        $this->get('/')->assertDontSee('Yepyeni başlık');
+        $page->callAction('restore', arguments: ['id' => $first->id]);
+        $this->get('/')->assertSee('Yepyeni başlık');
+    }
+
+    public function test_only_the_last_twenty_scenes_and_their_files_are_kept(): void
+    {
+        $first = Scene::save(Scene::data(), $this->posters());
+        foreach (range(1, 20) as $i) {
+            Scene::restoreDefault();
+        }
+        $this->assertSame(20, SceneVersion::count());
+        $this->assertSame([], Storage::disk('public')->files("sahne/{$first->folder}"));
+    }
+
+    public function test_broken_scenes_are_refused_with_a_reason(): void
+    {
+        $posters = $this->posters();
+        $change = function (callable $edit): array {
+            $data = Scene::data();
+            $edit($data);
+
+            return $data;
+        };
+        foreach ([
+            'arası sayfa' => fn (&$d) => $d['sayfalar'] = [], 'En az bir sayfa görünür' => function (&$d) {
+                foreach ($d['sayfalar'] as &$p) {
+                    $p['gizli'] = true;
+                }
+            },
+            'Türkçe başlık' => fn (&$d) => $d['sayfalar'][0]['baslik'] = ['tr' => ' '], 'en fazla 120 harf' => fn (&$d) => $d['sayfalar'][0]['baslik']['tr'] = str_repeat('a', 121),
+            'renklerden biri geçersiz' => fn (&$d) => $d['sayfalar'][0]['renk']['ust'] = 'red;}</style>', 'renklerden biri eksik' => fn (&$d) => $d['sayfalar'][0]['renk']['halka'] = ['#FFFFFF'],
+            'görsel bulunamadı' => fn (&$d) => $d['sayfalar'][0]['parcalar'][0]['g'] = 'hazir:../../.env', 'en fazla 45 parça' => fn (&$d) => $d['sayfalar'][0]['cevre'] = array_fill(0, 46, $d['sayfalar'][0]['cevre'][0]),
+            'adres https://' => fn (&$d) => $d['sayfalar'][0]['dugmeler'][0] = ['yazi' => ['tr' => 'x'], 'hedef' => 'adres', 'adres' => 'javascript:alert(1)'], 'gideceği yeri seçin' => fn (&$d) => $d['sayfalar'][0]['dugmeler'][0]['hedef'] = 'kitap:999',
+            'numaraları karışmış' => fn (&$d) => $d['sayfalar'][1]['id'] = 1, 'en fazla 3 düğme' => fn (&$d) => $d['sayfalar'][0]['dugmeler'] = array_fill(0, 4, $d['sayfalar'][0]['dugmeler'][0]),
+        ] as $reason => $edit) {
+            try {
+                Scene::save($change($edit), $posters);
+                $this->fail("Kabul edildi: {$reason}");
+            } catch (ValidationException $e) {
+                $this->assertStringContainsString($reason, $e->validator->errors()->first());
+            }
+        }
+        $this->assertSame(0, SceneVersion::count());
+
+        // Sınır dışı sayılar sınıra çekilir, tanınmayan alanlar atılır
+        $clean = Scene::validate($change(function (&$d) {
+            $d['sayfalar'][0]['parcalar'][0] = ['g' => 'hazir:gunes', 'x' => 1e9, 'z' => 'abc', 'w' => -5, 'zararli' => '<script>', 'stem' => 1];
+            $d['baska'] = 1;
+        }));
+        $piece = $clean['sayfalar'][0]['parcalar'][0];
+        $this->assertEquals(['g' => 'hazir:gunes', 'x' => 20, 'z' => 0, 'w' => .1, 'stem' => true], $piece);
+        $this->assertArrayNotHasKey('baska', $clean);
+        $this->assertEquals($clean, Scene::validate($clean), 'kaydedilen sahne yeniden kaydedilince değişmez');
+    }
+
+    public function test_scene_survives_a_deleted_picture(): void
+    {
+        $media = $this->cover();
+        $data = Scene::data();
+        $data['sayfalar'][0]['parcalar'][0]['g'] = "medya:{$media->id}";
+        Scene::save($data, $this->posters());
+        $count = count($this->scene()['sayfalar'][0]['parcalar']);
+        $this->assertContains('Ana sayfa sahnesi', $media->usages());
+        $media->delete();
+        $this->assertCount($count - 1, $this->scene()['sayfalar'][0]['parcalar']);
+        $this->asAdmin();
+        $this->get('/yonetim/sahne')->assertOk();
+    }
+
+    public function test_untouched_default_scene_passes_its_own_rules(): void
+    {
+        $this->assertEquals(array_column(Scene::data()['sayfalar'], 'id'), array_column(Scene::validate(Scene::data())['sayfalar'], 'id'));
+        foreach (json_decode(file_get_contents(resource_path('sahne/renkler.json')), true) as $palette) {
+            $data = Scene::data();
+            $data['sayfalar'][0]['renk'] = $palette['renk'];
+            $this->assertSame($palette['renk']['ust'], Scene::validate($data)['sayfalar'][0]['renk']['ust']);
+        }
+    }
+}

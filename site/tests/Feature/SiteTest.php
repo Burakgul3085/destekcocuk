@@ -6,12 +6,16 @@ use App\Models\UiText;
 use App\Support\Settings;
 use App\Support\Texts;
 use App\Support\Theme;
+use Tests\Concerns\MakesContent;
 use Tests\TestCase;
 
 class SiteTest extends TestCase
 {
+    use MakesContent;
+
     public function test_pages_open_in_both_languages(): void
     {
+        $this->withoutScene();
         $this->get('/')->assertOk()->assertSee('lang="tr"', false)->assertSee('Kitabımızı açmak üzereyiz')->assertSee('hreflang="en"', false);
         $this->get('/en')->assertOk()->assertSee('lang="en"', false)->assertSee('We are about to open our book')->assertDontSee('üzereyiz');
     }
@@ -31,6 +35,7 @@ class SiteTest extends TestCase
 
     public function test_texts_settings_and_theme_come_from_the_panel(): void
     {
+        $this->withoutScene();
         UiText::where('key', 'yakinda.baslik')->first()->update(['tr' => 'Merhaba <b>çocuklar</b>']);
         Settings::save(['site.name' => 'Ördek Kitap', 'theme.primary' => '#00AA55'], 'site bilgilerini');
 

@@ -56,6 +56,9 @@ Numaralar `Destek_Cocuk_Yayinevi_Sorulari.docx` içindeki bölüm.soru numaralar
 - 7.1 Gelişmiş blog, yöneticiler yazar. 7.2 Dükkan blogundaki Destek Çocuk yazıları taşınacak.
 - 7.3 Yorum hem blogda hem kitap sayfalarında açık; panelden onaylanınca yayımlanır, onaydan önce düzenlenebilir.
 - 8.1 Yazar/çizer biyografi ve fotoğrafları olacak, aktif/pasif yapılabilir. 8.2 Yabancı yazar fotoğrafı hakkı var. 8.3 Çevirmen sayfası olacak.
+- Yorum kuralları (4. adımda uygulandı): yazan 18 yaşından büyük olduğunu işaretler; e-posta istenmez, IP saklanmaz; içinde internet adresi, e-posta ya da telefon olan yorum kabul edilmez; saatte en çok 6 yorum. Yorum kitaplarda topluca, blogda yazı yazı kapatılabilir.
+- Menü ve düğmeler sitedeki kayda bağlanır: kayıt yayından kalkarsa bağlantı kendiliğinden gizlenir, adresi değişirse bağlantı bozulmaz.
+- Sahnenin son 20 hâli saklanır, eskisine dönülebilir.
 - 11.2 Instagram akışı YOK. 11.3 E-bülten panelden hazırlanıp gönderilir.
 - 9.1–9.3 Etkinlik takvimi ve okul talep formu YOK. Toplu alım dışındaki talepler iletişim sayfasından gelir.
 

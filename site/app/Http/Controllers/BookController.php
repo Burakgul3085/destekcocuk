@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Book;
 use App\Models\Edition;
 use App\Support\Catalog;
+use App\Support\Viewer;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -58,32 +59,14 @@ class BookController extends Controller
         $draft = $request->query('signature') && $request->hasValidSignatureWhileIgnoring(['baski']);
         $book = Book::query()->when(! $draft, fn ($q) => $q->published())->where('slug', $slug)->with([
             'visibleEditions' => ['front', 'back', 'spine', 'pages', 'translators'], 'authors', 'illustrators', 'ageGroups', 'genres', 'series',
-            'sets' => fn ($q) => $q->published(),
+            'sets' => fn ($q) => $q->published(), 'approvedComments',
         ])->firstOrFail();
 
         abort_if($book->visibleEditions->isEmpty(), 404);
 
         $chosen = $book->visibleEditions->firstWhere('id', $request->integer('baski')) ?? $book->edition();
-        $viewer = $book->visibleEditions->mapWithKeys(fn (Edition $e) => [$e->id => [
-            'ad' => $e->title ?: $book->label(), 'dil' => $e->language,
-            'on' => $e->front?->url(1600), 'onKucuk' => $e->front?->url(960), 'arka' => $e->back?->url(1600), 'arkaKucuk' => $e->back?->url(960), 'sirt' => $e->spine?->url(960),
-            'oran' => $this->ratio($e), 'boyMm' => $e->height_mm, 'kalinMm' => $e->thickness_mm, 'sayfa' => $e->page_count, 'cilt' => $e->binding?->value,
-            'ton' => $book->tones($e),
-            'sayfalar' => $e->preview_enabled ? $e->pages->map(fn ($p) => ['b' => $p->url(), 'k' => $p->url('kucuk')])->all() : [],
-        ]]);
+        $viewer = $book->visibleEditions->mapWithKeys(fn (Edition $e) => [$e->id => Viewer::edition($book, $e)]);
 
         return view('site.kitap', ['book' => $book, 'chosen' => $chosen, 'viewer' => $viewer, 'draft' => $draft && ! $book->isLive(), 'similar' => Catalog::similar($book)]);
-    }
-
-    /** Kitabın en/boy oranı: önce kapak görseli, yoksa girilen ölçüler */
-    private function ratio(Edition $e): float
-    {
-        $ratio = match (true) {
-            (bool) $e->front?->height => $e->front->width / $e->front->height,
-            $e->width_mm && $e->height_mm => $e->width_mm / $e->height_mm,
-            default => .75,
-        };
-
-        return round(max(.45, min(2, $ratio)), 4);
     }
 }

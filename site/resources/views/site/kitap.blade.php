@@ -3,31 +3,16 @@
     $tones = $book->tones($chosen);
     $languages = $book->visibleEditions->countBy('language');
     $has3d = $book->visibleEditions->contains(fn ($e) => $e->front_id !== null);
-    $person = fn ($p) => '<a href="'.e(lroute('books.index', ['kisi' => $p->slug])).'">'.e($p->name).'</a>';
+    $person = fn ($p) => '<a href="'.e($p->url()).'">'.e($p->name).'</a>';
     $mm = fn ($v) => rtrim(rtrim(number_format($v / 10, 1, app()->getLocale() === 'en' ? '.' : ',', ''), '0'), ',.');
-    $texts = collect(['ac', 'kapat', 'onceki', 'sonraki', 'arka', 'on', 'ses_acik', 'ses_kapali', 'buyut', 'kucult', 'ipucu', 'ipucu_ac', 'son', 'son_alt', 'hata'])->mapWithKeys(fn ($k) => [$k => t("onizleme.{$k}")]);
+    $texts = App\Support\Viewer::texts();
 @endphp
 <x-site :title="$title" :description="$chosen->description ?: $book->localized('description')" :image="$chosen->front?->url(960)" class="detay" script="resources/js/kitap.js" :index="! $draft"
     :style="App\Support\Theme::toneCss($tones)">
     @if ($draft)<p class="taslak">{{ t('kitap.taslak') }}</p>@endif
     <div class="oyun">
         <x-kontur/>
-        <section class="inceleme" aria-label="{{ t('onizleme.ad') }}">
-            <div class="masa">
-                <div class="duz" style="--or:{{ $viewer[$chosen->id]['oran'] }}"><x-kapak :edition="$chosen" :title="$title" :width="960" :lazy="false"/></div>
-                @if ($has3d)<canvas tabindex="0" role="img" aria-label="{{ str_replace(':ad', $title, t('onizleme.gorunum')) }}"></canvas>@endif
-                <p class="ipucu" hidden></p>
-            </div>
-            {{-- Düğmeler baştan yer tutar; kitap hazır olunca kapak yerinden oynamaz --}}
-            <div class="kumanda" @if (! $has3d) hidden @endif>
-                <button type="button" class="dugme ac" @if (! $viewer[$chosen->id]['sayfalar']) hidden @endif>{{ $texts['ac'] }}</button>
-                <span class="cevir" hidden><button type="button" class="yon geri" aria-label="{{ $texts['onceki'] }}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><output class="sayfa" aria-live="polite"></output><button type="button" class="yon ileri" aria-label="{{ $texts['sonraki'] }}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></span>
-                <button type="button" class="kucuk arka">{{ $texts['arka'] }}</button>
-                <button type="button" class="kucuk kapat" hidden>{{ $texts['kapat'] }}</button>
-                <button type="button" class="kucuk ses" aria-pressed="false" @if (! $viewer[$chosen->id]['sayfalar']) hidden @endif>{{ $texts['ses_kapali'] }}</button>
-                <button type="button" class="kucuk buyut" aria-pressed="false">{{ $texts['buyut'] }}</button>
-            </div>
-        </section>
+        <x-inceleme :chosen="$chosen" :viewer="$viewer" :title="$title" :texts="$texts" :has3d="$has3d"/>
         <section class="kunye">
             <p class="yol"><a href="{{ lroute('books.index') }}">{{ t('menu.books') }}</a>@if ($book->series?->is_published) / <a href="{{ lroute('series.show', $book->series->slug) }}">{{ $book->series->name }}</a>@if ($book->series_no), {{ str_replace(':no', $book->series_no, t('seri.kacinci')) }}@endif @endif</p>
             @if ($book->visibleEditions->count() > 1)
@@ -73,6 +58,7 @@
             @endforeach
         </section>
     </div>
+    @if (! $draft)<x-yorumlar :subject="$book"/>@endif
     @if ($similar->isNotEmpty())
         <section class="benzer">
             <x-kesik :colors="['var(--t1)', 'var(--t0)', '#fff']"/>

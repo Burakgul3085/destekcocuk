@@ -35,6 +35,12 @@ class Theme
         return array_values(array_filter(array_map(fn ($file) => (string) Vite::asset($file), $files)));
     }
 
+    /** Seçili yazı tiplerinin stil dosyaları @return list<string> */
+    public static function fontSheets(bool $headingOnly = false): array
+    {
+        return array_map(fn ($font) => "resources/css/yazi/{$font}.css", array_values(array_unique(array_filter([Settings::get('theme.heading_font'), $headingOnly ? null : Settings::get('theme.body_font')]))));
+    }
+
     /** Beyaz ya da koyu yazıdan zeminde daha iyi okunanı */
     public static function textOn(string $background): string
     {

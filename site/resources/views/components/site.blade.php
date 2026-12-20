@@ -1,20 +1,16 @@
 @props(['title' => null, 'description' => null, 'index' => true, 'scene' => false, 'image' => null, 'script' => null])
 @php
     use App\Models\Media;
-    use App\Support\Catalog;
-    use App\Support\Settings;
+    use App\Support\Menus;    use App\Support\Settings;
     use App\Support\Theme;
 
     $name = Settings::get('site.name');
     $logo = Settings::get('site.logo') ? Media::find(Settings::get('site.logo')) : null;
     $icon = Settings::get('site.favicon') ? Media::find(Settings::get('site.favicon')) : null;
     $other = app()->getLocale() === 'en' ? 'tr' : 'en';
-    $menu = Catalog::menu();
-    $current = preg_replace('/^(tr|en)\.(\w+).*$/', '$2.index', (string) request()->route()?->getName());
-    $fonts = array_intersect_key(
-        ['grandstander' => 'resources/css/yazi/grandstander.css', 'dynapuff' => 'resources/css/yazi/dynapuff.css', 'baloo-2' => 'resources/css/yazi/baloo-2.css', 'andika' => 'resources/css/yazi/andika.css', 'nunito' => 'resources/css/yazi/nunito.css'],
-        array_flip([Settings::get('theme.heading_font'), Settings::get('theme.body_font')]),
-    );
+    $brands = Menus::brands();
+    $legal = Menus::items('yasal');
+    $social = Menus::social();
     $full = $title ? "{$title} – {$name}" : $name.' – '.Settings::text('site.slogan');
     [$first, $rest] = array_pad(explode(' ', $name, 2), 2, null);
 @endphp
@@ -42,7 +38,7 @@
         <link rel="preload" as="font" type="font/woff2" href="{{ $file }}" crossorigin>
     @endforeach
     <script nonce="{{ Vite::cspNonce() }}">document.documentElement.classList.add('js')</script>
-    @vite([...array_values($fonts), 'resources/css/site.css', 'resources/js/site.js', ...array_filter([$script])])
+    @vite([...Theme::fontSheets(), 'resources/css/site.css', 'resources/js/site.js', ...array_filter((array) $script)])
     <style nonce="{{ Vite::cspNonce() }}">{!! Theme::css() !!}</style>
 </head>
 <body {{ $attributes->class(['sahnede' => $scene]) }}>
@@ -56,8 +52,8 @@
             @endif
         </a>
         <nav id="menu" aria-label="{{ t('menu.ad') }}">
-            @foreach ($menu as $route => $label)
-                <a href="{{ lroute($route) }}" @if ($current === $route) aria-current="page" @endif>{{ $label }}</a>
+            @foreach (Menus::items('ust') as $item)
+                <a href="{{ $item['adres'] }}" @if ($item['acik']) aria-current="page" @endif @if ($item['dis']) target="_blank" rel="noopener" @endif>{{ $item['ad'] }}</a>
             @endforeach
         </nav>
         <div class="arac">
@@ -71,13 +67,23 @@
     <footer>
         <x-dalgalar/>
         <div class="alt">
-            <div><p class="altslogan">{{ Settings::text('site.slogan') }}</p><p>{{ Settings::text('site.company') }}</p></div>
+            <div>
+                <p class="altslogan">{{ Settings::text('site.slogan') }}</p><p>{!! nl2br(e(Settings::text('site.company'))) !!}</p>
+                @if ($social)
+                    <nav class="sosyal" aria-label="{{ t('menu.sosyal') }}">@foreach ($social as $s)<a href="{{ $s['adres'] }}" target="_blank" rel="noopener">{{ $s['ad'] }}</a>@endforeach</nav>
+                @endif
+            </div>
             <nav aria-label="{{ t('menu.alt') }}">
-                @foreach ($menu as $route => $label)
-                    <a href="{{ lroute($route) }}">{{ $label }}</a>
+                @foreach (Menus::items('alt') as $item)
+                    <a href="{{ $item['adres'] }}" @if ($item['dis']) target="_blank" rel="noopener" @endif>{{ $item['ad'] }}</a>
                 @endforeach
             </nav>
-            <p class="hak">© {{ now()->year }} {{ $name }}</p>
+            @if ($brands->isNotEmpty())
+                <div class="markalar"><p>{{ t('menu.markalar') }}</p><ul>@foreach ($brands as $b)<li>@if ($b['adres'])<a href="{{ $b['adres'] }}" target="_blank" rel="noopener" @if ($b['logo']) aria-label="{{ $b['ad'] }}" @endif>@endif @if ($b['logo'])<img src="{{ $b['logo']->url(480) }}" alt="{{ $b['adres'] ? '' : $b['ad'] }}" width="{{ $b['logo']->width }}" height="{{ $b['logo']->height }}" loading="lazy">@else{{ $b['ad'] }}@endif @if ($b['adres'])</a>@endif</li>@endforeach</ul></div>
+            @endif
+            <div class="hak"><p>© {{ now()->year }} {{ $name }}</p>
+                @if ($legal)<nav aria-label="{{ t('menu.yasal') }}">@foreach ($legal as $item)<a href="{{ $item['adres'] }}" @if ($item['dis']) target="_blank" rel="noopener" @endif>{{ $item['ad'] }}</a>@endforeach</nav>@endif
+            </div>
         </div>
     </footer>
     <dialog class="arama" aria-label="{{ t('arama.ac') }}">

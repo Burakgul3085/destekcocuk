@@ -1,0 +1,173 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\Media;
+use App\Models\MenuItem;
+use App\Models\Person;
+use App\Models\PostCategory;
+use App\Models\Series;
+use App\Support\Blocks;
+use App\Support\Links;
+use App\Support\Menus;
+use App\Support\Settings;
+use Tests\Concerns\MakesContent;
+use Tests\TestCase;
+
+class ContentTest extends TestCase
+{
+    use MakesContent;
+
+    public function test_empty_site_has_no_broken_links_in_the_menu(): void
+    {
+        $this->get('/yazarlar-cizerler')->assertOk();
+        $this->get('/blog')->assertOk()->assertSee('İlk yazı yakında burada');
+        $this->assertSame(['Kitaplar'], array_column(Menus::items('ust'), 'ad'));
+    }
+
+    public function test_menu_fills_itself_and_follows_the_panel(): void
+    {
+        $this->blogPost();
+        $this->assertSame(['Kitaplar', 'Blog'], array_column(Menus::items('ust'), 'ad'));
+        $page = $this->sitePage();
+        $item = MenuItem::create(['place' => 'ust', 'target' => "icerik:{$page->id}", 'label' => ['tr' => 'Biz', 'en' => null]]);
+        $this->get('/')->assertSee('href="/hakkimizda"', false)->assertSee('>Biz<', false);
+
+        $page->update(['slug' => 'biz-kimiz']);
+        $this->get('/')->assertSee('href="/biz-kimiz"', false);
+        $page->update(['is_published' => false]);
+        $this->get('/')->assertDontSee('>Biz<', false);
+
+        $item->update(['target' => 'adres', 'url' => 'https://destekdukkan.com/', 'label' => null]);
+        $this->assertMatchesRegularExpression('~href="https://destekdukkan.com/"\s+target="_blank" rel="noopener"\s*>destekdukkan.com<~', $this->get('/')->getContent());
+        $item->update(['url' => 'javascript:alert(1)']);
+        $this->get('/')->assertDontSee('javascript:alert');
+    }
+
+    public function test_home_link_targets_survive_deletion(): void
+    {
+        $series = Series::create(['name' => 'Seri']);
+        $this->book(['series_id' => $series->id]);
+        $this->assertSame('/seriler/seri', Links::resolve("seri:{$series->id}")['adres']);
+        $series->delete();
+        $this->assertNull(Links::resolve("seri:{$series->id}"));
+        foreach (['', 'kitap:', 'kitap:abc', 'olmayan:1', 'sayfa:admin', 'yas-sira:0', '::', 'adres'] as $bad) {
+            $this->assertNull(Links::resolve($bad), $bad);
+        }
+    }
+
+    public function test_people_have_a_page_only_when_allowed_and_published(): void
+    {
+        $writer = Person::create(['name' => 'Elif Örnek', 'bio' => ['tr' => "Birinci.\n\nİkinci <b>kalın</b>.", 'en' => null], 'quote' => ['tr' => 'Merhaba!', 'en' => 'Hello!']]);
+        $translator = Person::create(['name' => 'Can Örnek']);
+        Person::create(['name' => 'Kitapsız Biri']);
+        $book = $this->book(['title' => 'Elif Kitabı']);
+        $book->authors()->attach($writer);
+        $book->editions()->first()->translators()->attach($translator);
+
+        $this->get('/yazarlar-cizerler')->assertOk()->assertSee('Elif Örnek')->assertSee('Can Örnek')->assertDontSee('Kitapsız Biri');
+        $this->get('/yazarlar-cizerler/elif-ornek')->assertOk()->assertSee('İkinci &lt;b&gt;kalın&lt;/b&gt;.', false)->assertSee('Elif Kitabı')->assertSee('Yazdığı kitaplar');
+        $this->get('/yazarlar-cizerler/can-ornek')->assertOk()->assertSee('Çevirdiği kitaplar')->assertSee('Elif Kitabı');
+        $this->get('/en/authors/elif-ornek')->assertOk()->assertSee('Hello!')->assertSee('Birinci.')->assertSee('Author');
+        $this->get("/kitaplar/{$book->slug}")->assertSee('/yazarlar-cizerler/elif-ornek');
+
+        $writer->update(['has_profile' => false]);
+        $this->get('/yazarlar-cizerler/elif-ornek')->assertNotFound();
+        $this->get("/kitaplar/{$book->slug}")->assertSee('kitaplar?kisi=elif-ornek');
+        $book->update(['is_published' => false]);
+        $this->get('/yazarlar-cizerler/can-ornek')->assertNotFound();
+    }
+
+    public function test_post_shows_every_kind_of_block(): void
+    {
+        $book = $this->book(['title' => 'Önerilen Kitap']);
+        $hidden = $this->book(['title' => 'Gizli Kitap', 'is_published' => false]);
+        $media = $this->cover();
+        $post = $this->blogPost(['title' => ['tr' => 'Uzun yazı', 'en' => 'Long post'], 'cover_id' => $media->id, 'body' => [
+            $this->text('<h2>Başlık</h2><p>Türkçe metin</p>', '<p>English text</p>'),
+            ['type' => 'gorsel', 'data' => ['media_id' => $media->id, 'yazi' => ['tr' => 'Alt yazı', 'en' => null], 'genis' => true]],
+            ['type' => 'gorsel', 'data' => ['media_id' => 99999]],
+            ['type' => 'kitap', 'data' => ['books' => [(string) $book->id, (string) $hidden->id, '777']]],
+            ['type' => 'alinti', 'data' => ['soz' => ['tr' => 'Güzel <i>söz</i>', 'en' => null], 'kim' => 'Biri']],
+            ['type' => 'dugme', 'data' => ['target' => 'sayfa:books.index', 'yazi' => ['tr' => null, 'en' => null]]],
+            ['type' => 'bilinmeyen', 'data' => []], ['type' => 'metin', 'data' => ['metin' => ['tr' => '<p></p>']]],
+        ]]);
+
+        $this->get("/blog/{$post->slug}")->assertOk()->assertSee('<h2>Başlık</h2><p>Türkçe metin</p>', false)->assertSee('Alt yazı')->assertSee('Önerilen Kitap')->assertDontSee('Gizli Kitap')->assertSee('Güzel &lt;i&gt;söz', false)->assertSee('class="dugme" href="/kitaplar"', false);
+        $this->get("/en/blog/{$post->slug}")->assertOk()->assertSee('Long post')->assertSee('English text')->assertSee('Alt yazı')->assertDontSee('Türkçe metin');
+        $this->assertNotEmpty($media->usages());
+        $this->assertCount(5, Blocks::present($post->body));
+    }
+
+    public function test_dangerous_markup_never_reaches_the_page(): void
+    {
+        $post = $this->blogPost(['body' => [$this->text('<p onclick="x()">Temiz</p><script>alert(1)</script><img src=x onerror=alert(2)><a href="javascript:alert(3)">kötü</a><a href="https://ornek.com" target="_top">iyi</a><iframe src="//x"></iframe><p style="position:fixed">yapışık</p>')]]);
+        $html = $this->get("/blog/{$post->slug}")->assertOk()->getContent();
+        $body = substr($html, strpos($html, 'class="duzyazi"'), 600);
+        foreach (['onclick', 'alert(', 'onerror', 'javascript:', '<iframe', 'position:fixed', '_top'] as $bad) {
+            $this->assertStringNotContainsString($bad, $body);
+        }
+        $this->assertStringContainsString('href="https://ornek.com"', $body);
+        $this->assertStringContainsString('rel="noopener"', $body);
+    }
+
+    public function test_drafts_open_only_with_the_private_link(): void
+    {
+        $post = $this->blogPost(['title' => ['tr' => 'Gizli yazı'], 'is_published' => false]);
+        $page = $this->sitePage(['title' => ['tr' => 'Gizli sayfa'], 'is_published' => false]);
+        foreach ([["/blog/{$post->slug}", $post->draftUrl()], ["/{$page->slug}", $page->draftUrl()]] as [$open, $draft]) {
+            $this->get($open)->assertNotFound();
+            $this->get("{$open}?signature=uydurma")->assertNotFound();
+            $this->get($draft)->assertOk()->assertSee('Taslak: bu sayfa yayında değil')->assertSee('noindex', false);
+            $this->get($open)->assertNotFound();
+        }
+        $this->get('/blog')->assertDontSee('Gizli yazı');
+    }
+
+    public function test_scheduled_post_appears_by_itself_when_its_time_comes(): void
+    {
+        $this->blogPost();
+        $this->blogPost(['title' => ['tr' => 'Yarınki yazı'], 'published_at' => now()->addMinutes(30)]);
+        $this->get('/blog')->assertDontSee('Yarınki yazı');
+        $this->get('/blog/yarinki-yazi')->assertNotFound();
+        $this->travel(29)->minutes();
+        $this->get('/blog')->assertDontSee('Yarınki yazı');
+        $this->travel(2)->minutes();
+        $this->get('/blog')->assertSee('Yarınki yazı');
+        $this->get('/blog/yarinki-yazi')->assertOk();
+    }
+
+    public function test_blog_categories_and_pages(): void
+    {
+        $category = PostCategory::create(['name' => ['tr' => 'Ebeveynlere', 'en' => 'For parents']]);
+        PostCategory::create(['name' => ['tr' => 'Boş kategori', 'en' => null]]);
+        foreach (range(1, 10) as $i) {
+            $this->blogPost(['title' => ['tr' => "Yazı no {$i}."], 'post_category_id' => $i === 1 ? $category->id : null, 'published_at' => now()->subDays($i)]);
+        }
+        $this->get('/blog')->assertSee('Yazı no 9.')->assertDontSee('Yazı no 10.');
+        $this->get('/blog?sayfa=2')->assertOk()->assertSee('Yazı no 10.');
+        $this->get('/blog?sayfa=3')->assertNotFound();
+        $this->get('/blog/kategori/ebeveynlere')->assertOk()->assertSee('Yazı no 1.')->assertDontSee('Yazı no 2.');
+        $this->get('/en/blog/category/ebeveynlere')->assertOk()->assertSee('For parents');
+        $this->get('/blog/kategori/bos-kategori')->assertNotFound();
+        $this->get('/blog/kategori/yok')->assertNotFound();
+    }
+
+    public function test_panel_page_cannot_take_a_site_address(): void
+    {
+        $page = $this->sitePage(['title' => ['tr' => 'Blog']]);
+        $this->assertSame('blog-sayfasi', $page->slug);
+        $this->get('/blog-sayfasi')->assertOk()->assertSee('Biz kimiz?');
+        $this->get('/en/blog-sayfasi')->assertOk();
+        $this->get('/blog')->assertOk()->assertDontSee('Biz kimiz?');
+    }
+
+    public function test_footer_shows_only_what_is_entered(): void
+    {
+        $this->get('/blog')->assertDontSee('class="sosyal"', false)->assertDontSee('class="markalar"', false);
+        $logo = $this->cover();
+        Settings::save(['footer.social' => [['tur' => 'instagram', 'adres' => 'https://instagram.com/ornek'], ['tur' => 'uydurma', 'adres' => 'https://x.y']], 'footer.brands' => [['ad' => 'Kardeş Marka', 'media_id' => $logo->id, 'adres' => 'https://kardes.com'], ['ad' => 'Logosuz', 'media_id' => null, 'adres' => null]]], 'alt bilgiyi');
+        $this->get('/blog')->assertSee('https://instagram.com/ornek')->assertDontSee('https://x.y')->assertSee('aria-label="Kardeş Marka"', false)->assertSee($logo->url(480))->assertSee('Logosuz');
+        $this->assertContains('Grup markaları', Media::find($logo->id)->usages());
+    }
+}

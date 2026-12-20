@@ -31,7 +31,7 @@ class CachePage
         $response = $next($request);
 
         if ($response->getStatusCode() === 200 && str_contains((string) $response->headers->get('Content-Type', 'text/html'), 'text/html')) {
-            Cache::put($key, ['v' => $version, 'd' => str_replace((string) Vite::cspNonce(), self::NONCE, (string) $response->getContent())], 86400);
+            Cache::put($key, ['v' => $version, 'd' => str_replace((string) Vite::cspNonce(), self::NONCE, (string) $response->getContent())], PageCache::lifetime());
         }
 
         return $response;

@@ -25,7 +25,7 @@ trait RecordsActivity
     /** Numara yerine okunur ad yazılsın: kapak görseli → görselin adı */
     public function activityValue(string $field, mixed $value): mixed
     {
-        return $value && in_array($field, ['front_id', 'back_id', 'spine_id', 'cover_id'], true) ? Media::withTrashed()->find($value)?->name : $value;
+        return $value && in_array($field, ['front_id', 'back_id', 'spine_id', 'cover_id', 'photo_id'], true) ? Media::withTrashed()->find($value)?->name : $value;
     }
 
     protected static function bootRecordsActivity(): void

@@ -37,6 +37,25 @@ let cizim = false;
 function ilerle() { cizim = false; for (const e of $$('[data-ilerle]')) { const r = e.getBoundingClientRect(); e.style.setProperty('--p', motionOn() ? Math.min(1, Math.max(0, (innerHeight * 1.02 - r.top) / (innerHeight * .3 + r.height * .5))).toFixed(3) : 1); } }
 const iste = () => { if (!cizim) { cizim = true; requestAnimationFrame(ilerle); } }; addEventListener('scroll', iste, { passive: true }); addEventListener('resize', iste); ilerle();
 
+/* ---- yazarların evi: pencere ekrana gelince perde açılır ---- */
+const pencereler = $$('.apartman li');
+// Sınıf ilk kareden önce eklenirse tarayıcı perdeyi oynatmadan açıyor; kısa bekleme bunun için
+const ac = (e) => setTimeout(() => e.classList.add('gor'), 250);
+if (pencereler.length) { const io = new IntersectionObserver((l) => l.forEach((e) => { if (e.isIntersecting) { ac(e.target); io.unobserve(e.target); } }), { threshold: .35 }); pencereler.forEach((p) => io.observe(p)); }
+
+/* ---- yorum: sayfa yenilenmeden gönderilir ---- */
+const yf = $('.yorumform');
+if (yf) {
+  yf.noValidate = true; const cevap = $('.cevap', yf), dugme = $('button', yf), ad = dugme.textContent;
+  const soyle = (yazi, hata, alan) => { cevap.hidden = false; cevap.textContent = yazi; cevap.toggleAttribute('data-hatali', hata); const k = alan && yf.elements[alan]; if (k) { k.setAttribute('aria-invalid', 'true'); k.focus(); } cevap.scrollIntoView({ block: 'nearest' }); };
+  yf.addEventListener('input', (e) => e.target.removeAttribute('aria-invalid'));
+  yf.addEventListener('submit', async (e) => {
+    e.preventDefault(); if (dugme.disabled) return; $$('[aria-invalid]', yf).forEach((x) => x.removeAttribute('aria-invalid')); dugme.disabled = true; dugme.textContent = yf.dataset.gidiyor;
+    try { const r = await fetch(yf.action, { method: 'POST', body: new FormData(yf), headers: { Accept: 'application/json' } }), c = await r.json(); if (!c.mesaj) throw new Error(r.status); soyle(c.mesaj, !r.ok, c.alan); if (r.ok) yf.reset(); }
+    catch { soyle(yf.dataset.hata, true); } finally { dugme.disabled = false; dugme.textContent = ad; }
+  });
+}
+
 /* ---- kitap listesi: seçim yapınca sayfa yenilenmeden değişir; adres paylaşılabilir kalır ---- */
 if (document.body.classList.contains('raflar')) {
   let sira = 0;

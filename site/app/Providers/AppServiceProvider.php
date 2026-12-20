@@ -6,10 +6,17 @@ use App\Models\ActivityLog;
 use App\Models\AgeGroup;
 use App\Models\Book;
 use App\Models\BookSet;
+use App\Models\Comment;
 use App\Models\Edition;
 use App\Models\Genre;
+use App\Models\HomeSection;
 use App\Models\Media;
+use App\Models\MenuItem;
+use App\Models\Page;
 use App\Models\Person;
+use App\Models\Post;
+use App\Models\PostCategory;
+use App\Models\SceneVersion;
 use App\Models\Series;
 use App\Models\ShopClick;
 use App\Models\User;
@@ -21,6 +28,7 @@ use Illuminate\Auth\Events\Failed;
 use Illuminate\Auth\Events\Login;
 use Illuminate\Auth\Events\Logout;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Gate;
@@ -46,9 +54,11 @@ class AppServiceProvider extends ServiceProvider
             'middleware' => 'throttle:300,1',
         ] + (array) config('livewire.temporary_file_upload')]);
 
-        foreach ([Media::class, Book::class, Edition::class, BookSet::class, Series::class, AgeGroup::class, Genre::class, Person::class] as $model) {
+        foreach ([Media::class, Book::class, Edition::class, BookSet::class, Series::class, AgeGroup::class, Genre::class, Person::class, Post::class, PostCategory::class, Page::class, Comment::class, MenuItem::class, HomeSection::class, SceneVersion::class] as $model) {
             Gate::policy($model, ContentPolicy::class);
         }
+
+        Relation::morphMap(Comment::TYPES);
 
         // Panelde içerik değişince hazır sayfa kopyaları yenilenir
         Event::listen(['eloquent.saved: *', 'eloquent.deleted: *', 'eloquent.restored: *'], function (string $event, array $data) {

@@ -24,7 +24,9 @@ class Series extends Model
 
     protected static function booted(): void
     {
-        static::creating(fn (Series $series) => $series->sort ??= (int) static::max('sort') + 1);
+        static::creating(function (Series $series) {
+            $series->sort ??= (int) static::max('sort') + 1;
+        });
     }
 
     public function books(): HasMany

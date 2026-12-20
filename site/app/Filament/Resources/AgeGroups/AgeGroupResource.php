@@ -25,9 +25,9 @@ class AgeGroupResource extends TaxonomyResource
 
     protected static ?string $slug = 'yas-gruplari';
 
-    protected static function filterName(): string
+    protected static function path(): string
     {
-        return 'yas';
+        return '/kitaplar?yas=';
     }
 
     public static function getPages(): array

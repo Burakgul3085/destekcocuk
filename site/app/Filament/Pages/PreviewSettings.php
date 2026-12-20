@@ -20,7 +20,7 @@ class PreviewSettings extends SettingsPage
 
     protected static string|UnitEnum|null $navigationGroup = 'Görünüm';
 
-    protected static ?int $navigationSort = 4;
+    protected static ?int $navigationSort = 8;
 
     protected static ?string $title = 'Sayfa önizleme koruması';
 
