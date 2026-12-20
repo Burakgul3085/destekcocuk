@@ -57,7 +57,11 @@ class Media extends Model
         $titles = fn ($query, string $column, string $kind) => $query->whereRaw(...$inside($column))->limit(5)->get()->map(fn ($m) => "{$m->activityTitle()} ({$kind})")->all();
         $brands = collect(Settings::get('footer.brands'))->contains(fn ($b) => (int) ($b['media_id'] ?? 0) === $id);
 
+        $bulk = (bool) preg_match('/"media_id":"?'.$id.'"?[,}]/', json_encode(Settings::get('bulk.body')));
+        $map = collect(Settings::get('contact.addresses'))->contains(fn ($a) => (int) ($a['media_id'] ?? 0) === $id);
+
         return [
+            ...$titles(Newsletter::query(), 'body', 'bülten'), ...($bulk ? ['Toplu alım sayfası'] : []), ...($map ? ['İletişim sayfası'] : []),
             ...$titles(Post::query(), 'body', 'blog yazısı'), ...$titles(Page::query(), 'body', 'sayfa'), ...$titles(HomeSection::query(), 'data', 'ana sayfa'),
             ...Post::where('cover_id', $id)->limit(5)->get()->map(fn ($p) => "{$p->activityTitle()} (blog yazısı)")->all(),
             ...Person::where('photo_id', $id)->limit(5)->pluck('name')->all(),

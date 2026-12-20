@@ -4,7 +4,9 @@ namespace App\Providers\Filament;
 
 use App\Filament\Auth\EditProfile;
 use App\Filament\Auth\Login;
+use App\Filament\Auth\RequestPasswordReset;
 use App\Filament\Support\InitialsAvatar;
+use App\Http\Controllers\PanelController;
 use App\Http\Middleware\RequirePasswordChange;
 use Filament\Auth\MultiFactor\App\AppAuthentication;
 use Filament\Http\Middleware\Authenticate;
@@ -23,6 +25,7 @@ use Illuminate\Cookie\Middleware\EncryptCookies;
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
 use Illuminate\Routing\Middleware\SubstituteBindings;
 use Illuminate\Session\Middleware\StartSession;
+use Illuminate\Support\Facades\Route;
 use Illuminate\View\Middleware\ShareErrorsFromSession;
 
 class AdminPanelProvider extends PanelProvider
@@ -34,6 +37,7 @@ class AdminPanelProvider extends PanelProvider
             ->id('admin')
             ->path('yonetim')
             ->login(Login::class)
+            ->passwordReset(RequestPasswordReset::class)
             ->profile(EditProfile::class, isSimple: false)
             ->multiFactorAuthentication([AppAuthentication::make()->recoverable()->brandName('Destek Çocuk')], isRequired: fn () => config('panel.two_factor_required'))
             ->brandName('Destek Çocuk')
@@ -56,6 +60,7 @@ class AdminPanelProvider extends PanelProvider
             ->navigationGroups([
                 NavigationGroup::make('Kitaplar'),
                 NavigationGroup::make('İçerik'),
+                NavigationGroup::make('İletişim'),
                 NavigationGroup::make('Görünüm'),
                 NavigationGroup::make('Yönetim'),
             ])
@@ -77,6 +82,10 @@ class AdminPanelProvider extends PanelProvider
                 DisableBladeIconComponents::class,
                 DispatchServingFilamentEvent::class,
             ])
+            ->authenticatedRoutes(function () {
+                Route::get('basvuru-dosyasi/{submission}/{field}', [PanelController::class, 'file'])->whereNumber('submission')->name('basvuru-dosyasi');
+                Route::get('bulten-onizleme/{newsletter}', [PanelController::class, 'newsletter'])->whereNumber('newsletter')->name('bulten-onizleme');
+            })
             ->authMiddleware([Authenticate::class, RequirePasswordChange::class]);
     }
 }

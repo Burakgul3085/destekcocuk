@@ -50,6 +50,9 @@ Numaralar `Destek_Cocuk_Yayinevi_Sorulari.docx` içindeki bölüm.soru numaralar
 - 10.1 / 10.2 Form oluşturucu: formlar ve alanları panelden tasarlanır.
 - 10.3 Otomatik cevap olacak, metinleri panelden düzenlenir.
 - 10.4 İletişim bilgileri (adres, telefon, e-posta, saat, harita) panelden eklenir/silinir.
+- Form kuralları (5. adımda uygulandı): 18 yaş kutusu her formda zorunlu ve kaldırılamaz; IP saklanmaz; saatte en çok 8 başvuru; bağlantı dolu iletiler "İstenmeyen"e düşer; dosya PDF, Word (docx, makrosuz) ya da JPG, en çok 20 MB, içine bakılarak denetlenir; başvurular 2 yıl sonra silinir.
+- Bülten kuralları (5. adımda uygulandı): kişi e-postasındaki düğmeyle onaylamadan üye olmaz; panelden eklenen kişiye de önce onay e-postası gider; her bültende çıkış bağlantısı bulunur; gönderilen bülten değiştirilemez, kopyası çıkarılır.
+- Harita gömülmez (ziyaretçiyi izleyen dış kod girmesin diye); adresin yanında harita bağlantısı, istenirse tıklanabilir harita resmi durur.
 - 10.5 WhatsApp numarası panelden. 11.1 Sosyal medya linkleri panelden; boş olan gizlenir.
 
 ## İçerik

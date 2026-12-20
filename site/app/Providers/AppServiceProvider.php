@@ -8,10 +8,14 @@ use App\Models\Book;
 use App\Models\BookSet;
 use App\Models\Comment;
 use App\Models\Edition;
+use App\Models\Form;
+use App\Models\FormSubmission;
 use App\Models\Genre;
 use App\Models\HomeSection;
 use App\Models\Media;
 use App\Models\MenuItem;
+use App\Models\Newsletter;
+use App\Models\NewsletterDelivery;
 use App\Models\Page;
 use App\Models\Person;
 use App\Models\Post;
@@ -19,14 +23,18 @@ use App\Models\PostCategory;
 use App\Models\SceneVersion;
 use App\Models\Series;
 use App\Models\ShopClick;
+use App\Models\Subscriber;
 use App\Models\User;
+use App\Notifications\PasswordLink;
 use App\Policies\ContentPolicy;
 use App\Support\Activity;
 use App\Support\MediaStore;
 use App\Support\PageCache;
+use Filament\Auth\Notifications\ResetPassword;
 use Illuminate\Auth\Events\Failed;
 use Illuminate\Auth\Events\Login;
 use Illuminate\Auth\Events\Logout;
+use Illuminate\Auth\Events\PasswordReset;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Support\Facades\DB;
@@ -39,6 +47,9 @@ use Illuminate\Validation\Rules\Password;
 
 class AppServiceProvider extends ServiceProvider
 {
+    /** Değişince sitedeki sayfaları etkilemeyen kayıtlar */
+    private const NOT_ON_SITE = [ActivityLog::class, ShopClick::class, User::class, FormSubmission::class, Subscriber::class, Newsletter::class, NewsletterDelivery::class];
+
     public function boot(): void
     {
         Model::shouldBeStrict(! $this->app->isProduction());
@@ -54,7 +65,7 @@ class AppServiceProvider extends ServiceProvider
             'middleware' => 'throttle:300,1',
         ] + (array) config('livewire.temporary_file_upload')]);
 
-        foreach ([Media::class, Book::class, Edition::class, BookSet::class, Series::class, AgeGroup::class, Genre::class, Person::class, Post::class, PostCategory::class, Page::class, Comment::class, MenuItem::class, HomeSection::class, SceneVersion::class] as $model) {
+        foreach ([Media::class, Book::class, Edition::class, BookSet::class, Series::class, AgeGroup::class, Genre::class, Person::class, Post::class, PostCategory::class, Page::class, Comment::class, MenuItem::class, HomeSection::class, SceneVersion::class, Form::class, FormSubmission::class, Subscriber::class, Newsletter::class] as $model) {
             Gate::policy($model, ContentPolicy::class);
         }
 
@@ -62,9 +73,17 @@ class AppServiceProvider extends ServiceProvider
 
         // Panelde içerik değişince hazır sayfa kopyaları yenilenir
         Event::listen(['eloquent.saved: *', 'eloquent.deleted: *', 'eloquent.restored: *'], function (string $event, array $data) {
-            if (str_starts_with($data[0]::class, 'App\\Models\\') && ! in_array($data[0]::class, [ActivityLog::class, ShopClick::class, User::class], true)) {
+            if (str_starts_with($data[0]::class, 'App\\Models\\') && ! in_array($data[0]::class, self::NOT_ON_SITE, true)) {
                 DB::afterCommit(fn () => PageCache::flush());
             }
+        });
+
+        // Panelin şifre yenileme e-postası bizim postacıyla gider
+        $this->app->bind(ResetPassword::class, PasswordLink::class);
+        Event::listen(PasswordReset::class, function (PasswordReset $event) {
+            $event->user->forceFill(['must_change_password' => false])->saveQuietly();
+            RateLimiter::clear(self::loginKey($event->user->email));
+            Activity::write('updated', 'şifresini e-postasına gelen bağlantıyla yeniledi', $event->user, by: $event->user);
         });
 
         // Yalnız süper yöneticiye açık işler

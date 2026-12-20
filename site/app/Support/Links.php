@@ -23,6 +23,7 @@ class Links
 {
     public const PAGES = [
         'home' => 'Ana sayfa', 'books.index' => 'Bütün kitaplar', 'series.index' => 'Seriler', 'sets.index' => 'Setler', 'people.index' => 'Yazarlar ve çizerler', 'posts.index' => 'Blog',
+        'bulk' => 'Toplu alım', 'contact' => 'İletişim', 'newsletter' => 'Bülten üyeliği',
     ];
 
     /** @var array<string, array{0: class-string<Model>, 1: string}> tür => [model, seçim listesindeki başlık] */
@@ -90,6 +91,9 @@ class Links
             'sets.index' => BookSet::published()->exists(),
             'people.index' => Person::listed()->exists(),
             'posts.index' => Post::published()->exists(),
+            'bulk' => Contact::hasBulkPage(),
+            'contact' => Contact::hasPage(),
+            'newsletter' => Mailing::open(),
             default => false,
         };
 

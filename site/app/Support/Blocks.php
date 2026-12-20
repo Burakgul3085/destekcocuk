@@ -3,12 +3,13 @@
 namespace App\Support;
 
 use App\Models\Book;
+use App\Models\Form;
 use App\Models\Media;
 use Illuminate\Support\Collection;
 use Symfony\Component\HtmlSanitizer\HtmlSanitizer;
 use Symfony\Component\HtmlSanitizer\HtmlSanitizerConfig;
 
-/** Blog yazısı ve sayfaların gövdesi: panelde alt alta eklenen bölümler (metin, görsel, kitap, alıntı, düğme) */
+/** Blog yazısı ve sayfaların gövdesi: panelde alt alta eklenen bölümler (metin, görsel, kitap, alıntı, düğme, form) */
 class Blocks
 {
     private static ?HtmlSanitizer $sanitizer = null;
@@ -21,7 +22,9 @@ class Blocks
         $media = Media::findMany($data->pluck('media_id')->filter())->keyBy('id');
         $books = Book::published()->with(Book::CARD)->findMany($data->pluck('books')->flatten()->filter()->unique())->keyBy('id');
 
-        return $blocks->map(function (array $block) use ($media, $books) {
+        $forms = Form::open()->findMany($data->pluck('form_id')->filter())->keyBy('id');
+
+        return $blocks->map(function (array $block) use ($media, $books, $forms) {
             $d = $block['data'] ?? [];
             $text = fn (string $key) => self::text($d[$key] ?? null);
 
@@ -30,6 +33,7 @@ class Blocks
                 'gorsel' => ($m = $media[$d['media_id'] ?? 0] ?? null) ? ['tur' => 'gorsel', 'media' => $m, 'alt' => $m->localized('alt'), 'yazi' => $text('yazi'), 'genis' => (bool) ($d['genis'] ?? false)] : null,
                 'kitap' => ($list = collect($d['books'] ?? [])->map(fn ($id) => $books[$id] ?? null)->filter()->values())->isNotEmpty() ? ['tur' => 'kitap', 'books' => $list] : null,
                 'alinti' => filled($text('soz')) ? ['tur' => 'alinti', 'soz' => $text('soz'), 'kim' => $d['kim'] ?? null, 'dil' => self::language($d['soz'] ?? null)] : null,
+                'form' => ($form = $forms[$d['form_id'] ?? 0] ?? null) ? ['tur' => 'form', 'form' => $form] : null,
                 'dugme' => ($link = Links::resolve($d['target'] ?? null, $d['url'] ?? null)) ? ['tur' => 'dugme', 'link' => $link, 'yazi' => $text('yazi') ?: $link['ad']] : null,
                 default => null,
             };

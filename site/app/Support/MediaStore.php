@@ -101,6 +101,28 @@ class MediaStore
         }
     }
 
+    /** E-posta programlarının çoğu WebP açamaz: görselin JPG kopyası ilk istenişte üretilir. SVG için null. */
+    public static function forMail(Media $media, int $width = 1064): ?string
+    {
+        if ($media->mime === 'image/svg+xml') {
+            return null;
+        }
+        $disk = Storage::disk(self::DISK);
+        $path = "medya/{$media->folder}/eposta-{$width}.jpg";
+
+        if (! $disk->exists($path)) {
+            try {
+                $disk->put($path, (string) self::decode((string) $disk->get("medya/{$media->folder}/{$media->file}"))->scaleDown(width: $width)->toJpeg(84));
+            } catch (Throwable $e) {
+                report($e);
+
+                return null;
+            }
+        }
+
+        return url($disk->url($path));
+    }
+
     private static function raster(string $bytes): array
     {
         $image = self::decode($bytes);

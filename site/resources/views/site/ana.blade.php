@@ -3,7 +3,7 @@
     use App\Support\Theme;
     $last = $sections->last()['renk'] ?? ($scene ? end($scene['sayfalar'])['renk']['yer'] : '#ffffff');
     $first = $scene['sayfalar'][0] ?? null;
-    $classes = ['raf' => 'raf', 'seri' => 'seri', 'onizleme' => 'icine', 'setler' => 'setler', 'kisiler' => 'kisiler', 'blog' => 'blog', 'yazi' => 'yazibolum'];
+    $classes = ['raf' => 'raf', 'seri' => 'seri', 'onizleme' => 'icine', 'setler' => 'setler', 'kisiler' => 'kisiler', 'blog' => 'blog', 'toplu' => 'toplu', 'bulten' => 'bulten', 'yazi' => 'yazibolum'];
 @endphp
 <x-site @class(['ana', 'ustsuz' => $scene, 'koyu' => $first['koyu'] ?? false]) :style="'--fz:'.$last" :script="['resources/css/ana.css', 'resources/js/ana.js']">
     @if ($scene)

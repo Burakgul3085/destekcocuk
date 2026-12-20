@@ -7,15 +7,19 @@ use App\Models\Book;
 use App\Models\BookSet;
 use App\Models\Comment;
 use App\Models\Edition;
+use App\Models\Form;
+use App\Models\FormSubmission;
 use App\Models\Genre;
 use App\Models\HomeSection;
 use App\Models\Media;
 use App\Models\MenuItem;
+use App\Models\Newsletter;
 use App\Models\Page;
 use App\Models\Person;
 use App\Models\Post;
 use App\Models\PostCategory;
 use App\Models\Series;
+use App\Models\Subscriber;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Collection;
@@ -29,6 +33,7 @@ class Trash
     public const TYPES = [
         'kitap' => Book::class, 'baski' => Edition::class, 'seri' => Series::class, 'set' => BookSet::class, 'yas' => AgeGroup::class, 'tur' => Genre::class,
         'kisi' => Person::class, 'yazi' => Post::class, 'kategori' => PostCategory::class, 'sayfa' => Page::class, 'yorum' => Comment::class,
+        'form' => Form::class, 'basvuru' => FormSubmission::class, 'uye' => Subscriber::class, 'bulten' => Newsletter::class,
         'menu' => MenuItem::class, 'bolum' => HomeSection::class, 'gorsel' => Media::class, 'yonetici' => User::class,
     ];
 
@@ -45,7 +50,7 @@ class Trash
             ->flatMap(fn ($class, $type) => $class::onlyTrashed()->when($class === Edition::class, fn ($q) => $q->with('book'))->latest('deleted_at')->get()->mapWithKeys(fn ($m) => ["{$type}-{$m->getKey()}" => [
                 'key' => "{$type}-{$m->getKey()}",
                 'type' => $class::trashLabel(),
-                'title' => $m->activityTitle(),
+                'title' => method_exists($m, 'trashTitle') ? $m->trashTitle() : $m->activityTitle(),
                 'deleted_at' => $m->deleted_at,
                 'days_left' => max(0, (int) ceil(now()->diffInDays($m->deleted_at->copy()->addDays(self::DAYS), false))),
             ]]))

@@ -3,6 +3,7 @@
 namespace App\Filament\Support;
 
 use App\Models\Book;
+use App\Models\Form;
 use App\Support\Blocks;
 use Filament\Forms\Components\Builder;
 use Filament\Forms\Components\Builder\Block;
@@ -21,13 +22,14 @@ class BodyBuilder
 {
     private const TOOLS = [['bold', 'italic', 'underline', 'strike', 'link'], ['h2', 'h3', 'blockquote'], ['bulletList', 'orderedList', 'table', 'horizontalRule'], ['undo', 'redo']];
 
-    public static function make(): Builder
+    /** @param bool $forMail Bülten: e-postaya konulamayan bölümler (form) listede olmaz */
+    public static function make(string $name = 'body', bool $forMail = false): Builder
     {
         $editor = fn (string $code) => RichEditor::make("metin.{$code}")->hiddenLabel()->toolbarButtons(self::TOOLS)->fileAttachments(false)->maxLength(100000)->extraInputAttributes(['style' => 'min-height:14rem']);
 
-        return Builder::make('body')->label('İçerik')->addActionLabel('Bölüm ekle')->blockNumbers(false)->collapsible()->cloneable()->maxItems(60)->reorderableWithButtons()
+        return Builder::make($name)->label('İçerik')->addActionLabel('Bölüm ekle')->blockNumbers(false)->collapsible()->cloneable()->maxItems(60)->reorderableWithButtons()
             ->deleteAction(fn ($action) => $action->requiresConfirmation()->modalHeading('Bölüm silinsin mi?')->modalDescription('Kaydetmeden çıkarsanız geri gelir.'))
-            ->blocks([
+            ->blocks(array_values(array_filter([
                 Block::make('metin')->icon(Heroicon::OutlinedBars3BottomLeft)->label(fn (?array $state) => self::title('Metin', strip_tags((string) (is_string($state['metin']['tr'] ?? null) ? $state['metin']['tr'] : ''))))->schema([
                     Tabs::make()->tabs([Tab::make('Türkçe')->schema([$editor('tr')]), Tab::make('İngilizce')->schema([$editor('en')->helperText('Boşsa İngilizce sitede Türkçesi görünür.')])]),
                 ]),
@@ -47,7 +49,10 @@ class BodyBuilder
                     TextInput::make('yazi.tr')->label('Düğmenin yazısı')->maxLength(60)->helperText('Boşsa gittiği yerin adı yazar.'), TextInput::make('yazi.en')->label('Düğmenin yazısı (İngilizce)')->maxLength(60),
                     ...TargetField::make(),
                 ]),
-            ])
+                $forMail ? null : Block::make('form')->icon(Heroicon::OutlinedClipboardDocumentList)->label('Form')->schema([
+                    Select::make('form_id')->label('Form')->options(fn () => Form::orderBy('name')->pluck('name', 'id')->all())->required()->helperText('Formlar, İletişim bölümünde hazırlanır. Kapalı form sitede görünmez.'),
+                ]),
+            ])))
             // Yapıştırılan metindeki gizli kod ve biçimler kayda hiç girmez
             ->mutateDehydratedStateUsing(fn (?array $state) => array_values(array_map(function (array $block) {
                 foreach ($block['type'] === 'metin' ? ['tr', 'en'] : [] as $code) {

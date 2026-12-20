@@ -80,8 +80,8 @@ class HomeSectionResource extends Resource
                 Grid::make(2)->schema([TextInput::make('data.dugme.tr')->label('Düğmenin yazısı')->maxLength(60), TextInput::make('data.dugme.en')->label('Düğmenin yazısı (İngilizce)')->maxLength(60)]),
                 ...TargetField::make('Düğme nereye gitsin?', required: false, in: 'data.'),
             ]),
-            TextInput::make('data.dugme.tr')->key('seri-dugme')->label('Düğmenin yazısı')->maxLength(60)->helperText('Boşsa serideki kitap sayısı yazar.')->visible($is('seri')),
-            TextInput::make('data.dugme.en')->key('seri-dugme-en')->label('Düğmenin yazısı (İngilizce)')->maxLength(60)->visible($is('seri')),
+            TextInput::make('data.dugme.tr')->key('seri-dugme')->label('Düğmenin yazısı')->maxLength(60)->helperText(fn (Get $get) => $get('type') === 'seri' ? 'Boşsa serideki kitap sayısı yazar.' : 'Boşsa “Toplu alım” yazar.')->visible($is('seri', 'toplu')),
+            TextInput::make('data.dugme.en')->key('seri-dugme-en')->label('Düğmenin yazısı (İngilizce)')->maxLength(60)->visible($is('seri', 'toplu')),
 
             ColorPicker::make('data.renk')->label('Zemin rengi')->hex()->regex('/^#[0-9a-fA-F]{6}$/')->validationMessages(['regex' => 'Rengi #3DA5B8 biçiminde yazın.'])->helperText('Boşsa bölümün kendi rengi kullanılır. Yazı rengi zemine göre kendiliğinden koyu ya da açık olur.')->visible(fn (Get $get) => filled($get('type'))),
             Toggle::make('is_visible')->label('Göster')->default(true),

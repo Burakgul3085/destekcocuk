@@ -11,6 +11,7 @@
     $brands = Menus::brands();
     $legal = Menus::items('yasal');
     $social = Menus::social();
+    $contact = App\Support\Contact::info();
     $full = $title ? "{$title} – {$name}" : $name.' – '.Settings::text('site.slogan');
     [$first, $rest] = array_pad(explode(' ', $name, 2), 2, null);
 @endphp
@@ -69,6 +70,9 @@
         <div class="alt">
             <div>
                 <p class="altslogan">{{ Settings::text('site.slogan') }}</p><p>{!! nl2br(e(Settings::text('site.company'))) !!}</p>
+                @if ($contact['telefonlar'] || $contact['epostalar'] || $contact['whatsapp'])
+                    <p class="altiletisim">@foreach ($contact['telefonlar'] as $p)<a href="{{ $p['adres'] }}">{{ $p['no'] }}</a>@endforeach @foreach ($contact['epostalar'] as $e)<a href="mailto:{{ $e['adres'] }}">{{ $e['adres'] }}</a>@endforeach @if ($contact['whatsapp'])<a href="{{ $contact['whatsapp'] }}" target="_blank" rel="noopener">WhatsApp</a>@endif</p>
+                @endif
                 @if ($social)
                     <nav class="sosyal" aria-label="{{ t('menu.sosyal') }}">@foreach ($social as $s)<a href="{{ $s['adres'] }}" target="_blank" rel="noopener">{{ $s['ad'] }}</a>@endforeach</nav>
                 @endif

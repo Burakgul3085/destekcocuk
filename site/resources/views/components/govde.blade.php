@@ -15,6 +15,9 @@
             @case('kitap')
                 <ul class="kitaplar yazikitap">@foreach ($b['books'] as $book)<x-kitap :book="$book"/>@endforeach</ul>
                 @break
+            @case('form')
+                <x-form :form="$b['form']"/>
+                @break
             @case('dugme')
                 <p><a class="dugme" href="{{ $b['link']['adres'] }}" @if ($b['link']['dis']) target="_blank" rel="noopener" @endif>{{ $b['yazi'] }}</a></p>
                 @break

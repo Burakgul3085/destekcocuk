@@ -18,7 +18,7 @@ use Illuminate\Support\Collection;
 class Home
 {
     /** Panelde renk seçilmemişse kullanılan zeminler; null: temanın rengi */
-    public const COLORS = ['raf' => null, 'seri' => null, 'onizleme' => '#E6F5F2', 'setler' => '#FFE3D3', 'kisiler' => '#1D2B5C', 'blog' => '#FFFFFF', 'yazi' => '#FFF6D8'];
+    public const COLORS = ['raf' => null, 'seri' => null, 'onizleme' => '#E6F5F2', 'setler' => '#FFE3D3', 'kisiler' => '#1D2B5C', 'blog' => '#FFFFFF', 'toplu' => '#FFB99D', 'bulten' => null, 'yazi' => '#FFF6D8'];
 
     /** @return Collection<int, array<string, mixed>> */
     public static function sections(): Collection
@@ -31,7 +31,7 @@ class Home
             }
             $data = match ($section->type) {
                 'raf' => self::shelf($section), 'seri' => self::series($section), 'onizleme' => self::preview($section), 'setler' => self::sets($section),
-                'kisiler' => self::people($section), 'blog' => self::posts($section), 'yazi' => self::text($section),
+                'kisiler' => self::people($section), 'blog' => self::posts($section), 'toplu' => self::bulk(), 'bulten' => self::newsletter(), 'yazi' => self::text($section),
                 default => null,
             };
 
@@ -44,7 +44,7 @@ class Home
     /** Bölümün gösterecek içeriği var mı (panel listesindeki not için) */
     public static function isEmpty(HomeSection $section): bool
     {
-        return self::{['raf' => 'shelf', 'seri' => 'series', 'onizleme' => 'preview', 'setler' => 'sets', 'kisiler' => 'people', 'blog' => 'posts', 'yazi' => 'text'][$section->type]}($section) === null;
+        return self::{['raf' => 'shelf', 'seri' => 'series', 'onizleme' => 'preview', 'setler' => 'sets', 'kisiler' => 'people', 'blog' => 'posts', 'toplu' => 'bulk', 'bulten' => 'newsletter', 'yazi' => 'text'][$section->type]}($section) === null;
     }
 
     private static function count(HomeSection $s, int $default, int $max): int
@@ -125,6 +125,16 @@ class Home
         $posts = Post::published()->with(['cover', 'category'])->latest('published_at')->latest('id')->limit(self::count($s, 3, 7))->get();
 
         return $posts->isEmpty() ? null : ['posts' => $posts];
+    }
+
+    private static function bulk(): ?array
+    {
+        return ($link = Links::resolve('sayfa:bulk')) ? ['link' => $link] : null;
+    }
+
+    private static function newsletter(): ?array
+    {
+        return Mailing::open() ? ['ton' => (string) Settings::get('theme.sea')] : null;
     }
 
     private static function text(HomeSection $s): ?array

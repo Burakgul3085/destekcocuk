@@ -78,7 +78,7 @@ class HomeTest extends TestCase
         $made = collect(HomeSection::TYPES)->keys()->mapWithKeys(fn ($type) => [$type => $this->section($type, ['baslik' => ['tr' => "Bölüm {$type}", 'en' => null]])]);
         $made['raf']->update(['data' => ['baslik' => ['tr' => 'Seçilenler'], 'kaynak' => 'secilen', 'books' => [(string) $b->id, (string) $a->id]]]);
         $made['yazi']->update(['data' => ['baslik' => ['tr' => 'Yazı <i>bölümü</i>'], 'target' => 'sayfa:books.index', 'renk' => '#102030']]);
-        $this->assertSame(['raf', 'onizleme', 'kisiler', 'yazi'], Home::sections()->pluck('tur')->all());
+        $this->assertSame(['raf', 'onizleme', 'kisiler', 'toplu', 'bulten', 'yazi'], Home::sections()->pluck('tur')->all());
         $this->assertTrue(Home::isEmpty($made['blog']));
         $this->get('/')->assertSeeInOrder(['Seçilenler', 'Bbb Kitabı', 'Aaa Kitabı', 'Bölüm onizleme', 'Elif Örnek', 'Yazı &lt;i&gt;bölümü&lt;/i&gt;'], false)->assertSee('--r:#102030;--ru:#ffffff', false);
 

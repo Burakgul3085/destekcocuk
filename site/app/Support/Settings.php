@@ -45,7 +45,9 @@ class Settings
             $changes = [];
 
             foreach ($values as $key => $value) {
-                $diff = Activity::compare(config('ayarlar')[$key]['label'], $old[$key], $value);
+                $model = config('ayarlar')[$key]['model'] ?? null; // günlükte numara yerine kaydın adı yazsın
+                $read = fn ($v) => $model && $v ? ($model::withTrashed()->find($v)?->activityTitle() ?? $v) : $v;
+                $diff = Activity::compare(config('ayarlar')[$key]['label'], $read($old[$key]), $read($value));
                 if ($diff || $old[$key] !== $value) {
                     Setting::updateOrCreate(['key' => $key], ['value' => $value]);
                     array_push($changes, ...$diff);

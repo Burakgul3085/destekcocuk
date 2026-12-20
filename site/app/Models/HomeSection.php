@@ -15,7 +15,7 @@ class HomeSection extends Model
 
     public const TYPES = [
         'raf' => 'Kitap rafı', 'seri' => 'Öne çıkan seri', 'onizleme' => 'Sayfaları çevrilen kitap', 'setler' => 'Setler',
-        'kisiler' => 'Yazar ve çizerlerin evi', 'blog' => 'Blog yazıları', 'yazi' => 'Yazı ve görsel',
+        'kisiler' => 'Yazar ve çizerlerin evi', 'blog' => 'Blog yazıları', 'toplu' => 'Toplu alım', 'bulten' => 'Bülten üyeliği', 'yazi' => 'Yazı ve görsel',
     ];
 
     private const TEXTS = ['baslik', 'metin', 'dugme'];

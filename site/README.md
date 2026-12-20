@@ -26,6 +26,10 @@ Site `/` (Türkçe) ve `/en`; panel `/yonetim`. Testler: `php artisan test` (`de
 - Panelden açılan sayfaların adresi kökte durur (`/hakkimizda`); sitenin kendi adresleri `Page::RESERVED` ile korunur. Yeni kök adres ekleyince oraya da yaz.
 - Model olaylarında (`creating`, `forceDeleting`...) kapalı fonksiyon değer döndürmemeli; döndürürse sonraki dinleyiciler çalışmaz.
 - Örnek kitap ve içerik (yalnız yerel): `php artisan db:seed --class=OrnekKitaplar`, sonra `--class=OrnekIcerik`.
-- Sunucuda kuyruk çalışmalı (`php artisan queue:work`): filigran ayarı değişince sayfalar arka planda yenilenir.
-- Sunucuda `php artisan schedule:run` her dakika çalışmalı (çöp kutusu 30 gün sonunda temizlenir).
+- E-posta yalnız `App\Support\Postman` ile gönderilir; hesap panelden girilir (E-posta ayarları), şifresi veritabanında şifreli durur. Yerelde hesap yokken e-postalar kayıt dosyasına yazılır.
+- Form alanı türleri, cevapların ve dosyaların denetimi `App\Support\FormFields` içinde. Gelen dosyalar `storage/app/private/basvuru` altında durur, yalnız panelden iner.
+- Bülten gönderimi `App\Support\Mailing`: `bulten:gonder` her dakika sıradakileri saatlik sınıra göre yollar, kimseye iki kez gitmez.
+- Başvurular iki yıl, onaylanmayan bülten kayıtları otuz gün sonra silinir (`veri:temizle`).
+- Sunucuda kuyruk çalışmalı (`php artisan queue:work`): form bildirimi, otomatik cevap, şifre yenileme e-postası ve filigran yenileme buradan gider.
+- Sunucuda `php artisan schedule:run` her dakika çalışmalı (bülten gönderimi, çöp kutusu ve eski başvuru temizliği).
 - İki adımlı giriş varsayılan olarak zorunludur; yalnız yerelde `PANEL_2FA_REQUIRED=false`.

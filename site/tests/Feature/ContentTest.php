@@ -22,13 +22,13 @@ class ContentTest extends TestCase
     {
         $this->get('/yazarlar-cizerler')->assertOk();
         $this->get('/blog')->assertOk()->assertSee('İlk yazı yakında burada');
-        $this->assertSame(['Kitaplar'], array_column(Menus::items('ust'), 'ad'));
+        $this->assertSame(['Kitaplar', 'Toplu alım', 'İletişim'], array_column(Menus::items('ust'), 'ad'));
     }
 
     public function test_menu_fills_itself_and_follows_the_panel(): void
     {
         $this->blogPost();
-        $this->assertSame(['Kitaplar', 'Blog'], array_column(Menus::items('ust'), 'ad'));
+        $this->assertSame(['Kitaplar', 'Blog', 'Toplu alım', 'İletişim'], array_column(Menus::items('ust'), 'ad'));
         $page = $this->sitePage();
         $item = MenuItem::create(['place' => 'ust', 'target' => "icerik:{$page->id}", 'label' => ['tr' => 'Biz', 'en' => null]]);
         $this->get('/')->assertSee('href="/hakkimizda"', false)->assertSee('>Biz<', false);

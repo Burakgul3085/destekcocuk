@@ -1,0 +1,52 @@
+<?php
+
+namespace App\Support;
+
+use App\Enums\NewsletterStatus;
+use App\Models\Form;
+use App\Models\FormSubmission;
+use App\Models\MailAccount;
+use App\Models\Newsletter;
+use App\Models\User;
+use Illuminate\Support\Facades\Cache;
+
+/** Panelin başında görünen uyarılar: e-postalar gidiyor mu, arka plan işleri çalışıyor mu? */
+class Health
+{
+    /** Zamanlayıcı dakikada bir uğrar */
+    public static function beat(): void
+    {
+        Cache::put('nabiz', now()->getTimestamp(), 86400);
+    }
+
+    public static function schedulerRuns(): bool
+    {
+        return (int) Cache::get('nabiz') > now()->subMinutes(5)->getTimestamp();
+    }
+
+    /** @return list<array{0: string, 1: string}> [başlık, açıklama] */
+    public static function problems(User $user): array
+    {
+        $fix = $user->isSuperAdmin() ? '“E-posta ayarları” ekranından girin.' : 'Süper yönetici “E-posta ayarları” ekranından girebilir.';
+        $out = [];
+
+        if (! Postman::ready(Postman::NOTICE)) {
+            $out[] = ['E-posta gönderim hesabı girilmemiş', "Form bildirimleri, otomatik cevaplar ve şifre yenileme e-postaları gönderilemiyor. {$fix}"];
+        }
+        foreach (MailAccount::whereNotNull('last_error')->get() as $account) {
+            $out[] = ["{$account->activityTitle()} e-posta gönderemiyor", (string) $account->last_error];
+        }
+        $silent = Form::open()->get()->filter(fn (Form $f) => ! $f->notify)->pluck('name');
+        if ($silent->isNotEmpty()) {
+            $out[] = ['Bildirim adresi olmayan form var', $silent->join(', ').': yeni başvuru gelince kimseye e-posta gitmez, yalnız gelen kutusuna düşer. Formlar bölümünden adres ekleyin.'];
+        }
+        if (FormSubmission::where(fn ($q) => $q->where('notice_state', 'bekliyor')->orWhere('reply_state', 'bekliyor'))->whereNull('mail_error')->where('created_at', '<', now()->subMinutes(15))->exists()) {
+            $out[] = ['E-postalar sırada bekliyor', 'Sunucudaki arka plan işleri çalışmıyor olabilir. Siteyi kuran kişiye haber verin.'];
+        }
+        if (Newsletter::where('status', NewsletterStatus::Sending)->exists() && ! self::schedulerRuns()) {
+            $out[] = ['Bülten ilerlemiyor', 'Sunucudaki zamanlayıcı çalışmıyor. Siteyi kuran kişiye haber verin.'];
+        }
+
+        return $out;
+    }
+}

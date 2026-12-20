@@ -3,7 +3,10 @@
 use App\Http\Controllers\BookController;
 use App\Http\Controllers\BuyController;
 use App\Http\Controllers\CommentController;
+use App\Http\Controllers\ContactController;
+use App\Http\Controllers\FormController;
 use App\Http\Controllers\HomeController;
+use App\Http\Controllers\NewsletterController;
 use App\Http\Controllers\PageController;
 use App\Http\Controllers\PersonController;
 use App\Http\Controllers\PostController;
@@ -30,15 +33,25 @@ $pages = fn (array $path) => function () use ($path) {
         Route::get('blog', [PostController::class, 'index'])->name('posts.index');
         Route::get("blog/{$path['category']}/{slug}", [PostController::class, 'index'])->name('posts.category');
         Route::get('blog/{slug}', [PostController::class, 'show'])->name('posts.show');
+        Route::get($path['contact'], [ContactController::class, 'contact'])->name('contact');
+        Route::get($path['bulk'], [ContactController::class, 'bulk'])->name('bulk');
+        Route::get($path['newsletter'], [NewsletterController::class, 'page'])->name('newsletter');
     });
     // Ziyaretçinin oturumu yok, sayfalar hazır kopyadan gelir: sahte istek koruması yerine hız sınırı ve onay var
-    Route::post('yorum/{type}/{id}', CommentController::class)->whereIn('type', array_keys(Comment::TYPES))->whereNumber('id')->withoutMiddleware(PreventRequestForgery::class)->middleware('throttle:30,1')->name('comments.store');
+    Route::withoutMiddleware(PreventRequestForgery::class)->middleware('throttle:30,1')->group(function () use ($path) {
+        Route::post('yorum/{type}/{id}', CommentController::class)->whereIn('type', array_keys(Comment::TYPES))->whereNumber('id')->name('comments.store');
+        Route::post('form/{id}', FormController::class)->whereNumber('id')->name('forms.store');
+        Route::post($path['newsletter'], [NewsletterController::class, 'store'])->name('newsletter.store');
+        foreach (['confirm', 'leave'] as $step) {
+            Route::match(['get', 'post'], "{$path['newsletter']}/{$path[$step]}/{token}", [NewsletterController::class, $step])->where('token', '[A-Za-z0-9]{48}')->name("newsletter.{$step}");
+        }
+    });
     Route::get($path['search'], [BookController::class, 'search'])->middleware('throttle:120,1')->name('search');
     Route::get('git/{type}/{id}', BuyController::class)->whereIn('type', ['baski', 'set'])->whereNumber('id')->middleware('throttle:60,1')->name('buy');
 };
 
-Route::name('tr.')->group($pages(['books' => 'kitaplar', 'series' => 'seriler', 'sets' => 'setler', 'people' => 'yazarlar-cizerler', 'category' => 'kategori', 'search' => 'ara']));
-Route::prefix('en')->name('en.')->group($pages(['books' => 'books', 'series' => 'series', 'sets' => 'sets', 'people' => 'authors', 'category' => 'category', 'search' => 'search']));
+Route::name('tr.')->group($pages(['books' => 'kitaplar', 'series' => 'seriler', 'sets' => 'setler', 'people' => 'yazarlar-cizerler', 'category' => 'kategori', 'search' => 'ara', 'contact' => 'iletisim', 'bulk' => 'toplu-alim', 'newsletter' => 'bulten', 'confirm' => 'onay', 'leave' => 'cikis']));
+Route::prefix('en')->name('en.')->group($pages(['books' => 'books', 'series' => 'series', 'sets' => 'sets', 'people' => 'authors', 'category' => 'category', 'search' => 'search', 'contact' => 'contact', 'bulk' => 'bulk-orders', 'newsletter' => 'newsletter', 'confirm' => 'confirm', 'leave' => 'unsubscribe']));
 
 // Panelden açılan sayfalar kök adreste durur (/hakkimizda); sitenin kendi adresleri bu adları alamaz
 foreach (['tr' => '', 'en' => 'en/'] as $locale => $prefix) {

@@ -1,16 +1,39 @@
 <?php
 
+use App\Models\Form;
+use App\Models\Media;
+use App\Models\Page;
+
 // Panelden değişen ayarlar: okunur adı (işlem günlüğünde görünür) ve varsayılanı
 return [
     'site.name' => ['label' => 'Site adı', 'default' => 'Destek Çocuk'],
     'site.slogan' => ['label' => 'Slogan', 'default' => ['tr' => 'Küçük kalpler için büyük hikâyeler', 'en' => 'Big stories for little hearts']],
     'site.description' => ['label' => 'Arama motoru açıklaması', 'default' => ['tr' => 'Destek Çocuk kitapları: yaşa göre seçin, sayfalarını çevirin.', 'en' => 'Destek Çocuk books: choose by age and turn the pages.']],
     'site.company' => ['label' => 'Alt bilgi yazısı', 'default' => ['tr' => 'Destek Çocuk, bir Destek Medya Grubu markasıdır.', 'en' => 'Destek Çocuk is an imprint of Destek Media Group.']],
-    'site.logo' => ['label' => 'Logo', 'default' => null],
-    'site.favicon' => ['label' => 'Sekme simgesi', 'default' => null],
+    'site.logo' => ['label' => 'Logo', 'default' => null, 'model' => Media::class],
+    'site.favicon' => ['label' => 'Sekme simgesi', 'default' => null, 'model' => Media::class],
 
     'footer.social' => ['label' => 'Sosyal medya', 'default' => []],
     'footer.brands' => ['label' => 'Grup markaları', 'default' => []],
+
+    'contact.title' => ['label' => 'İletişim sayfası başlığı', 'default' => ['tr' => 'Bize yazın', 'en' => 'Write to us']],
+    'contact.text' => ['label' => 'İletişim sayfası yazısı', 'default' => ['tr' => 'Soru, öneri ya da dosya: hepsi bu posta kutusuna düşer.', 'en' => 'Questions, ideas or manuscripts: they all land in this mailbox.']],
+    'contact.form' => ['label' => 'İletişim sayfasındaki form', 'default' => null, 'model' => Form::class],
+    'contact.addresses' => ['label' => 'Adresler', 'default' => []],
+    'contact.phones' => ['label' => 'Telefonlar', 'default' => []],
+    'contact.emails' => ['label' => 'E-posta adresleri', 'default' => []],
+    'contact.hours' => ['label' => 'Çalışma saatleri', 'default' => ['tr' => null, 'en' => null]],
+    'contact.whatsapp' => ['label' => 'WhatsApp numarası', 'default' => null],
+    'contact.privacy' => ['label' => 'Aydınlatma metni sayfası', 'default' => null, 'model' => Page::class],
+
+    'bulk.title' => ['label' => 'Toplu alım sayfası başlığı', 'default' => ['tr' => 'Sınıfınıza bir kamyon hikâye', 'en' => 'A truckload of stories for your class']],
+    'bulk.text' => ['label' => 'Toplu alım sayfası yazısı', 'default' => ['tr' => 'Okul, kütüphane ve kurumlar için toplu alım. Kitapları ve adedi yazın, size özel teklifi hazırlayalım.', 'en' => 'Bulk orders for schools, libraries and organisations. Tell us the titles and the quantity and we will prepare a quote for you.']],
+    'bulk.body' => ['label' => 'Toplu alım sayfası içeriği', 'default' => []],
+    'bulk.form' => ['label' => 'Toplu alım sayfasındaki form', 'default' => null, 'model' => Form::class],
+
+    'newsletter.open' => ['label' => 'Bülten üyeliği', 'default' => true],
+    'newsletter.title' => ['label' => 'Bülten sayfası başlığı', 'default' => ['tr' => 'Şişede mektup var', 'en' => 'A message in a bottle']],
+    'newsletter.text' => ['label' => 'Bülten sayfası yazısı', 'default' => ['tr' => 'Yeni kitaplar ve okuma önerileri ayda bir size gelsin.', 'en' => 'New books and reading ideas, once a month.']],
 
     'comments.books' => ['label' => 'Kitap sayfalarında yorum', 'default' => true],
 

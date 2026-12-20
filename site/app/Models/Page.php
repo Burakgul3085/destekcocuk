@@ -20,7 +20,7 @@ class Page extends Model
     use HasLocales, HasSlug, RecordsActivity, Trashable;
 
     /** Sitenin ve panelin kullandığı adresler */
-    public const RESERVED = ['kitaplar', 'books', 'seriler', 'series', 'setler', 'sets', 'yazarlar-cizerler', 'authors', 'blog', 'ara', 'search', 'git', 'yorum', 'en', 'tr', 'yonetim', 'livewire', 'up', 'storage', 'build', 'gorsel', 'toplu-alim', 'iletisim', 'contact', 'bulten'];
+    public const RESERVED = ['kitaplar', 'books', 'seriler', 'series', 'setler', 'sets', 'yazarlar-cizerler', 'authors', 'blog', 'ara', 'search', 'git', 'yorum', 'en', 'tr', 'yonetim', 'livewire', 'up', 'storage', 'build', 'gorsel', 'toplu-alim', 'iletisim', 'contact', 'bulk-orders', 'bulten', 'newsletter', 'form'];
 
     protected static function booted(): void
     {

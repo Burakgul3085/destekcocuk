@@ -43,17 +43,38 @@ const pencereler = $$('.apartman li');
 const ac = (e) => setTimeout(() => e.classList.add('gor'), 250);
 if (pencereler.length) { const io = new IntersectionObserver((l) => l.forEach((e) => { if (e.isIntersecting) { ac(e.target); io.unobserve(e.target); } }), { threshold: .35 }); pencereler.forEach((p) => io.observe(p)); }
 
-/* ---- yorum: sayfa yenilenmeden gönderilir ---- */
-const yf = $('.yorumform');
-if (yf) {
-  yf.noValidate = true; const cevap = $('.cevap', yf), dugme = $('button', yf), ad = dugme.textContent;
-  const soyle = (yazi, hata, alan) => { cevap.hidden = false; cevap.textContent = yazi; cevap.toggleAttribute('data-hatali', hata); const k = alan && yf.elements[alan]; if (k) { k.setAttribute('aria-invalid', 'true'); k.focus(); } cevap.scrollIntoView({ block: 'nearest' }); };
-  yf.addEventListener('input', (e) => e.target.removeAttribute('aria-invalid'));
-  yf.addEventListener('submit', async (e) => {
-    e.preventDefault(); if (dugme.disabled) return; $$('[aria-invalid]', yf).forEach((x) => x.removeAttribute('aria-invalid')); dugme.disabled = true; dugme.textContent = yf.dataset.gidiyor;
-    try { const r = await fetch(yf.action, { method: 'POST', body: new FormData(yf), headers: { Accept: 'application/json' } }), c = await r.json(); if (!c.mesaj) throw new Error(r.status); soyle(c.mesaj, !r.ok, c.alan); if (r.ok) yf.reset(); }
-    catch { soyle(yf.dataset.hata, true); } finally { dugme.disabled = false; dugme.textContent = ad; }
+/* ---- formlar (yorum, iletişim, toplu alım, bülten): sayfa yenilenmeden gönderilir ---- */
+for (const f of $$('form[data-gidiyor]')) {
+  f.noValidate = true; const cevap = $('.cevap', f), dugme = $('button.dugme', f), ad = dugme.textContent, tesekkur = $('.tesekkur', f.parentElement);
+  const alan = (n) => f.querySelector(`[name="${n}"],[name="${n}[]"]`), kutu = (n) => { const e = alan(n); return e?.closest('fieldset') || e; }, not = (n) => $(`[data-hata-icin="${n}"]`, f);
+  const temizle = (n) => { kutu(n)?.removeAttribute('aria-invalid'); const h = not(n); if (h) { h.hidden = true; h.textContent = ''; } };
+  const soyle = (yazi, hata, hatalar = {}) => {
+    cevap.hidden = false; cevap.textContent = yazi; cevap.toggleAttribute('data-hatali', hata); const l = Object.entries(hatalar);
+    for (const [n, m] of l) { kutu(n)?.setAttribute('aria-invalid', 'true'); const h = not(n); if (h) { h.textContent = m; h.hidden = false; } }
+    const ilk = l.length && alan($$('[name]', f).map((e) => e.name.replace('[]', '')).find((n) => hatalar[n])); if (ilk) ilk.focus(); else cevap.scrollIntoView({ block: 'nearest' });
+  };
+  f.addEventListener('input', (e) => e.target.name && temizle(e.target.name.replace('[]', '')));
+  f.addEventListener('submit', async (e) => {
+    e.preventDefault(); if (dugme.disabled) return; $$('[name]', f).forEach((x) => temizle(x.name.replace('[]', ''))); cevap.hidden = true;
+    const buyuk = $$('input[type=file]', f).filter((i) => i.files[0]?.size > f.dataset.mb * 1048576); if (buyuk.length) return soyle(f.dataset.buyuk, true, Object.fromEntries(buyuk.map((i) => [i.name, f.dataset.buyuk])));
+    dugme.disabled = true; dugme.textContent = f.dataset.gidiyor;
+    try {
+      const r = await fetch(f.action, { method: 'POST', body: new FormData(f), headers: { Accept: 'application/json' } }); if (r.status === 413) return soyle(f.dataset.buyuk || f.dataset.hata, true);
+      const c = await r.json(); if (!c.mesaj) throw new Error(r.status); if (!r.ok) return soyle(c.mesaj, true, c.hatalar || (c.alan ? { [c.alan]: c.mesaj } : {}));
+      f.reset(); f.dispatchEvent(new Event('temizlendi')); if (!tesekkur) return soyle(c.mesaj, false);
+      $('p', tesekkur).textContent = c.mesaj; f.hidden = true; tesekkur.hidden = false; tesekkur.focus({ preventScroll: true }); tesekkur.scrollIntoView({ block: 'center', behavior: motionOn() ? 'smooth' : 'instant' });
+    } catch { soyle(f.dataset.hata, true); } finally { dugme.disabled = false; dugme.textContent = ad; }
   });
+  tesekkur && $('[data-yeni]', tesekkur).addEventListener('click', (e) => { e.preventDefault(); tesekkur.hidden = true; f.hidden = false; cevap.hidden = true; $('input:not([type=hidden]),select,textarea', f)?.focus(); });
+}
+
+/* ---- formdaki kitap seçimi: yazdıkça süzülür, seçilenler sayılır ---- */
+const duz = (s) => s.toLocaleLowerCase('tr').normalize('NFD').replace(/\p{M}/gu, '').replaceAll('ı', 'i');
+for (const k of $$('.kitapsec')) {
+  const ara = $('[data-kitap-ara]', k), li = $$('li', k), say = $('.kitapsay', k), yokk = $('.kitapyok', k);
+  const sayac = () => { const n = li.filter((l) => $('input', l).checked).length; say.hidden = !n; say.textContent = k.dataset.secilen.replace(':sayi', n); };
+  const suz = () => { const q = duz(ara.value.trim()); let n = 0; for (const l of li) { l.hidden = !!q && !duz(l.textContent).includes(q); n += !l.hidden; } yokk.hidden = n > 0; };
+  ara.addEventListener('input', suz); ara.addEventListener('keydown', (e) => e.key === 'Enter' && e.preventDefault()); k.addEventListener('change', sayac); k.closest('form').addEventListener('temizlendi', () => { suz(); sayac(); }); sayac();
 }
 
 /* ---- kitap listesi: seçim yapınca sayfa yenilenmeden değişir; adres paylaşılabilir kalır ---- */
