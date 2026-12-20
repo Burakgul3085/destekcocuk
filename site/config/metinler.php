@@ -67,7 +67,12 @@ return [
     'blog.taslak' => $m('Blog', 'Yayınlanmamış yazının ya da sayfanın taslak notu', 'Taslak: bu sayfa yayında değil, ziyaretçiler göremez.', 'Draft: this page is not published, visitors cannot see it.'),
 
     'yorum.baslik' => $m('Yorumlar', 'Başlık', 'Yorumlar', 'Comments'),
-    'yorum.ilk' => $m('Yorumlar', 'Hiç yorum yokken', 'İlk yorumu siz yazın.', 'Be the first to comment.'),
+    'yorum.alt' => $m('Yorumlar', 'Başlığın yanındaki kısa yazı', 'Okuyan ailelerin izlenimleri', 'What reading families think'),
+    'yorum.ilk' => $m('Yorumlar', 'Hiç yorum yokken form başlığı', 'İlk yorumu siz yazın', 'Be the first to comment'),
+    'yorum.ilk_not' => $m('Yorumlar', 'Hiç yorum yokken başlığın altındaki yazı', 'Okuduysanız düşüncelerinizi bizimle paylaşın. Başka ailelere yol gösterir.', 'If you have read it, share your thoughts with us. It helps other families.'),
+    'yorum.onay_not' => $m('Yorumlar', 'Onay notu', 'Yorumlar okunup onaylandıktan sonra yayınlanır.', 'Comments are published after we read and approve them.'),
+    'yorum.tumu' => $m('Yorumlar', 'Diğer yorumları açan düğme (:n yerine sayı gelir)', 'Diğer :n yorumu göster', 'Show :n more comments'),
+    'yorum.yeni' => $m('Yorumlar', 'Gönderdikten sonra yeni yorum düğmesi', 'Yeni yorum yaz', 'Write another comment'),
     'yorum.yaz' => $m('Yorumlar', 'Form başlığı', 'Yorum yazın', 'Write a comment'),
     'yorum.ad' => $m('Yorumlar', 'Ad kutusu', 'Adınız', 'Your name'),
     'yorum.ad_not' => $m('Yorumlar', 'Ad kutusunun altındaki not', 'Sitede görünür. Soyadınızı yazmanız gerekmez.', 'Shown on the site. You do not need to add your surname.'),

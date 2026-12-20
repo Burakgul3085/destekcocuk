@@ -19,6 +19,22 @@ class CommentTest extends TestCase
 
     private const GOOD = ['ad' => 'Ayşe', 'yorum' => 'Kızım çok sevdi.', 'yetiskin' => '1', 'site' => ''];
 
+    public function test_many_comments_show_four_then_the_rest_behind_a_button(): void
+    {
+        $book = $this->book();
+        foreach (range(1, 6) as $i) {
+            (new Comment(['commentable_type' => 'kitap', 'commentable_id' => $book->id, 'name' => "Okur{$i}", 'body' => "Yorum {$i}", 'locale' => 'tr', 'status' => CommentStatus::Approved]))->saveQuietly();
+        }
+        $html = $this->get("/kitaplar/{$book->slug}")->assertOk()
+            ->assertSee('<span class="yorumsayi">6</span>', false)->assertSee('Diğer 2 yorumu göster')->assertSee('Yorumlar okunup onaylandıktan sonra yayınlanır.')
+            ->assertDontSee('İlk yorumu siz yazın')->getContent();
+        $this->assertSame(2, substr_count(explode('class="tumyorumlar"', $html)[1], 'class="yorum"'));
+        $this->get("/en/books/{$book->slug}")->assertSee('Show 2 more comments');
+
+        Settings::save(['comments.books' => false], 'yorum ayarlarını');
+        $this->get("/kitaplar/{$book->slug}")->assertSee('Okur6')->assertDontSee('class="yorumform"', false);
+    }
+
     public function test_comment_waits_for_approval_then_appears(): void
     {
         $book = $this->book();

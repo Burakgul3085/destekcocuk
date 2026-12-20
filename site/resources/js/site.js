@@ -43,6 +43,13 @@ const pencereler = $$('.apartman li');
 const ac = (e) => setTimeout(() => e.classList.add('gor'), 250);
 if (pencereler.length) { const io = new IntersectionObserver((l) => l.forEach((e) => { if (e.isIntersecting) { ac(e.target); io.unobserve(e.target); } }), { threshold: .35 }); pencereler.forEach((p) => io.observe(p)); }
 
+/* ---- yazı kutusu sayacı: sınıra gelince kırmızı ---- */
+for (const t of $$('textarea[data-sayac]')) {
+  const s = $('.sayac span', t.parentElement); if (!s) continue;
+  const yaz = () => { s.textContent = t.value.length; s.parentElement.classList.toggle('dolu', t.value.length >= t.maxLength); };
+  t.addEventListener('input', yaz); t.form?.addEventListener('temizlendi', yaz); yaz();
+}
+
 /* ---- formlar (yorum, iletişim, toplu alım, bülten): sayfa yenilenmeden gönderilir ---- */
 for (const f of $$('form[data-gidiyor]')) {
   f.noValidate = true; const cevap = $('.cevap', f), dugme = $('button.dugme', f), ad = dugme.textContent, tesekkur = $('.tesekkur', f.parentElement);
@@ -51,6 +58,7 @@ for (const f of $$('form[data-gidiyor]')) {
   const soyle = (yazi, hata, hatalar = {}) => {
     cevap.hidden = false; cevap.textContent = yazi; cevap.toggleAttribute('data-hatali', hata); const l = Object.entries(hatalar);
     for (const [n, m] of l) { kutu(n)?.setAttribute('aria-invalid', 'true'); const h = not(n); if (h) { h.textContent = m; h.hidden = false; } }
+    if (l.length && l.every(([n]) => not(n))) cevap.hidden = true; // uyarı zaten kutunun altında yazıyor
     const ilk = l.length && alan($$('[name]', f).map((e) => e.name.replace('[]', '')).find((n) => hatalar[n])); if (ilk) ilk.focus(); else cevap.scrollIntoView({ block: 'nearest' });
   };
   f.addEventListener('input', (e) => e.target.name && temizle(e.target.name.replace('[]', '')));
