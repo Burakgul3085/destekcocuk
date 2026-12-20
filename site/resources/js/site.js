@@ -43,6 +43,21 @@ const pencereler = $$('.apartman li');
 const ac = (e) => setTimeout(() => e.classList.add('gor'), 250);
 if (pencereler.length) { const io = new IntersectionObserver((l) => l.forEach((e) => { if (e.isIntersecting) { ac(e.target); io.unobserve(e.target); } }), { threshold: .35 }); pencereler.forEach((p) => io.observe(p)); }
 
+/* ---- blog yazısı: okuma çubuğu, bağlantı kopyalama ---- */
+const cubuk = $('.okumacubugu span'), yazisi = $('.yazisi');
+if (cubuk && yazisi) {
+  let bekliyor = false;
+  const olc = () => { bekliyor = false; const r = yazisi.getBoundingClientRect(); cubuk.style.transform = `scaleX(${Math.min(1, Math.max(0, -r.top / Math.max(1, r.height - innerHeight)))})`; };
+  addEventListener('scroll', () => { if (!bekliyor) { bekliyor = true; requestAnimationFrame(olc); } }, { passive: true }); addEventListener('resize', olc); olc();
+}
+for (const k of $$('.kopyala')) {
+  const ad = k.textContent;
+  k.addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText(k.dataset.adres); } catch { return; }
+    k.textContent = k.dataset.tamam; k.setAttribute('data-ok', ''); setTimeout(() => { k.textContent = ad; k.removeAttribute('data-ok'); }, 2200);
+  });
+}
+
 /* ---- yazı kutusu sayacı: sınıra gelince kırmızı ---- */
 for (const t of $$('textarea[data-sayac]')) {
   const s = $('.sayac span', t.parentElement); if (!s) continue;

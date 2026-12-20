@@ -25,6 +25,40 @@ class ContentTest extends TestCase
         $this->assertSame(['Kitaplar', 'Toplu alım', 'İletişim'], array_column(Menus::items('ust'), 'ad'));
     }
 
+    public function test_blog_list_shows_counts_featured_post_and_pages(): void
+    {
+        $kitchen = PostCategory::create(['name' => ['tr' => 'Mutfak', 'en' => 'Kitchen']]);
+        $parents = PostCategory::create(['name' => ['tr' => 'Aileler', 'en' => 'Families']]);
+        foreach (range(1, 10) as $i) {
+            $this->blogPost(['title' => ['tr' => "Liste yazısı {$i}", 'en' => null], 'published_at' => now()->subDays($i), 'post_category_id' => $i <= 3 ? $kitchen->id : $parents->id]);
+        }
+
+        $html = $this->get('/blog')->assertOk()->assertSee('Okuma alışkanlığı, yeni kitaplar')->getContent();
+        $this->assertMatchesRegularExpression('~Hepsi<span>10</span>.*Mutfak<span>3</span>.*Aileler<span>7</span>~s', $html);
+        $this->assertSame(1, substr_count($html, 'class="ykart onde"'));
+        $this->assertStringContainsString('Liste yazısı 1', explode('class="ykartlar"', $html)[0]);
+        $this->assertSame(8, substr_count(explode('class="ykartlar"', $html)[1], 'class="ykart"'));
+
+        $second = $this->get('/blog?sayfa=2')->assertOk()->assertSee('Liste yazısı 10')->getContent();
+        $this->assertStringNotContainsString('class="ykart onde"', $second);
+        $this->get('/blog/kategori/'.$kitchen->slug)->assertOk()->assertSee('Liste yazısı 3')->assertDontSee('Liste yazısı 4')->assertSee('Hepsi<span>10</span>', false);
+        $this->get('/en/blog')->assertOk()->assertSee('Read the post')->assertSee('Kitchen<span>3</span>', false);
+    }
+
+    public function test_post_page_has_share_links_excerpt_and_back_link(): void
+    {
+        $post = $this->blogPost(['title' => ['tr' => 'Paylaşılan & yazı', 'en' => null], 'excerpt' => ['tr' => 'Kısa özet burada.', 'en' => null], 'author' => 'Ayşe Yazar']);
+        $url = rawurlencode(url('/blog/'.$post->slug));
+
+        $this->get("/blog/{$post->slug}")->assertOk()
+            ->assertSee('Kısa özet burada.')->assertSee('Ayşe Yazar')->assertSee('Bu yazıyı paylaşın')->assertSee('Bütün yazılar')
+            ->assertSee('https://www.facebook.com/sharer/sharer.php?u='.$url, false)->assertSee('https://wa.me/?text='.rawurlencode('Paylaşılan & yazı').'%20'.$url, false)
+            ->assertSee('data-adres="'.url('/blog/'.$post->slug).'"', false);
+
+        $draft = $this->blogPost(['is_published' => false]);
+        $this->get($draft->draftUrl())->assertOk()->assertDontSee('Bu yazıyı paylaşın');
+    }
+
     public function test_menu_fills_itself_and_follows_the_panel(): void
     {
         $this->blogPost();
