@@ -42,14 +42,17 @@ a{color:inherit} img{display:block;max-width:100%;height:auto} ul{list-style:non
 /* açılan kitap */
 .sahne{--zemin:#C6EBE6;height:420vh;background:var(--zemin);transition:background 1s}
 .sabit{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden}
-.sabit canvas{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity .8s}.hazir canvas{opacity:1}
+/* sahne yüklenene kadar ilk karesi durur (tools/ilk-kare.mjs); bakılan nokta ekranın %65'inde (dikte %66) olduğundan üst üste oturur */
+.ilk img{position:absolute;inset:0;width:100%;height:100%;max-width:none;object-fit:cover;object-position:50% 65%}
+@media (max-aspect-ratio:4/5){.ilk img{object-position:50% 66%}}
+.sabit canvas{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity .3s}.hazir canvas{opacity:1}
 .yazilar{position:absolute;inset:calc(var(--ust) + 3.2vh) 0 auto;display:grid;pointer-events:none}
 .yazi{grid-area:1/1;display:grid;align-content:start;gap:1rem;justify-items:center;text-align:center;padding:0 var(--kenar);opacity:0;visibility:hidden;transform:translateY(14px);transition:opacity .35s,transform .5s,visibility 0s .35s}
 .yazi.acik{opacity:1;visibility:visible;transform:none;transition:opacity .5s .25s,transform .7s .25s var(--yay),visibility 0s .25s}.yazi.acik>*{pointer-events:auto}.koyu .yazi{color:#fff}
 .ayrac{position:absolute;right:0;top:56%;transform:translateY(-50%);display:grid;gap:.5rem;justify-items:end}
 .ayrac button{min-height:44px;width:86px;border-radius:11px 0 0 11px;background:#fff;font-weight:700;font-size:.97rem;transition:width .3s,background .3s;text-align:left;padding:0 .95rem;color:var(--murekkep);box-shadow:0 5px 14px #0c173333}
 .ayrac button:hover,.ayrac button:focus-visible,.ayrac [aria-current]{width:104px}.ayrac [aria-current]{background:var(--sari)}
-.sahnesiz .sahne{height:auto}.sahnesiz .sabit{position:static;height:auto;padding:calc(var(--ust) + 3rem) 0 8rem}.sahnesiz .sabit canvas,.sahnesiz .ayrac{display:none}.sahnesiz .yazilar{position:static;gap:3rem}.sahnesiz .yazi{grid-area:auto;opacity:1;visibility:visible;transform:none;color:var(--murekkep)}
+.sahnesiz .sahne{height:auto}.sahnesiz .sabit{position:static;height:auto;padding:calc(var(--ust) + 3rem) 0 8rem}.sahnesiz .ilk,.sahnesiz .sabit canvas,.sahnesiz .ayrac{display:none}.sahnesiz .yazilar{position:static;gap:3rem}.sahnesiz .yazi{grid-area:auto;opacity:1;visibility:visible;transform:none;color:var(--murekkep)}
 
 /* bölümler: her biri öncekinin üstüne kâğıt katman olarak biner */
 main>section:not(.sahne){position:relative;background-color:var(--r);background-image:linear-gradient(var(--r),transparent 260px,transparent calc(100% - 260px),var(--r)),var(--kagit);background-size:auto,512px;background-blend-mode:normal,multiply}
@@ -88,7 +91,9 @@ main{overflow-x:clip}
 /* içine bakın */
 .icine{--r:#E6F5F2;display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:1rem 3rem;align-items:center;padding:1rem var(--kenar) clamp(9rem,17vw,17rem) 0}
 .icine .inceleme{height:min(78vh,780px)}
-.masa{position:relative;flex:1;min-height:0;height:100%}.masa canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y;opacity:0;transition:opacity .5s}.masa canvas:focus-visible{outline-offset:-8px}.hazir .masa canvas{opacity:1}.yukleniyor .masa canvas{opacity:.35}
+.masa{position:relative;flex:1;min-height:0;height:100%}.masa canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y;opacity:0;transition:opacity .2s}.masa canvas:focus-visible{outline-offset:-8px}.hazir .masa canvas{opacity:1}.yukleniyor .masa canvas{opacity:.35}
+/* 3D kitap hazır olana kadar düz kapak durur; kitap onun üstüne birebir oturup sonra eğilir */
+.bekleyen{position:absolute;inset:8% 10%;display:grid;place-items:center;container-type:size}.bekle{width:min(100cqw,75cqh);height:auto;aspect-ratio:3/4;background:var(--ton);box-shadow:0 24px 44px -12px #14304a77;border-radius:3px 7px 7px 3px}.hazir .bekleyen{visibility:hidden;transition:visibility 0s .2s}
 .masa .duz{height:min(62vh,600px);width:auto;margin:3rem auto;box-shadow:0 24px 44px -12px #14304a77;border-radius:3px 7px 7px 3px}
 
 /* yazarların evi */

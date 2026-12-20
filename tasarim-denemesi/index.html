@@ -6,6 +6,12 @@
   <meta name="description" content="Destek Çocuk kitaplarını keşfedin: yaşa göre seçin, sayfalarını çevirin.">
   <link rel="icon" href="/ikon.svg" type="image/svg+xml">
   <!-- Biçim ve ilk düzen hazır olmadan sayfa çizilmez: yenilemede çıplak yazı görünmesin -->
+  <link rel="preload" as="font" type="font/woff2" href="/node_modules/@fontsource-variable/grandstander/files/grandstander-latin-wght-normal.woff2" crossorigin>
+  <link rel="preload" as="font" type="font/woff2" href="/node_modules/@fontsource-variable/grandstander/files/grandstander-latin-ext-wght-normal.woff2" crossorigin>
+  <link rel="preload" as="font" type="font/woff2" href="/node_modules/@fontsource/andika/files/andika-latin-400-normal.woff2" crossorigin>
+  <link rel="preload" as="font" type="font/woff2" href="/node_modules/@fontsource/andika/files/andika-latin-700-normal.woff2" crossorigin>
+  <link rel="preload" as="font" type="font/woff2" href="/node_modules/@fontsource/andika/files/andika-latin-ext-400-normal.woff2" crossorigin>
+  <link rel="preload" as="font" type="font/woff2" href="/node_modules/@fontsource/andika/files/andika-latin-ext-700-normal.woff2" crossorigin>
   <link rel="stylesheet" href="/src/style.css">
   <script type="module" blocking="render" src="/src/ana.js"></script>
 </head>
@@ -14,6 +20,7 @@
   <main>
     <section class="sahne" aria-label="Açılan kitap">
       <div class="sabit">
+        <picture class="ilk"><source media="(max-aspect-ratio:4/5)" srcset="/sahne/ilk-dik-kapali.webp"><source media="(max-aspect-ratio:3/2)" srcset="/sahne/ilk-orta-kapali.webp"><img src="/sahne/ilk-genis-kapali.webp" alt="" decoding="sync" fetchpriority="high"></picture>
         <canvas aria-hidden="true"></canvas>
         <div class="yazilar">
           <div class="yazi acik"><h1>Küçük kalpler için büyük hikâyeler</h1><p class="dugmeler"><a class="dugme" href="#yeni">Kitapları keşfet</a><button type="button" class="dugme bos" data-git="1">Yaşa göre seç</button></p></div>

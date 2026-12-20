@@ -1,5 +1,5 @@
 {{-- Rafta duran kitap --}}
-@props(['book', 'language' => null, 'no' => null])
+@props(['book', 'language' => null, 'no' => null, 'lazy' => true])
 @php
     $edition = $book->edition($language);
     $tones = $book->tones($edition);
@@ -9,7 +9,7 @@
     $title = $edition->title && $language ? $edition->title : $book->label();
 @endphp
 <li style="view-transition-name:k-{{ $book->id }}"><a href="{{ lroute('books.show', $params) }}" style="--sirt:{{ $tones[4] }};--ton:{{ $tones[3] }};--or:{{ round($ratio, 4) }}">
-    <span class="k3"><span class="govde"><span class="on"><x-kapak :edition="$edition" :title="$title"/></span><span class="sirt" aria-hidden="true"><i>{{ $title }}</i></span><span class="kenar"></span><span class="ustk"></span></span></span>
+    <span class="k3"><span class="govde"><span class="on"><x-kapak :edition="$edition" :title="$title" :lazy="$lazy"/></span><span class="sirt" aria-hidden="true"><i>{{ $title }}</i></span><span class="kenar"></span><span class="ustk"></span></span></span>
     <span class="bilgi">
         @if ($no)<span class="no">{{ str_replace(':no', $no, t('seri.kacinci')) }}</span>@endif
         <strong>{{ $title }}</strong>

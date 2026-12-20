@@ -24,7 +24,8 @@ export async function onizleme(kok, b) {
     const no = ++sira, ek = dil === 'en' ? '-en' : ''; kutu.classList.add('yukleniyor');
     const ad = [`/kapak/${b.slug}${ek}.webp`, `/kapak/arka-${b.slug}${ek}.webp`, `/sayfa/forza-${b.forza}.webp`, ...(sayfali ? [...Array(toplam)].map((_, i) => `/sayfa/${dil}-${i + 1}.webp`).concat(`/sayfa/${dil}-son.webp`) : [])];
     const [front, back, endp, ...pages] = await Promise.all(ad.map(resim)); if (no !== sira) return; if (pages.length) pages.push(endp); else pages.push(endp, endp);
-    v.build({ front, back, spine: b.ton[4], endp, pages, pageCount: b.pages, openable: sayfali }); kutu.classList.remove('yukleniyor'); kutu.classList.add('hazir');
+    v.build({ front, back, spine: b.ton[4], endp, pages, pageCount: b.pages, openable: sayfali });
+    const duz = kutu.classList.contains('hazir') ? null : $('.bekle'), eg = duz && v.giris(duz.getBoundingClientRect()); kutu.classList.remove('yukleniyor'); kutu.classList.add('hazir'); if (eg) setTimeout(eg, motionOn() ? 240 : 0);
   }
   const on = (s, f) => $(s)?.addEventListener('click', f);
   on('.ac', () => v.setOpen(true)); on('.kapat', () => { v.setOpen(false); $('.ac').focus({ preventScroll: true }); }); on('.geri', () => v.turn(-1)); on('.ileri', () => v.turn(1)); on('.arka', () => v.showBack());

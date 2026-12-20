@@ -7,6 +7,9 @@ const ages = ['0-3', '3-5', '6-8', '9-12']; let stage = null, viewer = null;
 shell({ onMotion: (on) => { stage?.setMotion(on); viewer?.setMotion(on); } }); kesikler();
 const behavior = () => motionOn() ? 'smooth' : 'instant';
 
+/* ---- hareket kapalıysa sahne açık hâliyle başlar, beklerken de o kare durur ---- */
+if (!motionOn()) $$('.ilk source, .ilk img').forEach((e) => { const k = e.matches('img') ? 'src' : 'srcset'; e[k] = e[k].replace('kapali', 'acik'); });
+
 /* ---- sahnenin yazıları ve ayraçları ---- */
 $('.yaslar').innerHTML = ages.map((a) => `<button type="button" class="dugme" data-yas="${a}">${a} yaş</button>`).join('');
 $('.ayrac').innerHTML = spreads.map((s, i) => `<button type="button" data-git="${i}">${s.ad}</button>`).join('');

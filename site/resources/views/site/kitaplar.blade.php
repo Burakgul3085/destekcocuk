@@ -55,7 +55,7 @@
         @else
             <ul class="kitaplar izgara">
                 @foreach ($books as $book)
-                    <x-kitap :book="$book" :language="$filters['dil'] ?? null"/>
+                    <x-kitap :book="$book" :language="$filters['dil'] ?? null" :lazy="$loop->index > 3"/>
                 @endforeach
             </ul>
             {{ $books->links('components.sayfalama') }}

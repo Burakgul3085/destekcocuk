@@ -4,7 +4,7 @@ const kok = document.documentElement, metin = json('metin'); kok.classList.add('
 
 /* ---- hareket düğmesi ---- */
 const hb = $('.hareket'), yaz = () => { const on = motionOn(); hb.title = on ? metin.dur : metin.oyna; hb.setAttribute('aria-label', hb.title); };
-hb.hidden = false; yaz(); hb.addEventListener('click', () => { setMotion(!motionOn()); yaz(); ilerle(); });
+yaz(); hb.addEventListener('click', () => { setMotion(!motionOn()); yaz(); ilerle(); });
 
 /* ---- telefonda menü ---- */
 const mb = $('.menuac'), menu = (o) => { document.body.classList.toggle('menu-acik', o); mb.setAttribute('aria-expanded', String(o)); };

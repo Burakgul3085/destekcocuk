@@ -56,7 +56,9 @@ async function kur() {
     const boy = (x) => kucukEkran ? e[`${x}Kucuk`] : e[x], [on, arka, sirt] = await Promise.all([e.on ? resim(boy('on')) : c.kapak(), e.arka ? resim(boy('arka')) : c.arka(), e.sirt ? resim(e.sirt) : null]); if (n !== sira) return;
     const sayfalar = e.sayfalar.map((s) => kucukEkran ? s.k : s.b); if (sayfalar.length) { if (sayfalar.length % 2) sayfalar.push(c.icKapak()); sayfalar.push(c.son()); }
     v.build({ front: on, back: arka, spine: sirt, spineDraw: c.sirt, color: e.ton[4], endp: c.icKapak(), pages: sayfalar, ratio: e.oran, heightMm: e.boyMm, thickMm: e.kalinMm, pageCount: e.sayfa, binding: e.cilt });
-    arkada = false; arkaYaz(); ipucu(); kutu.classList.add('hazir'); kumanda.hidden = false;
+    arkada = false; arkaYaz(); kumanda.hidden = false;
+    // İlk açılışta 3D kitap, düz kapağın üstüne birebir oturur; göz geçişi değil kitabın eğilişini görür
+    const ilk = !kutu.classList.contains('hazir'), eg = ilk ? v.giris($('.duz').firstElementChild.getBoundingClientRect()) : null; kutu.classList.add('hazir'); if (ilk) setTimeout(() => { eg(); ipucu(); }, motionOn() ? 240 : 0); else ipucu();
   } catch (h) { console.error(h); if (n === sira) { kutu.classList.remove('hazir'); kumanda.hidden = true; } } finally { if (n === sira) kutu.classList.remove('yukleniyor'); }
 }
 const ip = $('.ipucu'); function ipucu() { ip.textContent = b().sayfalar.length ? metin.ipucu_ac : metin.ipucu; ip.hidden = false; }
@@ -78,6 +80,7 @@ addEventListener('hareket', (e) => v?.setMotion(e.detail));
 
 /* ---- 3D açılamayan cihazda kapak düz durur, sayfalar yana kaydırılarak okunur ---- */
 function duzOku() {
+  kutu.classList.add('duzgor');
   const ciz = () => { $('.serit')?.remove(); const s = b().sayfalar; goster('.ac', s.length > 0); goster('.kapat', false); kumanda.hidden = !s.length; $('.duz').hidden = false; };
   for (const s of ['.arka', '.ses', '.buyut', '.cevir']) dugme(s)?.replaceWith(dugme(s).cloneNode(true)), goster(s, false);
   const a = dugme('.ac').cloneNode(true), k = dugme('.kapat').cloneNode(true); dugme('.ac').replaceWith(a); dugme('.kapat').replaceWith(k);

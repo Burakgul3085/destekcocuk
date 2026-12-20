@@ -2,6 +2,7 @@
 
 namespace App\Support;
 
+use Illuminate\Support\Facades\Vite;
 use Intervention\Image\Interfaces\ImageInterface;
 
 class Theme
@@ -10,6 +11,29 @@ class Theme
     public const HEADING_FONTS = ['grandstander' => 'Grandstander', 'dynapuff' => 'DynaPuff', 'baloo-2' => 'Baloo 2'];
 
     public const BODY_FONTS = ['andika' => 'Andika', 'nunito' => 'Nunito'];
+
+    /**
+     * Seçili yazı tiplerinin sayfayla birlikte istenecek dosyaları; yoksa tarayıcı önce başka yazı tipiyle çizip sonra değiştirir.
+     * latin-ext Türkçe harfler (ğ, ş, İ) içindir.
+     *
+     * @return list<string>
+     */
+    public static function fontFiles(): array
+    {
+        $heading = Settings::get('theme.heading_font');
+        $body = Settings::get('theme.body_font');
+        $variable = fn (string $font, string $set) => "node_modules/@fontsource-variable/{$font}/files/{$font}-{$set}-wght-normal.woff2";
+        $files = [];
+
+        foreach (['latin', 'latin-ext'] as $set) {
+            $files[] = $variable($heading, $set);
+            array_push($files, ...($body === 'andika'
+                ? ["node_modules/@fontsource/andika/files/andika-{$set}-400-normal.woff2", "node_modules/@fontsource/andika/files/andika-{$set}-700-normal.woff2"]
+                : [$variable($body, $set)]));
+        }
+
+        return array_values(array_filter(array_map(fn ($file) => (string) Vite::asset($file), $files)));
+    }
 
     /** Beyaz ya da koyu yazıdan zeminde daha iyi okunanı */
     public static function textOn(string $background): string

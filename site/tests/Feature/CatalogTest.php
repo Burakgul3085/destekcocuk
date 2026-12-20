@@ -11,6 +11,8 @@ use App\Models\Person;
 use App\Models\Series;
 use App\Support\Catalog;
 use App\Support\PageCache;
+use App\Support\Settings;
+use App\Support\Theme;
 use Tests\Concerns\MakesBooks;
 use Tests\TestCase;
 
@@ -24,6 +26,26 @@ class CatalogTest extends TestCase
             $this->get($url)->assertOk();
         }
         $this->get('/kitaplar')->assertSee(t('liste.bos'))->assertDontSee('>Seriler<', false);
+    }
+
+    public function test_selected_fonts_are_requested_with_the_page(): void
+    {
+        if (! is_file(public_path('build/manifest.json'))) {
+            $this->markTestSkipped('Önce npm run build çalıştırılmalı.');
+        }
+        $this->withVite();
+        $html = $this->get('/kitaplar')->assertOk()->getContent();
+        preg_match_all('/<link rel="preload" as="font"[^>]*href="([^"]+)"/', $html, $m);
+        $this->assertCount(6, $m[1]);
+
+        foreach (array_keys(Theme::HEADING_FONTS) as $heading) {
+            foreach (array_keys(Theme::BODY_FONTS) as $body) {
+                Settings::save(['theme.heading_font' => $heading, 'theme.body_font' => $body], 'Yazı tipleri');
+                foreach (Theme::fontFiles() as $file) {
+                    $this->assertFileExists(public_path(parse_url($file, PHP_URL_PATH)));
+                }
+            }
+        }
     }
 
     public function test_language_link_leads_to_the_same_page(): void

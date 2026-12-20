@@ -12,7 +12,7 @@ $('main').innerHTML = `
   <div class="oyun">
     <div class="zemin">${kontur([b.ton[2], b.ton[1], b.ton[0], '#FFF9E8'], b.slug.length)}</div>
     <section class="inceleme" aria-label="Kitabı inceleyin">
-      <div class="masa"><canvas tabindex="0" role="img" aria-label="${b.title} kitabının üç boyutlu görünümü"></canvas><p class="ipucu">Kitabı tutup çevirin${sayfali ? ', açmak için dokunun' : ''}</p></div>
+      <div class="masa"><div class="bekleyen"><img class="bekle" src="/kapak/${b.slug}.webp" alt="" width="900" height="1200" decoding="sync" fetchpriority="high"></div><canvas tabindex="0" role="img" aria-label="${b.title} kitabının üç boyutlu görünümü"></canvas><p class="ipucu">Kitabı tutup çevirin${sayfali ? ', açmak için dokunun' : ''}</p></div>
       <div class="kumanda">
         ${sayfali ? `<button type="button" class="dugme ac">Kitabı aç</button>
         <span class="cevir" hidden><button type="button" class="yon geri" aria-label="Önceki sayfa"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><output class="sayfa" aria-live="polite"></output><button type="button" class="yon ileri" aria-label="Sonraki sayfa"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></span>` : ''}

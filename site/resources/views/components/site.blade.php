@@ -38,6 +38,9 @@
         <meta name="robots" content="noindex">
     @endif
     <link rel="icon" href="{{ $icon?->url(480) ?? asset('ikon.svg') }}">
+    @foreach (Theme::fontFiles() as $file)
+        <link rel="preload" as="font" type="font/woff2" href="{{ $file }}" crossorigin>
+    @endforeach
     <script nonce="{{ Vite::cspNonce() }}">document.documentElement.classList.add('js')</script>
     @vite([...array_values($fonts), 'resources/css/site.css', 'resources/js/site.js', ...array_filter([$script])])
     <style nonce="{{ Vite::cspNonce() }}">{!! Theme::css() !!}</style>
@@ -60,7 +63,7 @@
         <div class="arac">
             <a class="ara" href="{{ lroute('books.index') }}" aria-label="{{ t('arama.ac') }}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.5 4a6.5 6.5 0 1 0 0 13a6.500 6.500 0 1 0 0-13M15.500 15.500L20 20"/></svg></a>
             <a class="dil" href="{{ same_page($other, true) }}" hreflang="{{ $other }}" aria-label="{{ t('genel.dil') }}">{{ strtoupper($other) }}</a>
-            <button type="button" class="hareket" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path class="dur" d="M8 5v14M16 5v14"/><path class="oyna" d="M8 5l11 7-11 7z"/></svg></button>
+            <button type="button" class="hareket"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="dur" d="M8 5v14M16 5v14"/><path class="oyna" d="M8 5l11 7-11 7z"/></svg></button>
             <button type="button" class="menuac" aria-expanded="false" aria-controls="menu" aria-label="{{ t('menu.ac') }}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
         </div>
     </header>

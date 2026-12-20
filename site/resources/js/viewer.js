@@ -21,7 +21,7 @@ export function createViewer(canvas, { motion = true, small = false, onChange = 
   const edge = (() => { const c = document.createElement('canvas'); c.width = 8; c.height = 64; const x = c.getContext('2d'); for (let i = 0; i < 64; i++) { x.fillStyle = i % 4 < 2 ? '#fdfcf8' : '#dcd7ca'; x.fillRect(0, i, 8, 1); } const t = tex(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; return t; })();
   const bos = (() => { const c = document.createElement('canvas'); c.width = c.height = 4; const x = c.getContext('2d'); x.fillStyle = '#fbfaf6'; x.fillRect(0, 0, 4, 4); return tex(c); })();
 
-  let book = null, st = { page: 0, n: 0, open: 0 }, still = !motion, dirty = true, visible = true, rot = { x: -.06, y: -.42 }, vel = 0, drag = null, canOpen = true;
+  let book = null, st = { page: 0, n: 0, open: 0 }, still = !motion, dirty = true, visible = true, rot = { x: -.06, y: -.42 }, vel = 0, drag = null, canOpen = true, gel = 0, yer = null;
   const T = () => book.T;
 
   function build({ front, back, spine, spineDraw, color, endp, pages, ratio, heightMm, thickMm, pageCount, binding }) {
@@ -83,7 +83,10 @@ export function createViewer(canvas, { motion = true, small = false, onChange = 
   function resize() { const r = canvas.parentElement.getBoundingClientRect(); if (!r.width || !r.height) return; renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2)); renderer.setSize(r.width, r.height, false); cam.aspect = r.width / r.height; dirty = true; }
   function frameCam() {
     const tan = Math.tan(cam.fov * Math.PI / 360), needW = THREE.MathUtils.lerp(W + 1.3, W * 2 + .75, st.open), needH = THREE.MathUtils.lerp(D + 1.1, D + .9, st.open), d = Math.max(needW / (2 * tan * cam.aspect), needH / (2 * tan));
-    cam.position.set(0, 0, d); cam.lookAt(0, 0, 0); cam.updateProjectionMatrix();
+    // gel: 1 iken ön kapak ekrandaki düz kapağın tam üstünde durur, 0'a inerken kitap kendi duruşuna eğilir
+    const boy = D + OV * 2, yakin = gel ? boy / (yer.h * 2 * tan) + T() / 2 + B * 2 : 0;
+    cam.position.set(0, 0, THREE.MathUtils.lerp(d, yakin, gel)); cam.lookAt(0, 0, 0); cam.updateProjectionMatrix();
+    spin.position.x = gel ? gel * (yer.x * boy - OV / 2) : 0; spin.position.y = gel ? gel * yer.y * boy : 0;
   }
 
   const go = (target, key_, vars) => still ? (Object.assign(target, { [key_]: vars[key_] }), vars.onUpdate?.(), Promise.resolve()) : new Promise((r) => gsap.to(target, { ...vars, overwrite: 'auto', onComplete: r }));
@@ -125,15 +128,24 @@ export function createViewer(canvas, { motion = true, small = false, onChange = 
 
   const t0 = performance.now();
   function frame(now) {
-    requestAnimationFrame(frame); if (!visible || document.hidden || !book) return; const t = (now - t0) / 1000;
+    requestAnimationFrame(frame); if (!visible || document.hidden || !book) return; ciz((now - t0) / 1000);
+  }
+  function ciz(t) {
     if (!drag && Math.abs(vel) > .0005) { rot.y += vel; vel *= .93; dirty = true; }
-    const idle = !still && st.open === 0 && !drag; if (!dirty && !idle) return; dirty = false;
-    layout(); frameCam(); spin.rotation.set(rot.x + (idle ? Math.sin(t * .9) * .015 : 0), rot.y + (idle ? Math.sin(t * .7) * .06 : 0), 0, 'XYZ'); spin.position.y = idle ? Math.sin(t * 1.1) * .03 : 0;
+    const idle = !still && st.open === 0 && !drag, k = 1 - gel; if (!dirty && !idle) return; dirty = false;
+    layout(); frameCam(); spin.rotation.set((rot.x + (idle ? Math.sin(t * .9) * .015 : 0)) * k, (rot.y + (idle ? Math.sin(t * .7) * .06 : 0)) * k, 0, 'XYZ'); if (idle) spin.position.y += Math.sin(t * 1.1) * .03 * k;
     renderer.render(scene, cam);
   }
   new IntersectionObserver(([e]) => { visible = e.isIntersecting; dirty = true; }).observe(canvas); new ResizeObserver(resize).observe(canvas.parentElement); resize(); requestAnimationFrame(frame);
   return {
-    build, turn, setOpen, get state() { return st; }, get yuklu() { return book.maps.filter((m) => m?.isTexture).length; },
+    build, turn, setOpen,
+    /** Kitabı düz kapağın yerine oturtup hemen çizer; dönen işlev kitabı kendi duruşuna getirir */
+    giris(r) {
+      const c = canvas.getBoundingClientRect(); if (still || !book || !r.height || !c.height) { dirty = true; ciz(0); return () => {}; }
+      yer = { h: r.height / c.height, x: (r.left + r.width / 2 - c.left - c.width / 2) / r.height, y: -(r.top + r.height / 2 - c.top - c.height / 2) / r.height }; gel = 1; dirty = true; ciz(0);
+      const o = { v: 1 }; return () => gsap.to(o, { v: 0, duration: 1, ease: 'power3.inOut', onUpdate: () => { gel = o.v; dirty = true; } });
+    },
+    get state() { return st; }, get yuklu() { return book.maps.filter((m) => m?.isTexture).length; },
     showBack() { if (st.open) return false; const isBack = Math.abs(Math.sin(rot.y / 2)) > .7; go(rot, 'y', { y: isBack ? -.42 : Math.PI - .42, duration: .9, ease: 'power2.inOut', onUpdate: () => { dirty = true; } }); vel = 0; onHint(false); dirty = true; return !isBack; },
     setMotion(on) { still = !on; dirty = true; },
   };
