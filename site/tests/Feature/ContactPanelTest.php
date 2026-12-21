@@ -172,7 +172,13 @@ class ContactPanelTest extends TestCase
             ->set('data.bulk.body', [$this->text('<p>En az elli kitap</p>')])->set('data.contact.title.tr', 'Bize ulaşın')
             ->call('save')->assertHasNoFormErrors();
         $this->get('/iletisim')->assertSee('Bize ulaşın')->assertSee('0212 111 22 33')->assertSee('haritalar');
-        $this->get('/toplu-alim')->assertSee('En az elli kitap');
+        $this->get('/toplu-alim')->assertSee('En az elli kitap')->assertSee('Nasıl işler?')->assertSee('Teklifinizi alın')->assertSee('Sorunuz mu var?')->assertSee('0212 111 22 33');
+
+        Livewire::test(ContactSettings::class)->set('data.bulk.steps', [['baslik' => ['tr' => 'Tek adım', 'en' => 'One step'], 'metin' => ['tr' => null, 'en' => null]]])->call('save')->assertHasNoFormErrors();
+        $this->get('/toplu-alim')->assertSee('Tek adım')->assertDontSee('Teklifinizi alın');
+        $this->get('/en/bulk-orders')->assertSee('One step')->assertSee('How it works');
+        Livewire::test(ContactSettings::class)->set('data.bulk.steps', [])->set('data.contact.phones', [])->call('save')->assertHasNoFormErrors();
+        $this->get('/toplu-alim')->assertOk()->assertDontSee('Nasıl işler?')->assertDontSee('Sorunuz mu var?')->assertSee('teklif yansiz', false);
         $this->assertNotEmpty($media->fresh()->usages());
 
         Livewire::test(ContactSettings::class)->set('data.contact.whatsapp', 'abc')->call('save')->assertHasFormErrors();

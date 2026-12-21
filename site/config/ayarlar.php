@@ -28,6 +28,11 @@ return [
 
     'bulk.title' => ['label' => 'Toplu alım sayfası başlığı', 'default' => ['tr' => 'Sınıfınıza bir kamyon hikâye', 'en' => 'A truckload of stories for your class']],
     'bulk.text' => ['label' => 'Toplu alım sayfası yazısı', 'default' => ['tr' => 'Okul, kütüphane ve kurumlar için toplu alım. Kitapları ve adedi yazın, size özel teklifi hazırlayalım.', 'en' => 'Bulk orders for schools, libraries and organisations. Tell us the titles and the quantity and we will prepare a quote for you.']],
+    'bulk.steps' => ['label' => 'Toplu alım adımları', 'default' => [
+        ['baslik' => ['tr' => 'Kitapları seçin', 'en' => 'Pick the books'], 'metin' => ['tr' => 'Formda istediğiniz kitapları işaretleyin, kaç tane istediğinizi yazın.', 'en' => 'Tick the books you would like in the form and tell us how many.']],
+        ['baslik' => ['tr' => 'Teklifinizi alın', 'en' => 'Get your quote'], 'metin' => ['tr' => 'Kurumunuza özel fiyatı hazırlayıp e-postayla ya da telefonla size dönelim.', 'en' => 'We prepare a price for your organisation and get back to you by e-mail or phone.']],
+        ['baslik' => ['tr' => 'Kitaplar yola çıksın', 'en' => 'Books on the way'], 'metin' => ['tr' => 'Onayınızın ardından kitaplar kurumunuza gönderilsin.', 'en' => 'Once you approve, the books are sent to your organisation.']],
+    ]],
     'bulk.body' => ['label' => 'Toplu alım sayfası içeriği', 'default' => []],
     'bulk.form' => ['label' => 'Toplu alım sayfasındaki form', 'default' => null, 'model' => Form::class],
 

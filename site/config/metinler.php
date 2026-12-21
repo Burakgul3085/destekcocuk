@@ -205,6 +205,8 @@ return [
     'form.hata_yetiskin' => $m('Formlar', 'Uyarı: yetişkin kutusu', 'Formu yetişkinler doldurabilir. Kutuyu işaretleyin.', 'This form is for adults. Please tick the box.'),
     'form.hata_hiz' => $m('Formlar', 'Uyarı: çok sık gönderme', 'Kısa sürede çok fazla form gönderildi. Bir saat sonra yeniden deneyin.', 'Too many forms were sent in a short time. Try again in an hour.'),
 
+    'toplu.nasil' => $m('Toplu alım sayfası', 'Adımların başlığı', 'Nasıl işler?', 'How it works'),
+    'toplu.soru' => $m('Toplu alım sayfası', 'İletişim kutusunun başlığı', 'Sorunuz mu var?', 'Any questions?'),
     'iletisim.adres' => $m('İletişim sayfası', 'Adres', 'Adres', 'Address'),
     'iletisim.telefon' => $m('İletişim sayfası', 'Telefon', 'Telefon', 'Phone'),
     'iletisim.eposta' => $m('İletişim sayfası', 'E-posta', 'E-posta', 'E-mail'),

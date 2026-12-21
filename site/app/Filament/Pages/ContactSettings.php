@@ -78,6 +78,12 @@ class ContactSettings extends SettingsPage
                 Tab::make('İletişim sayfası')->id('iletisim')->schema([Section::make()->columns(2)->schema([...$two('contact.title', 'Başlık', 80), ...$area('contact.text', 'Kısa yazı', 400), $form('contact.form')])]),
                 Tab::make('Toplu alım sayfası')->id('toplu-alim')->schema([
                     Section::make()->columns(2)->schema([...$two('bulk.title', 'Başlık', 80), ...$area('bulk.text', 'Kısa yazı', 400), $form('bulk.form')->helperText('Form seçilmezse toplu alım sayfası sitede görünmez.')]),
+                    Section::make('Nasıl işler?')->description('Formun yanında numaralı adımlar olarak görünür. Hiç adım yoksa bu bölüm sitede yer tutmaz.')->schema([
+                        Repeater::make('bulk.steps')->hiddenLabel()->addActionLabel('Adım ekle')->defaultItems(0)->maxItems(5)->reorderableWithButtons()->columns(2)->schema([
+                            TextInput::make('baslik.tr')->label('Başlık')->required()->maxLength(60), TextInput::make('baslik.en')->label('Başlık (İngilizce)')->maxLength(60),
+                            Textarea::make('metin.tr')->label('Kısa açıklama')->rows(2)->maxLength(200), Textarea::make('metin.en')->label('Kısa açıklama (İngilizce)')->rows(2)->maxLength(200),
+                        ]),
+                    ]),
                     Section::make('Ek içerik')->description('İsteğe bağlı. Kamyonun altında, formdan önce görünür.')->schema([BodyBuilder::make('bulk.body')->hiddenLabel()]),
                 ]),
                 Tab::make('Bülten sayfası')->id('bulten')->schema([
@@ -93,6 +99,7 @@ class ContactSettings extends SettingsPage
         foreach (['phones', 'emails', 'addresses'] as $key) {
             $state['contact'][$key] = array_values($state['contact'][$key] ?? []);
         }
+        $state['bulk']['steps'] = array_values($state['bulk']['steps'] ?? []);
 
         return $state;
     }
