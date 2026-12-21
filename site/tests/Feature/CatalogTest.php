@@ -117,8 +117,8 @@ class CatalogTest extends TestCase
         }
         $this->assertSame([], Catalog::search('işil yokböylekelime'));
         $this->assertSame([], Catalog::search('   %_  '));
-        $this->getJson('/ara?q=isil')->assertOk()->assertJsonCount(1)->assertJsonPath('0.ad', 'Işıl Işıl Gökyüzü')->assertJsonPath('0.fiyat', '100 TL');
-        $this->getJson('/en/search?q=isil')->assertJsonPath('0.ad', 'Sparkling Sky');
+        $this->getJson('/ara?q=isil')->assertOk()->assertJsonPath('gruplar.0.tur', 'kitap')->assertJsonCount(1, 'gruplar.0.ogeler')->assertJsonPath('gruplar.0.ogeler.0.ad', 'Işıl Işıl Gökyüzü')->assertJsonPath('gruplar.0.ogeler.0.fiyat', '100 TL');
+        $this->getJson('/en/search?q=isil')->assertJsonPath('gruplar.0.ogeler.0.ad', 'Sparkling Sky');
     }
 
     public function test_book_page_shows_only_filled_information(): void

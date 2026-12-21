@@ -11,25 +11,57 @@ const mb = $('.menuac'), menu = (o) => { document.body.classList.toggle('menu-ac
 mb.addEventListener('click', () => menu(!document.body.classList.contains('menu-acik'))); addEventListener('keydown', (e) => e.key === 'Escape' && menu(false));
 document.addEventListener('click', (e) => { if (!e.target.closest('.ust')) menu(false); });
 
-/* ---- arama: yazdıkça sonuç gelir, Enter bütün sonuçları açar ---- */
-const d = $('.arama'), form = $('form', d), kutu = $('input', d), liste = $('ul', d), yok = $('p', d), tumu = $('.tumu', d); let bek, istek;
-const satir = (k) => {
-  const li = document.createElement('li'), a = li.appendChild(document.createElement('a')), s = document.createElement('span'), ad = s.appendChild(document.createElement('strong')); a.href = k.adres;
-  if (k.kapak) a.append(Object.assign(new Image(54, 72), { src: k.kapak, alt: '' })); else a.appendChild(document.createElement('i')).style.backgroundColor = k.renk;
-  ad.textContent = k.ad; s.append(k.alt); a.append(s); if (k.fiyat) a.appendChild(document.createElement('b')).textContent = k.fiyat; return li;
+/* ---- arama: yazdıkça kitap, kişi, seri, set, kategori, yazı ve sayfalar gruplu gelir; Enter bütün sonuçlar sayfasını açar ---- */
+const d = $('.arama'), form = $('form', d), kutu = $('input', d), sonuc = $('.aramasonuc', d), bos = $('.aramabos', d), yok = $('.aramayok', d), tumu = $('.tumu', d); let bek, istek;
+const ikon = (ad) => $(`template[data-ikon="${ad}"]`, d)?.content.cloneNode(true) ?? document.createTextNode('');
+// Türkçe harfler ve büyük/küçük ayrımı gözetmeden aranan kelimeleri işaretler; her harf tek harfe katlanır, yerler kaymaz
+const TR = { ı: 'i', İ: 'i', I: 'i', ş: 's', Ş: 's', ğ: 'g', Ğ: 'g', ü: 'u', Ü: 'u', ö: 'o', Ö: 'o', ç: 'c', Ç: 'c', â: 'a', Â: 'a', î: 'i', Î: 'i', û: 'u', Û: 'u' };
+const katla = (t) => [...t].map((c) => TR[c] ?? (c.toLowerCase().normalize('NFD')[0] || c)).join('');
+function isaretle(el, metin, q) {
+  const harf = [...metin], k = katla(metin), isa = new Array(harf.length).fill(false);
+  for (const w of katla(q).split(/[^a-z0-9]+/).filter(Boolean)) { let i = k.indexOf(w); while (i > -1) { isa.fill(true, i, i + w.length); i = k.indexOf(w, i + w.length); } }
+  let parca = '', acik = false; const bas = () => { if (!parca) return; el.append(acik ? Object.assign(document.createElement('mark'), { textContent: parca }) : parca); parca = ''; };
+  harf.forEach((c, i) => { if (isa[i] !== acik) { bas(); acik = isa[i]; } parca += c; }); bas();
+}
+const satir = (o, q) => {
+  const li = document.createElement('li'), a = li.appendChild(Object.assign(document.createElement('a'), { className: 'aramaoge', href: o.adres }));
+  const g = a.appendChild(Object.assign(document.createElement('span'), { className: o.gorsel ? 'ogegorsel resimli' : 'ogegorsel' })); if (o.renk) g.style.setProperty('--o', o.renk);
+  if (o.gorsel) g.append(Object.assign(new Image(), { src: o.gorsel, alt: '' })); else g.append(ikon(o.ikon || 'sayfa'));
+  const y = a.appendChild(Object.assign(document.createElement('span'), { className: 'ogeyazi' })); isaretle(y.appendChild(document.createElement('strong')), o.ad, q);
+  if (o.alt) y.appendChild(document.createElement('small')).textContent = o.alt;
+  if (o.fiyat) a.appendChild(Object.assign(document.createElement('b'), { className: 'ogefiyat', textContent: o.fiyat }));
+  a.appendChild(Object.assign(document.createElement('span'), { className: 'ogeok' })).append(ikon('ok')); return li;
 };
+const grup = (g, q) => {
+  const s = Object.assign(document.createElement('section'), { className: 'aramagrup' }); s.dataset.tur = g.tur;
+  const h = s.appendChild(document.createElement('h3')); h.append(ikon(g.tur), g.baslik); h.appendChild(document.createElement('span')).textContent = g.toplam;
+  s.appendChild(document.createElement('ul')).append(...g.ogeler.map((o) => satir(o, q))); return s;
+};
+const goster = (durum) => { bos.hidden = durum !== 'bos'; sonuc.hidden = durum !== 'sonuc'; yok.hidden = durum !== 'yok'; tumu.hidden = durum !== 'sonuc'; };
 async function ara() {
   istek?.abort(); istek = new AbortController(); const q = kutu.value.trim();
-  if (q.length < 2) { liste.replaceChildren(); yok.hidden = tumu.hidden = true; return; }
+  if (q.length < 2) { sonuc.replaceChildren(); goster('bos'); d.classList.remove('yukleniyor'); return; }
+  d.classList.add('yukleniyor');
   try {
     const r = await fetch(`${form.dataset.ara}?q=${encodeURIComponent(q)}`, { signal: istek.signal, headers: { Accept: 'application/json' } }); if (!r.ok) throw new Error(r.status);
-    const l = await r.json(); liste.replaceChildren(...l.map(satir)); yok.hidden = l.length > 0; tumu.hidden = l.length < 8; tumu.href = `${form.action}?q=${encodeURIComponent(q)}`;
-  } catch (e) { if (e.name !== 'AbortError') { liste.replaceChildren(); yok.hidden = true; tumu.hidden = false; tumu.href = `${form.action}?q=${encodeURIComponent(q)}`; } }
+    const v = await r.json(); sonuc.replaceChildren(...v.gruplar.map((g) => grup(g, q))); tumu.href = v.tumu; goster(v.gruplar.length ? 'sonuc' : 'yok');
+    tumu.firstChild.textContent = `${tumu.dataset.ad} (${v.toplam})`;
+  } catch (e) { if (e.name === 'AbortError') return; sonuc.replaceChildren(); goster('yok'); tumu.hidden = false; tumu.href = `${form.action}?q=${encodeURIComponent(q)}`; }
+  d.classList.remove('yukleniyor');
 }
-kutu.addEventListener('input', () => { clearTimeout(bek); bek = setTimeout(ara, 160); });
-$('.ara').addEventListener('click', (e) => { e.preventDefault(); menu(false); d.showModal(); kutu.select(); });
+tumu.dataset.ad = tumu.firstChild.textContent;
+kutu.addEventListener('input', () => { clearTimeout(bek); bek = setTimeout(ara, 140); });
+$('.ara').addEventListener('click', (e) => { e.preventDefault(); menu(false); d.showModal(); kutu.select(); if (!kutu.value.trim()) goster('bos'); });
 form.addEventListener('submit', (e) => { if (!kutu.value.trim()) e.preventDefault(); });
+// ok tuşlarıyla kutu ve sonuçlar arasında gezinme
+d.addEventListener('keydown', (e) => {
+  if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
+  const l = [kutu, ...$$('.aramaici a, .tumu', d).filter((a) => a.offsetParent)], i = l.indexOf(document.activeElement); if (i < 0) return;
+  e.preventDefault(); l[Math.max(0, Math.min(l.length - 1, i + (e.key === 'ArrowDown' ? 1 : -1)))].focus();
+});
 $('.kapa', d).addEventListener('click', () => d.close()); d.addEventListener('click', (e) => { if (e.target === d) d.close(); });
+// bütün sonuçlar sayfasında aranan kelimeler işaretlenir
+const sayfaQ = $('#ara-q')?.value.trim(); if (sayfaQ) $$('.arasonuclar .ogeyazi strong').forEach((el) => { const m = el.textContent; el.textContent = ''; isaretle(el, m, sayfaQ); });
 kutu.addEventListener('keydown', (e) => { if (e.key === 'Escape') { e.preventDefault(); d.close(); } }); // Esc kutuyu boşaltmak yerine pencereyi kapatsın
 
 /* ---- kaydırdıkça açılan yelpaze: --p 0'dan 1'e ---- */

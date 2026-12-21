@@ -83,16 +83,7 @@
     </header>
     <main id="icerik">{{ $slot }}</main>
     <x-alt-bilgi :name="$name" :brands="$brands" :legal="$legal" :social="$social" :contact="$contact" :analytics="$analytics"/>
-    <dialog class="arama" aria-label="{{ t('arama.ac') }}">
-        <form action="{{ lroute('books.index') }}" data-ara="{{ lroute('search') }}">
-            <label class="gizli" for="q">{{ t('arama.kutu') }}</label>
-            <input id="q" name="q" type="search" placeholder="{{ t('arama.kutu') }}" autocomplete="off" maxlength="80">
-            <button type="button" class="kucuk kapa">{{ t('genel.kapat') }}</button>
-        </form>
-        <ul></ul>
-        <p hidden>{{ t('arama.yok') }}</p>
-        <a class="metinlink tumu" href="#" hidden>{{ t('arama.tumu') }}</a>
-    </dialog>
+    <x-arama-penceresi/>
     @if ($analytics)
         <section class="cerez" hidden aria-labelledby="cerez-baslik">
             <div><h2 id="cerez-baslik">{{ t('cerez.baslik') }}</h2><p>{{ t('cerez.metin') }} @if ($cookiePage)<a href="{{ lroute('pages.show', $cookiePage->slug) }}">{{ t('cerez.politika') }}</a>@endif</p></div>

@@ -2,6 +2,7 @@
 @import './iletisim.css';
 @import './blog.css';
 @import './alt.css';
+@import './arama.css';
 /* Renkler ve yazı tipleri panelden gelir (App\Support\Theme): --ana, --ana-ust, --murekkep, --vurgu, --derin, --deniz, --baslik, --metin
    --t0..--t4: kitabın, serinin ya da setin kendi renginden açıktan koyuya beş ton */
 :root{
@@ -126,10 +127,6 @@ footer{position:relative;overflow-x:clip;color:var(--derin-ust);background:linea
 .dalgalar{overflow-x:clip;position:relative;height:130px}.dalgalar svg{position:absolute;inset:0;width:max(100%,900px);height:100%;filter:drop-shadow(0 -5px 7px #0c173340)}
 .yuzen{position:absolute;left:50%;bottom:26px;width:clamp(120px,14vw,200px);margin-left:-80px;animation:yuz 6s ease-in-out infinite alternate;transform-origin:50% 100%;filter:drop-shadow(0 8px 8px #0c173355)}@keyframes yuz{from{transform:translateX(-9vw) rotate(-3deg)}to{transform:translateX(7vw) rotate(3deg)}}.sahnede .yuzen{display:none}
 
-/* arama */
-.arama{border:0;border-radius:22px;padding:1.4rem;width:min(680px,calc(100vw - 2rem));max-height:80vh;margin:12vh auto auto;box-shadow:0 40px 80px #0c173366;color:var(--murekkep)}.arama::backdrop{background:#0f1a3acc}
-.arama form{display:flex;gap:.7rem}.arama input{flex:1;min-width:0;min-height:54px;border:3px solid var(--murekkep);border-radius:14px;padding:0 1.1rem;background:#fff}.arama .kucuk{background:var(--acik)}.arama .kucuk:hover{background:var(--murekkep)}
-.arama ul{margin-top:1rem;display:grid;gap:.2rem}.arama li a{display:flex;align-items:center;gap:1rem;padding:.45rem .6rem;border-radius:12px;text-decoration:none}.arama li a:hover,.arama li a:focus-visible{background:var(--acik)}.arama li span{flex:1;min-width:0;line-height:1.35;overflow-wrap:break-word}.arama strong{display:block;font:800 1.12rem/1.2 var(--baslik)}.arama li i{flex:none;width:54px;height:72px;border-radius:3px;background:center/contain no-repeat}.arama li img{width:54px;height:72px;object-fit:contain;flex:none}.arama>p{padding:1.2rem .6rem 0}.arama .tumu{padding-inline:.6rem}
 
 .cerez{position:fixed;z-index:60;right:var(--kenar);bottom:1rem;width:min(560px,calc(100vw - 2*var(--kenar)));display:grid;gap:1rem;background:#fff;color:var(--murekkep);border-radius:20px;padding:1.3rem 1.4rem;box-shadow:0 0 0 3px var(--murekkep),0 24px 50px -10px #0c173366}.cerez[hidden]{display:none}
 .cerez h2{font:800 1.3rem/1.2 var(--baslik);margin-bottom:.3rem}.cerez a{font-weight:700}.cerezdugme{display:grid;grid-template-columns:1fr 1fr;gap:.7rem}.cerezdugme .dugme{min-height:48px;padding-inline:1rem}

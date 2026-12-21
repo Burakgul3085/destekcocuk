@@ -6,7 +6,6 @@ use App\Models\Book;
 use App\Models\Edition;
 use App\Support\Catalog;
 use App\Support\Viewer;
-use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
@@ -38,22 +37,6 @@ class BookController extends Controller
     }
 
     /** Üst menüdeki arama kutusu yazdıkça burayı sorar */
-    public function search(Request $request): JsonResponse
-    {
-        $text = mb_substr(trim((string) $request->string('q')), 0, 80);
-        $ids = array_slice($text === '' ? [] : Catalog::search($text), 0, 8);
-        $books = Book::with(Book::CARD)->findMany($ids)->sortBy(fn ($b) => array_search($b->id, $ids, true));
-
-        return response()->json($books->map(function (Book $book) {
-            $edition = $book->edition();
-
-            return [
-                'ad' => $book->label(), 'adres' => lroute('books.show', $book->slug), 'kapak' => $edition->front?->url(480), 'renk' => $book->tones($edition)[3],
-                'alt' => $book->authors->pluck('name')->merge($book->ageGroups->map->label())->join(' · '), 'fiyat' => $edition->price !== null ? tl($edition->price) : null,
-            ];
-        })->values());
-    }
-
     public function show(Request $request, string $slug): View
     {
         $draft = $request->query('signature') && $request->hasValidSignatureWhileIgnoring(['baski']);

@@ -10,6 +10,7 @@ use App\Http\Controllers\NewsletterController;
 use App\Http\Controllers\PageController;
 use App\Http\Controllers\PersonController;
 use App\Http\Controllers\PostController;
+use App\Http\Controllers\SearchController;
 use App\Http\Controllers\SeoController;
 use App\Http\Controllers\SeriesController;
 use App\Http\Controllers\SetController;
@@ -49,7 +50,7 @@ $pages = fn (array $path) => function () use ($path) {
             Route::match(['get', 'post'], "{$path['newsletter']}/{$path[$step]}/{token}", [NewsletterController::class, $step])->where('token', '[A-Za-z0-9]{48}')->name("newsletter.{$step}");
         }
     });
-    Route::get($path['search'], [BookController::class, 'search'])->middleware('throttle:120,1')->name('search');
+    Route::get($path['search'], SearchController::class)->middleware('throttle:120,1')->name('search');
     Route::get('git/{type}/{id}', BuyController::class)->whereIn('type', ['baski', 'set'])->whereNumber('id')->middleware('throttle:60,1')->name('buy');
 };
 
