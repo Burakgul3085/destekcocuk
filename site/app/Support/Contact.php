@@ -24,7 +24,9 @@ class Contact
         return [
             'adresler' => collect(Settings::get('contact.addresses'))->filter(fn ($a) => filled($a['adres'] ?? null))->map(fn ($a) => [
                 'ad' => $name($a), 'adres' => $a['adres'],
-                'harita' => ($a['harita'] ?? null) ?: 'https://www.google.com/maps/search/?api=1&query='.rawurlencode(preg_replace('/\s+/u', ' ', $a['adres'])),
+                'harita' => ($a['harita'] ?? null) ?: 'https://www.google.com/maps/search/?api=1&query='.rawurlencode(self::place($a)),
+                'gom' => 'https://www.google.com/maps?q='.rawurlencode(self::place($a)).'&output=embed&hl='.app()->getLocale(),
+                'yol' => 'https://www.google.com/maps/dir/?api=1&destination='.rawurlencode(self::place($a)),
                 'gorsel' => ($a['media_id'] ?? null) ? Media::find($a['media_id']) : null,
             ])->values()->all(),
             'telefonlar' => collect(Settings::get('contact.phones'))->filter(fn ($p) => filled($p['no'] ?? null))->map(fn ($p) => ['ad' => $name($p), 'no' => $p['no'], 'adres' => 'tel:'.self::dial($p['no'])])->values()->all(),
@@ -32,6 +34,18 @@ class Contact
             'saatler' => Settings::text('contact.hours'),
             'whatsapp' => ($no = self::dial((string) Settings::get('contact.whatsapp'))) ? 'https://wa.me/'.ltrim($no, '+') : null,
         ];
+    }
+
+    /** Haritada aranacak yer: panelde ayrıca yazılmadıysa adresin kendisi */
+    private static function place(array $address): string
+    {
+        return preg_replace('/\s+/u', ' ', trim(($address['konum'] ?? null) ?: $address['adres']));
+    }
+
+    /** İletişim sayfasında Google haritası gösterilsin mi (ziyaretçi tıklayınca yüklenir) */
+    public static function showMap(): bool
+    {
+        return (bool) Settings::get('contact.map');
     }
 
     /** 0212 252 22 42 → +902122522242 */

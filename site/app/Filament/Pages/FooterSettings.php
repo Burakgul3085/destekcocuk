@@ -3,6 +3,7 @@
 namespace App\Filament\Pages;
 
 use App\Filament\Support\MediaPicker;
+use App\Support\Icons;
 use App\Support\Menus;
 use BackedEnum;
 use Filament\Forms\Components\Repeater;
@@ -40,9 +41,9 @@ class FooterSettings extends SettingsPage
         $url = fn (string $label) => TextInput::make('adres')->label($label)->url()->regex('~^https?://~i')->maxLength(500)->placeholder('https://...');
 
         return $schema->statePath('data')->components([
-            Section::make('Sosyal medya')->description('Sitenin altında görünür. Eklenmeyen hesap sitede yer tutmaz.')->schema([
+            Section::make('Sosyal medya')->description('Sitenin altında ve iletişim sayfasında ikonlarıyla görünür. Eklenmeyen hesap sitede yer tutmaz.')->schema([
                 Repeater::make('footer.social')->hiddenLabel()->columns(2)->addActionLabel('Hesap ekle')->defaultItems(0)->maxItems(count(Menus::SOCIAL))->reorderableWithButtons()->schema([
-                    Select::make('tur')->label('Nerede')->options(Menus::SOCIAL)->required()->distinct()->validationMessages(['distinct' => 'Aynı yer iki kez eklenmiş.']),
+                    Select::make('tur')->label('Nerede')->options(collect(Menus::SOCIAL)->map(fn ($name, $key) => Icons::label($key, $name))->all())->allowHtml()->required()->distinct()->validationMessages(['distinct' => 'Aynı yer iki kez eklenmiş.']),
                     $url('Hesabın adresi')->required(),
                 ]),
             ]),

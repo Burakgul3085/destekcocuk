@@ -19,7 +19,7 @@ class FormTest extends TestCase
 
     public function test_contact_page_shows_only_what_was_entered(): void
     {
-        $this->get('/iletisim')->assertOk()->assertSee('Mesajınız')->assertDontSee('bilgikart')->assertDontSee('WhatsApp');
+        $this->get('/iletisim')->assertOk()->assertSee('Mesajınız')->assertDontSee('ikartlar')->assertDontSee('WhatsApp');
         Settings::save([
             'contact.phones' => [['no' => '0212 111 22 33', 'ad' => ['tr' => 'Satış', 'en' => 'Sales']]], 'contact.emails' => [['adres' => 'bilgi@example.com', 'ad' => ['tr' => null]]],
             'contact.addresses' => [['adres' => "Deneme Sokak 1\nİstanbul", 'ad' => ['tr' => null], 'harita' => null, 'media_id' => null]], 'contact.whatsapp' => '0532 111 22 33',

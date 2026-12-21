@@ -58,6 +58,21 @@ for (const k of $$('.kopyala')) {
   });
 }
 
+/* ---- iletişim haritası: Google haritası yalnız ziyaretçi isteyince yüklenir; bir kez isteyen sonra hep görür ---- */
+const HARITA = 'harita-izni', haritalar = $$('[data-harita]');
+if (haritalar.length) {
+  const ac = (alan) => {
+    if (alan.classList.contains('yuklu')) return;
+    const f = Object.assign(document.createElement('iframe'), { src: alan.dataset.harita, title: alan.dataset.baslik, loading: 'lazy', referrerPolicy: 'no-referrer-when-downgrade' });
+    f.setAttribute('allowfullscreen', ''); alan.append(f); alan.classList.add('yuklu');
+  };
+  let izin = false; try { izin = localStorage.getItem(HARITA) === '1'; } catch { /* özel pencere */ }
+  for (const alan of haritalar) {
+    $('.haritaac', alan)?.addEventListener('click', () => { try { localStorage.setItem(HARITA, '1'); } catch { /* özel pencere */ } haritalar.forEach(ac); });
+    if (izin) ac(alan);
+  }
+}
+
 /* ---- yazı kutusu sayacı: sınıra gelince kırmızı ---- */
 for (const t of $$('textarea[data-sayac]')) {
   const s = $('.sayac span', t.parentElement); if (!s) continue;

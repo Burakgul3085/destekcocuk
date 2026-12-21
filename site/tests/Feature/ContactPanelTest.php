@@ -162,6 +162,34 @@ class ContactPanelTest extends TestCase
         Livewire::test(ListNewsletters::class)->assertCanSeeTableRecords([$n]);
     }
 
+    public function test_contact_page_shows_cards_social_icons_and_a_map_on_request(): void
+    {
+        $this->asAdmin();
+        Livewire::test(ContactSettings::class)
+            ->set('data.contact.phones', [['no' => '0545 573 99 44', 'ad' => ['tr' => null, 'en' => null]]])
+            ->set('data.contact.emails', [['adres' => 'bilgi@example.com', 'ad' => ['tr' => 'Genel', 'en' => 'General']]])
+            ->set('data.contact.addresses', [['adres' => "Halkalı Cad. No: 253\nKüçükçekmece", 'ad' => ['tr' => 'Merkez', 'en' => 'Head office'], 'konum' => 'Destek Medya Küçükçekmece', 'harita' => null, 'media_id' => null]])
+            ->set('data.contact.hours', ['tr' => 'Hafta içi 09.00 – 18.00', 'en' => 'Weekdays'])
+            ->call('save')->assertHasNoFormErrors();
+        Settings::save(['footer.social' => [['tur' => 'instagram', 'adres' => 'https://www.instagram.com/ornek'], ['tur' => 'linkedin', 'adres' => 'https://www.linkedin.com/company/ornek']]], 'deneme');
+
+        $response = $this->get('/iletisim')->assertOk();
+        $response->assertSee('href="tel:+905455739944"', false)->assertSee('mailto:bilgi@example.com', false)->assertSee('Genel')->assertSee('Hafta içi 09.00 – 18.00')
+            ->assertSee('Bizi takip edin')->assertSee('data-tur="instagram"', false)->assertSee('aria-label="LinkedIn"', false)
+            ->assertSee('Bizi ziyaret edin')->assertSee('data-harita="https://www.google.com/maps?q=Destek%20Medya%20K%C3%BC%C3%A7%C3%BCk%C3%A7ekmece&amp;output=embed&amp;hl=tr"', false)
+            ->assertSee('https://www.google.com/maps/dir/?api=1&amp;destination=Destek%20Medya%20K%C3%BC%C3%A7%C3%BCk%C3%A7ekmece', false)
+            ->assertDontSee('<iframe', false);
+        $this->assertStringContainsString('frame-src https://www.google.com', $response->headers->get('Content-Security-Policy'));
+        $this->get('/en/contact')->assertSee('Follow us')->assertSee('Head office')->assertSee('hl=en', false);
+
+        Livewire::test(ContactSettings::class)->set('data.contact.map', false)->call('save')->assertHasNoFormErrors();
+        $this->get('/iletisim')->assertDontSee('data-harita', false)->assertDontSee('Haritayı göster')->assertSee('Yol tarifi al');
+
+        Livewire::test(ContactSettings::class)->set('data.contact.phones', [])->set('data.contact.emails', [])->set('data.contact.addresses', [])->set('data.contact.hours', ['tr' => null, 'en' => null])->call('save');
+        Settings::save(['footer.social' => []], 'deneme');
+        $this->get('/iletisim')->assertOk()->assertDontSee('ikartlar')->assertDontSee('Bizi takip edin')->assertDontSee('Bizi ziyaret edin');
+    }
+
     public function test_contact_settings_reach_the_site(): void
     {
         $this->asAdmin();

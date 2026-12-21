@@ -53,7 +53,7 @@ Numaralar `Destek_Cocuk_Yayinevi_Sorulari.docx` içindeki bölüm.soru numaralar
 - 10.4 İletişim bilgileri (adres, telefon, e-posta, saat, harita) panelden eklenir/silinir.
 - Form kuralları (5. adımda uygulandı): 18 yaş kutusu her formda zorunlu ve kaldırılamaz; IP saklanmaz; saatte en çok 8 başvuru; bağlantı dolu iletiler "İstenmeyen"e düşer; dosya PDF, Word (docx, makrosuz) ya da JPG, en çok 20 MB, içine bakılarak denetlenir; başvurular 2 yıl sonra silinir.
 - Bülten kuralları (5. adımda uygulandı): kişi e-postasındaki düğmeyle onaylamadan üye olmaz; panelden eklenen kişiye de önce onay e-postası gider; her bültende çıkış bağlantısı bulunur; gönderilen bülten değiştirilemez, kopyası çıkarılır.
-- Harita gömülmez (ziyaretçiyi izleyen dış kod girmesin diye); adresin yanında harita bağlantısı, istenirse tıklanabilir harita resmi durur.
+- Harita (2026-12-21 güncellendi): iletişim sayfasında Google haritası durur ama ziyaretçi “Haritayı göster”e basınca yüklenir (basmadan Google'a hiçbir şey gitmez; bir kez basan sonra hep görür). Panelden kapatılabilir; kapalıyken yalnız yol tarifi bağlantısı görünür. Sosyal medya ikonlu, panelden.
 - 10.5 WhatsApp numarası panelden. 11.1 Sosyal medya linkleri panelden; boş olan gizlenir.
 
 ## İçerik

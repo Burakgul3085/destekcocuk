@@ -1,0 +1,38 @@
+<?php
+
+namespace App\Support;
+
+/** Sitede ve panelde kullanılan küçük çizgi ikonlar. Hepsi elle yazıldı; dış dosya ya da yazı tipi yüklenmez. */
+class Icons
+{
+    private const PATHS = [
+        'instagram' => '<rect x="2.5" y="2.5" width="19" height="19" rx="5.5"/><circle cx="12" cy="12" r="4.2"/><path d="M17.4 6.6h.01"/>',
+        'youtube' => '<path d="M2.6 16.8a24 24 0 0 1 0-9.6 2 2 0 0 1 1.4-1.4 50 50 0 0 1 16 0 2 2 0 0 1 1.4 1.4 24 24 0 0 1 0 9.6 2 2 0 0 1-1.4 1.4 50 50 0 0 1-16 0 2 2 0 0 1-1.4-1.4z"/><path d="m10 15 5-3-5-3z"/>',
+        'facebook' => '<path d="M17.5 2.5h-3a5 5 0 0 0-5 5v3h-3v4h3v7h4v-7h3l1-4h-4v-3a1 1 0 0 1 1-1h3z"/>',
+        'x' => '<path d="M4 3.5h4.6l11.4 17h-4.6z"/><path d="M19.6 3.5 13.4 10.6M4.4 20.5l6.2-7.1"/>',
+        'tiktok' => '<path d="M14.5 3v11.8a3.8 3.8 0 1 1-3.8-3.8"/><path d="M14.5 3a5.2 5.2 0 0 0 5 4.6"/>',
+        'linkedin' => '<rect x="2.5" y="2.5" width="19" height="19" rx="4"/><path d="M7.5 10.5v6M7.5 7.4v.01M11.5 16.5v-6M11.5 13a2.6 2.6 0 0 1 5.2 0v3.5"/>',
+        'pinterest' => '<circle cx="12" cy="12" r="9.5"/><path d="M11.2 9.2 8.8 21M9.6 14.6c.6.6 1.5.9 2.4.9 2.6 0 4.4-2 4.4-4.6 0-2.7-2-4.4-4.6-4.4C9 6.5 7.2 8.3 7.2 10.6c0 .9.3 1.6.8 2"/>',
+        'spotify' => '<circle cx="12" cy="12" r="9.5"/><path d="M7.2 9.6c3.4-1 6.9-.7 9.9.9M7.7 12.8c2.8-.7 5.5-.4 7.9.8M8.3 15.8c2-.4 4-.2 5.8.6"/>',
+        'telefon' => '<path d="M21 16.6v2.9a2 2 0 0 1-2.2 2A19.8 19.8 0 0 1 2.5 5.2 2 2 0 0 1 4.5 3h2.9a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8.4 10.7a16 16 0 0 0 4.9 4.9l1.2-1.2a2 2 0 0 1 2.1-.5c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/>',
+        'eposta' => '<rect x="2.5" y="4.5" width="19" height="15" rx="3"/><path d="m3.5 7 8.5 6 8.5-6"/>',
+        'whatsapp' => '<path d="M12 3a9 9 0 0 0-7.7 13.6L3 21l4.5-1.2A9 9 0 1 0 12 3z"/><path d="M8.7 8.2c-.6 2.8 3.6 7.2 6.6 6.8 1-.2 1.5-1 1.3-1.8l-1.9-.9-1 1c-1.3-.5-2.3-1.6-2.8-2.8l1-1-.8-1.9c-.9-.3-2 .1-2.4.6z"/>',
+        'saat' => '<circle cx="12" cy="12" r="9.5"/><path d="M12 6.5V12l3.5 2"/>',
+        'konum' => '<path d="M12 21.5s-7-6.1-7-11.5a7 7 0 0 1 14 0c0 5.4-7 11.5-7 11.5z"/><circle cx="12" cy="10" r="2.6"/>',
+        'kod' => '<path d="m8 7-5 5 5 5M16 7l5 5-5 5M13.5 4l-3 16"/>',
+        'disari' => '<path d="M14 4h6v6M20 4l-9 9M18 14v5a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 4 19V7.5A1.5 1.5 0 0 1 5.5 6H10"/>',
+    ];
+
+    public static function svg(string $name, string $class = ''): string
+    {
+        $paths = self::PATHS[$name] ?? '';
+
+        return '<svg'.($class ? ' class="'.e($class).'"' : '').' viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">'.$paths.'</svg>';
+    }
+
+    /** Panelde seçim listesi için: ikon ve adı yan yana */
+    public static function label(string $name, string $text): string
+    {
+        return '<span style="display:inline-flex;align-items:center;gap:.55rem">'.str_replace('<svg', '<svg width="18" height="18"', self::svg($name)).e($text).'</span>';
+    }
+}

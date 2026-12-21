@@ -19,7 +19,7 @@ class SecurityHeaders
         // Panel çatısı (Livewire/Alpine) satır içi kod kullanır; herkese açık sayfalarda buna izin verilmez
         $csp = $isPanel
             ? "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; worker-src 'self' blob:"
-            : "default-src 'self'; script-src 'self' 'nonce-{$nonce}'; style-src 'self' 'nonce-{$nonce}'; style-src-attr 'unsafe-inline'; img-src 'self' data:; font-src 'self'";
+            : "default-src 'self'; script-src 'self' 'nonce-{$nonce}'; style-src 'self' 'nonce-{$nonce}'; style-src-attr 'unsafe-inline'; img-src 'self' data:; font-src 'self'; frame-src https://www.google.com";
 
         // Google Analytics girildiyse yalnız onun adreslerine izin verilir; ziyaretçi izin vermezse dosyası hiç yüklenmez
         $google = ! $isPanel && Settings::get('stats.ga') ? ' https://www.googletagmanager.com https://*.google-analytics.com https://*.analytics.google.com' : '';

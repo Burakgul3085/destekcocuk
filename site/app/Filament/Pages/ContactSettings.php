@@ -65,6 +65,7 @@ class ContactSettings extends SettingsPage
                     Section::make('Adresler')->schema([
                         $list('contact.addresses', 'Adres ekle')->columns(2)->schema([
                             Textarea::make('adres')->label('Adres')->required()->rows(3)->maxLength(400)->columnSpanFull(), ...$name,
+                            TextInput::make('konum')->label('Haritada aranacak yer')->maxLength(200)->placeholder('Örnek: Destek Medya Grubu, Küçükçekmece')->helperText('Boşsa adres aranır. Harita yanlış yeri gösterirse buraya yerin adını yazın.'),
                             TextInput::make('harita')->label('Harita bağlantısı')->url()->regex('~^https://~i')->maxLength(500)->placeholder('https://maps.app.goo.gl/...')->helperText('Boşsa adres, haritada kendiliğinden aranır.'),
                             MediaPicker::make('media_id')->label('Harita resmi')->helperText('İsteğe bağlı. Sayfada görünür, tıklanınca harita açılır.'),
                         ]),
@@ -72,6 +73,7 @@ class ContactSettings extends SettingsPage
                     Section::make('Çalışma saatleri ve WhatsApp')->columns(2)->schema([
                         ...$area('contact.hours', 'Çalışma saatleri', 300),
                         TextInput::make('contact.whatsapp')->label('WhatsApp numarası')->maxLength(24)->regex(self::PHONE)->validationMessages(['regex' => 'Numarayı kontrol edin. Örnek: 0532 123 45 67'])->placeholder('0532 123 45 67')->helperText('Yazınca sitede “WhatsApp’tan yazın” düğmesi çıkar.'),
+                        Toggle::make('contact.map')->label('İletişim sayfasında harita gösterilsin')->helperText('Google haritası, ziyaretçi “Haritayı göster”e bastığında yüklenir. Kapalıysa yalnız yol tarifi bağlantısı görünür.')->columnSpanFull(),
                         Select::make('contact.privacy')->label('Aydınlatma metni')->options(fn () => SitePage::all()->mapWithKeys(fn (SitePage $p) => [$p->id => $p->activityTitle()])->all())->placeholder('Seçilmedi')->helperText('Formların altında bu sayfaya bağlantı çıkar. Sayfa yayında olmalı.'),
                     ]),
                 ]),
