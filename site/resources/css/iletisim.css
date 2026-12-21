@@ -87,8 +87,6 @@ a.ikart:hover{transform:translateY(-3px) rotate(-.6deg);box-shadow:0 5px 0 #0c17
 .deniz{position:relative;min-height:300px}.sise{position:absolute;width:min(100%,430px);left:50%;top:50%;margin-left:-200px;filter:drop-shadow(0 18px 14px #0c456088);animation:yuz2 5s ease-in-out infinite alternate}@keyframes yuz2{from{transform:translateY(-58%) rotate(-11deg)}to{transform:translateY(-42%) rotate(-3deg)}}.hareketsiz .sise{transform:translateY(-50%) rotate(-7deg)}
 .bultensayfa{--fz:var(--deniz)}.bultensayfa .bulten{flex:1;padding-top:calc(var(--ust) + 2rem);min-height:min(660px,84vh)}.bultenyazi>:is(form,.dugmeler){margin-top:1.8rem}
 
-/* alt bilgide iletişim */
-.altiletisim{margin-top:1rem;display:flex;flex-wrap:wrap;gap:0 1.4rem}.altiletisim a{font-weight:700;padding:.35rem 0;text-underline-offset:5px;overflow-wrap:anywhere}
 
 @media (max-width:1120px){.postane{grid-template-columns:minmax(0,1fr);padding-bottom:36vw}.postabilgi h1{max-width:none}.postane .kus{left:auto;right:8%;top:calc(var(--ust) + 2rem)}.ikartlar{max-width:none}.p1{top:18%}.teklif{grid-template-columns:minmax(0,1fr)}.teklifyan{position:static}}
 @media (max-width:760px){

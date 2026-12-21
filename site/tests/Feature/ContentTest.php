@@ -198,10 +198,29 @@ class ContentTest extends TestCase
 
     public function test_footer_shows_only_what_is_entered(): void
     {
-        $this->get('/blog')->assertDontSee('class="sosyal"', false)->assertDontSee('class="markalar"', false);
+        $this->get('/blog')->assertDontSee('altsosyal', false)->assertDontSee('class="markalar"', false)->assertDontSee('altiletisim', false);
         $logo = $this->cover();
         Settings::save(['footer.social' => [['tur' => 'instagram', 'adres' => 'https://instagram.com/ornek'], ['tur' => 'uydurma', 'adres' => 'https://x.y']], 'footer.brands' => [['ad' => 'Kardeş Marka', 'media_id' => $logo->id, 'adres' => 'https://kardes.com'], ['ad' => 'Logosuz', 'media_id' => null, 'adres' => null]]], 'alt bilgiyi');
         $this->get('/blog')->assertSee('https://instagram.com/ornek')->assertDontSee('https://x.y')->assertSee('aria-label="Kardeş Marka"', false)->assertSee($logo->url(480))->assertSee('Logosuz');
         $this->assertContains('Grup markaları', Media::find($logo->id)->usages());
+        $this->get('/blog')->assertSee('data-tur="instagram"', false)->assertSee('Destek Medya Grubu yayınevleri')->assertSee('Destek Medya Grubu’nun bir kuruluşudur.');
+    }
+
+    public function test_footer_shows_contact_and_the_developer_credit_from_the_panel(): void
+    {
+        $html = $this->get('/')->assertOk()->getContent();
+        $this->assertStringContainsString('Tasarım ve yazılım', $html);
+        $this->assertStringContainsString('<b>Burak Gül</b>', $html);
+        $this->assertStringContainsString('href="tel:+905426588530"', $html);
+        $this->assertStringContainsString('href="mailto:burakgul3085@gmail.com"', $html);
+        $this->assertStringContainsString('href="https://www.linkedin.com/in/burakgul1006/"', $html);
+        $this->get('/en')->assertSee('Design &amp; development', false)->assertSee('All rights reserved.');
+
+        Settings::save(['contact.phones' => [['no' => '0212 111 22 33', 'ad' => ['tr' => null, 'en' => null]]], 'contact.addresses' => [['adres' => "Halkalı Cad.\nİstanbul", 'ad' => ['tr' => null, 'en' => null]]], 'credit.email' => null, 'credit.linkedin' => null], 'deneme');
+        $this->get('/blog')->assertSee('altiletisim', false)->assertSee('tel:+902121112233', false)->assertSee('Halkalı Cad., İstanbul')->assertSee('/iletisim#harita', false)
+            ->assertDontSee('burakgul3085@gmail.com')->assertDontSee('linkedin.com/in/burakgul1006');
+
+        Settings::save(['credit.show' => false], 'deneme');
+        $this->get('/blog')->assertDontSee('Burak Gül')->assertDontSee('class="imza"', false);
     }
 }

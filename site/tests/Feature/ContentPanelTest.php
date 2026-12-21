@@ -155,5 +155,8 @@ class ContentPanelTest extends TestCase
         $this->assertSame('https://youtube.com/@ornek', Settings::get('footer.social')[0]['adres']);
         $this->get('/blog')->assertSee('https://youtube.com/@ornek')->assertSee('https://marka.com');
         Livewire::test(FooterSettings::class)->fillForm(['footer' => ['social' => [['tur' => 'youtube', 'adres' => 'javascript:alert(1)']], 'brands' => []]])->call('save')->assertHasFormErrors();
+        Livewire::test(FooterSettings::class)->assertOk()->set('data.credit.name', 'Ayşe Yazılımcı')->set('data.credit.title.tr', 'Yazılım')->set('data.credit.phone', 'abc')->call('save')->assertHasFormErrors(['credit.phone']);
+        Livewire::test(FooterSettings::class)->set('data.credit.name', 'Ayşe Yazılımcı')->set('data.credit.title.tr', 'Yazılım')->call('save')->assertHasNoFormErrors();
+        $this->get('/blog')->assertSee('<b>Ayşe Yazılımcı</b>', false)->assertSee('<small>Yazılım</small>', false);
     }
 }

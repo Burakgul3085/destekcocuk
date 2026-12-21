@@ -1,0 +1,41 @@
+/* Sitenin altı: marka, menü, iletişim, grup yayınevleri ve künye */
+.alt{position:relative;background:var(--derin);padding:clamp(1.6rem,3vw,2.6rem) var(--kenar) 1.4rem;--cizgi:color-mix(in oklab,var(--derin-ust) 18%,transparent);--soluk:color-mix(in oklab,var(--derin-ust) 74%,var(--derin))}
+.alt>*{max-width:1280px;margin-inline:auto}
+.altust{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr) minmax(0,1fr);gap:2.4rem clamp(2rem,5vw,5rem);align-items:start;padding-bottom:clamp(2rem,3.5vw,2.8rem)}
+.altust.menusuz,.altust.iletisimsiz{grid-template-columns:minmax(0,1.4fr) minmax(0,1fr)}.altust.menusuz.iletisimsiz{grid-template-columns:minmax(0,1fr)}
+.altslogan{font:800 clamp(1.8rem,2.8vw,2.6rem)/1.08 var(--baslik);max-width:13ch;margin-bottom:.9rem;text-wrap:balance}
+.altkurum{color:var(--soluk);max-width:36ch;line-height:1.55}
+.altbaslik{font:800 .82rem/1 var(--metin);letter-spacing:.14em;text-transform:uppercase;color:var(--soluk);margin-bottom:1.1rem;display:flex;align-items:center;gap:.6rem}
+.altbaslik::after{content:"";width:28px;height:3px;border-radius:3px;background:var(--ana)}
+.alttakip{margin-top:1.7rem}.alttakip .altbaslik{margin-bottom:.85rem}
+.altsosyal a{width:44px;height:44px;border-radius:14px;background:color-mix(in oklab,var(--derin-ust) 12%,var(--derin));color:var(--derin-ust);box-shadow:inset 0 0 0 1.5px var(--cizgi)}
+.altsosyal a:hover,.altsosyal a:focus-visible{background:var(--derin-ust);color:var(--derin);box-shadow:none}.altsosyal svg{width:21px;height:21px}
+.altmenu ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,max-content));gap:.15rem 2.6rem}
+.altmenu a{display:inline-block;padding:.38rem 0;font-weight:700;text-decoration:none;transition:transform .2s,color .2s}.altmenu a:hover{color:var(--ana);transform:translateX(4px)}
+.altiletisim ul{list-style:none;margin:0;padding:0;display:grid;gap:.55rem}
+.altiletisim a{display:flex;align-items:flex-start;gap:.75rem;text-decoration:none;font-weight:700;line-height:1.45;padding:.2rem 0;overflow-wrap:anywhere}
+.altiletisim svg{flex:none;width:34px;height:34px;padding:7px;border-radius:11px;background:color-mix(in oklab,var(--derin-ust) 12%,var(--derin));box-shadow:inset 0 0 0 1.5px var(--cizgi);margin-top:-.25rem;transition:background .2s,color .2s}
+.altiletisim a:hover span{text-decoration:underline;text-underline-offset:4px}.altiletisim a:hover svg{background:var(--ana);color:var(--murekkep);box-shadow:none}
+
+/* Destek Medya Grubu yayınevleri: ortalı başlık, iki yanında çizgi; logolar eşit aralıklı */
+.markalar{border-top:1.5px solid var(--cizgi);padding:clamp(1.6rem,3vw,2.2rem) 0 clamp(1.4rem,2.6vw,2rem)}
+.markabaslik{display:flex;align-items:center;gap:1.2rem;font:800 .8rem/1.3 var(--metin);letter-spacing:.2em;text-transform:uppercase;color:var(--soluk);text-align:center;margin-bottom:1.4rem}
+.markabaslik::before,.markabaslik::after{content:"";flex:1;height:1.5px;background:linear-gradient(90deg,transparent,var(--cizgi))}.markabaslik::after{background:linear-gradient(90deg,var(--cizgi),transparent)}
+.markalar ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:1.2rem 1.5rem}
+.markalar li{flex:1 1 0;min-width:96px;display:flex;justify-content:center}
+.markalar a,.markalar li>img,.markalar li>.markaad{display:flex;align-items:center;justify-content:center;min-height:72px;padding:.4rem .6rem;border-radius:14px;transition:transform .25s cubic-bezier(.3,1.5,.6,1),background .2s,opacity .2s}
+.markalar img{height:64px;width:auto;max-width:min(100%,170px);object-fit:contain;opacity:.86;transition:opacity .2s,transform .25s}
+.markalar a:hover{background:color-mix(in oklab,var(--derin-ust) 9%,transparent);transform:translateY(-3px)}.markalar a:hover img{opacity:1}
+.markaad{font:800 1.05rem/1.2 var(--baslik);text-align:center}
+
+/* en alt satır: telif, yasal bağlantılar, yazılım künyesi */
+.hak{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:1rem 2rem;border-top:1.5px solid var(--cizgi);padding-top:1.2rem;font-size:.95rem;color:var(--soluk)}
+.hak>p{margin:0}.hak nav{display:flex;flex-wrap:wrap;gap:.2rem 1.4rem}.hak nav a{font-weight:700;color:var(--derin-ust);padding:.3rem 0;text-underline-offset:4px}.hak .cerezac{color:var(--derin-ust);font-weight:700}
+.imza{display:inline-flex;align-items:center;gap:.75rem;padding:.45rem .5rem .45rem .5rem;border-radius:18px;background:color-mix(in oklab,var(--derin-ust) 8%,var(--derin));box-shadow:inset 0 0 0 1.5px var(--cizgi)}
+.imzaikon{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;background:var(--ana);color:var(--murekkep)}.imzaikon svg{width:20px;height:20px}
+.imzaad{display:grid;line-height:1.2;padding-right:.3rem}.imzaad small{font-size:.74rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--soluk)}.imzaad b{font:800 1.05rem/1.25 var(--baslik);color:var(--derin-ust)}
+.imzabag{display:flex;gap:.35rem;padding-left:.75rem;border-left:1.5px solid var(--cizgi)}
+.imzabag a{width:36px;height:36px;border-radius:11px;display:grid;place-items:center;color:var(--derin-ust);transition:background .2s,color .2s,transform .2s}.imzabag a:hover,.imzabag a:focus-visible{background:var(--derin-ust);color:var(--derin);transform:translateY(-2px)}.imzabag svg{width:19px;height:19px}
+
+@media (max-width:1000px){.altust{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.altmarka{grid-column:1/-1}.altust.menusuz,.altust.iletisimsiz{grid-template-columns:minmax(0,1fr)}.markalar ul{justify-content:center}.markalar li{flex:0 1 calc(25% - 1.5rem)}}
+@media (max-width:640px){.altust{grid-template-columns:minmax(0,1fr)}.markalar ul{justify-content:center}.markalar li{flex:0 1 calc(33.3% - 1rem);min-width:0}.markalar img{height:48px}.hak{flex-direction:column;align-items:flex-start}.imza{width:100%}.imzabag{margin-left:auto}}

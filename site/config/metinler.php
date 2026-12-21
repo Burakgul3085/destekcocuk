@@ -39,7 +39,11 @@ return [
     'menu.newsletter' => $m('Menü', 'Bülten', 'Bülten', 'Newsletter'),
     'menu.yasal' => $m('Menü', 'En alt satırdaki bağlantıların okunuşu', 'Yasal bilgiler', 'Legal'),
     'menu.sosyal' => $m('Menü', 'Sosyal medya bağlantılarının okunuşu', 'Sosyal medya', 'Social media'),
-    'menu.markalar' => $m('Menü', 'Grup markalarının üstündeki yazı', 'Destek Medya Grubu', 'Destek Media Group'),
+    'menu.markalar' => $m('Menü', 'Grup markalarının üstündeki yazı', 'Destek Medya Grubu yayınevleri', 'Destek Media Group imprints'),
+    'alt.kesfet' => $m('Sitenin altı', 'Menü başlığı', 'Keşfet', 'Explore'),
+    'alt.iletisim' => $m('Sitenin altı', 'İletişim başlığı', 'İletişim', 'Contact'),
+    'alt.takip' => $m('Sitenin altı', 'Sosyal medya başlığı', 'Bizi takip edin', 'Follow us'),
+    'alt.hak' => $m('Sitenin altı', 'Telif yazısı', 'Tüm hakları saklıdır.', 'All rights reserved.'),
 
     'ana.sahne' => $m('Ana sayfa', 'Açılan kitabın okunuşu', 'Açılan kitap', 'The pop-up book'),
     'ana.sayfalar' => $m('Ana sayfa', 'Sahne düğmelerinin okunuşu', 'Sahne sayfaları', 'Scene pages'),

@@ -82,31 +82,7 @@
         </div>
     </header>
     <main id="icerik">{{ $slot }}</main>
-    <footer>
-        <x-dalgalar/>
-        <div class="alt">
-            <div>
-                <p class="altslogan">{{ Settings::text('site.slogan') }}</p><p>{!! nl2br(e(Settings::text('site.company'))) !!}</p>
-                @if ($contact['telefonlar'] || $contact['epostalar'] || $contact['whatsapp'])
-                    <p class="altiletisim">@foreach ($contact['telefonlar'] as $p)<a href="{{ $p['adres'] }}">{{ $p['no'] }}</a>@endforeach @foreach ($contact['epostalar'] as $e)<a href="mailto:{{ $e['adres'] }}">{{ $e['adres'] }}</a>@endforeach @if ($contact['whatsapp'])<a href="{{ $contact['whatsapp'] }}" target="_blank" rel="noopener">WhatsApp</a>@endif</p>
-                @endif
-                @if ($social)
-                    <nav class="sosyal" aria-label="{{ t('menu.sosyal') }}">@foreach ($social as $s)<a href="{{ $s['adres'] }}" target="_blank" rel="noopener">{{ $s['ad'] }}</a>@endforeach</nav>
-                @endif
-            </div>
-            <nav aria-label="{{ t('menu.alt') }}">
-                @foreach (Menus::items('alt') as $item)
-                    <a href="{{ $item['adres'] }}" @if ($item['dis']) target="_blank" rel="noopener" @endif>{{ $item['ad'] }}</a>
-                @endforeach
-            </nav>
-            @if ($brands->isNotEmpty())
-                <div class="markalar"><p>{{ t('menu.markalar') }}</p><ul>@foreach ($brands as $b)<li>@if ($b['adres'])<a href="{{ $b['adres'] }}" target="_blank" rel="noopener" @if ($b['logo']) aria-label="{{ $b['ad'] }}" @endif>@endif @if ($b['logo'])<img src="{{ $b['logo']->url(480) }}" alt="{{ $b['adres'] ? '' : $b['ad'] }}" width="{{ $b['logo']->width }}" height="{{ $b['logo']->height }}" loading="lazy">@else{{ $b['ad'] }}@endif @if ($b['adres'])</a>@endif</li>@endforeach</ul></div>
-            @endif
-            <div class="hak"><p>© {{ now()->year }} {{ $name }}</p>
-                @if ($legal || $analytics)<nav aria-label="{{ t('menu.yasal') }}">@foreach ($legal as $item)<a href="{{ $item['adres'] }}" @if ($item['dis']) target="_blank" rel="noopener" @endif>{{ $item['ad'] }}</a>@endforeach @if ($analytics)<button type="button" class="cerezac" hidden>{{ t('cerez.ayar') }}</button>@endif</nav>@endif
-            </div>
-        </div>
-    </footer>
+    <x-alt-bilgi :name="$name" :brands="$brands" :legal="$legal" :social="$social" :contact="$contact" :analytics="$analytics"/>
     <dialog class="arama" aria-label="{{ t('arama.ac') }}">
         <form action="{{ lroute('books.index') }}" data-ara="{{ lroute('search') }}">
             <label class="gizli" for="q">{{ t('arama.kutu') }}</label>

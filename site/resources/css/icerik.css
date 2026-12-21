@@ -61,8 +61,6 @@ html:not(.js) .jsli{display:none!important}
 .onay{display:flex;gap:.7rem;align-items:flex-start;margin:.7rem 0 1rem;line-height:1.45}.onay input{width:1.5rem;height:1.5rem;flex:none;accent-color:var(--derin)}.tuzak{position:absolute;left:-9999px;height:1px;overflow:hidden}.cevap{background:#DDF3E4;border-radius:13px;padding:.9rem 1.1rem;font-weight:700}.cevap[data-hatali]{background:#FDE5E1;color:#8A1C12}
 
 /* alt bilgi ekleri */
-.sosyal{display:flex!important;flex-wrap:wrap;gap:.2rem 1.3rem!important;margin-top:1rem}.markalar{grid-column:1/-1;border-top:2px solid color-mix(in oklab,var(--derin-ust) 25%,transparent);padding-top:1.3rem}.markalar p{margin-bottom:.7rem;font-weight:700}.markalar ul{display:flex;flex-wrap:wrap;gap:.6rem 1.8rem;align-items:center}.markalar a{display:inline-flex;align-items:center;min-height:44px}.markalar img{height:34px;width:auto;max-width:150px;object-fit:contain}
-.hak{display:flex;flex-wrap:wrap;justify-content:space-between;gap:.4rem 2rem;align-items:center}.alt .hak nav{display:flex;flex-wrap:wrap;gap:0 1.4rem}
 
 @media (max-width:900px){.yorumiki,.kisibas{grid-template-columns:minmax(0,1fr)}.yorumkart{position:static}.kisibas .pencere{justify-self:center;max-width:300px}}
 @media (max-width:560px){.yorumgonder .dugme{width:100%}.yorumkart{border-radius:22px}.yorum{padding:1.1rem 1.15rem 1.2rem}}
