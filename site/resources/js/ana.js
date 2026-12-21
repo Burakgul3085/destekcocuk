@@ -14,7 +14,20 @@ if (sc) {
   }
   const onScroll = () => { const span = bosluk(), p = span > 0 ? Math.min(1, Math.max(0, (scrollY - sc.offsetTop) / span)) : 0, i = Math.min(n - 1, Math.floor(p * n * .999)); show(i); stage?.goTo(i); document.body.classList.toggle('ustsuz', scrollY < sc.offsetTop + Math.max(span, 0) + 24); };
   addEventListener('scroll', onScroll, { passive: true }); addEventListener('resize', onScroll); onScroll();
-  document.addEventListener('click', (e) => { const g = e.target.closest('[data-git]'); if (g) scrollTo({ top: sc.offsetTop + bosluk() * (+g.dataset.git + .5) / n, behavior: behavior() }); });
+  const hedef = (i) => sc.offsetTop + bosluk() * (i + .5) / n;
+  document.addEventListener('click', (e) => { const g = e.target.closest('[data-git]'); if (g) scrollTo({ top: hedef(+g.dataset.git), behavior: behavior() }); });
+  // Fare tekerleği ve dokunmatik yüzey: sahnedeyken her dürtü bir sonraki (ya da önceki) sahneye geçirir.
+  // Geçişten sonra gelen kayma artığı yutulur; ilk ya da son sahnenin dışına doğru kaydırınca sayfa olağan biçimde akar.
+  let adim = -1e4, son = 0;
+  addEventListener('wheel', (e) => {
+    if (n < 2 || e.ctrlKey || document.body.classList.contains('sahnesiz')) return;
+    const span = bosluk(), y = scrollY - sc.offsetTop, simdi = performance.now(), sessiz = simdi - son > 200; son = simdi;
+    if (span <= 0 || y < -2 || y > span + 2 || Math.abs(e.deltaY) < Math.abs(e.deltaX)) return;
+    if (simdi - adim < 650 || (!sessiz && simdi - adim < 1400)) { e.preventDefault(); return; }
+    const i = Math.min(n - 1, Math.floor(Math.max(0, y / span) * n * .999)), j = i + Math.sign(e.deltaY);
+    if (!e.deltaY || j < 0 || j >= n) return;
+    e.preventDefault(); adim = simdi; scrollTo({ top: hedef(j), behavior: behavior() });
+  }, { passive: false });
   addEventListener('hareket', (e) => stage?.setMotion(e.detail));
   const git = (o) => { if (o.dis) open(o.href, '_blank', 'noopener'); else location.href = o.href; };
   (async () => {

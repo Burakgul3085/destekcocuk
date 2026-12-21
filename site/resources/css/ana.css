@@ -1,6 +1,6 @@
 /* Yalnız ana sayfa: sahne ve bölümlerin dizilişi */
 .ustsuz .ust{background:none;box-shadow:none}.ustsuz.koyu .ust{color:#fff}.ustsuz.koyu .logo i{color:var(--ana)}.ustsuz:not(.koyu) .logo i{color:color-mix(in oklab,var(--vurgu) 84%,#000)}.ustsuz.koyu .sahne :focus-visible,.ustsuz.koyu .ust :focus-visible{outline-color:#fff}
-.sahne{height:calc((var(--n)*107 + 99)*1vh);background:var(--zemin);transition:background 1s;position:relative}.sahne.tek{height:100vh;height:100svh}
+.sahne{height:calc((var(--n)*55 + 99)*1vh);background:var(--zemin);transition:background 1s;position:relative}.sahne.tek{height:100vh;height:100svh}
 .sabit{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden}
 /* sahne yüklenene kadar ilk karesi durur; bakılan nokta ekranın %65'inde (dikte %66) olduğundan üst üste oturur */
 .ilk img{position:absolute;inset:0;width:100%;height:100%;max-width:none;object-fit:cover;object-position:50% 65%}
