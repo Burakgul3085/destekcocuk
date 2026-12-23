@@ -34,7 +34,7 @@
                         'dil' => e($e->languageLabel()), 'sayfa' => e($e->page_count),
                         'boyut' => $e->width_mm && $e->height_mm ? e($mm($e->width_mm).' × '.$mm($e->height_mm).' cm') : null,
                         'cilt' => $e->binding ? e(t("cilt.{$e->binding->value}")) : null, 'cevirmen' => $e->translators->map($person)->join(', '),
-                        'ozgun' => e($e->original_title), 'baski' => e(collect([$e->print_no, $e->print_year])->filter()->join(', ')), 'isbn' => e($e->isbn),
+                        'ozgun' => e($e->original_title), 'baski' => e($e->printing()), 'isbn' => e($e->isbn),
                     ], filled(...));
                 @endphp
                 <div class="bilgiler" data-bilgi="{{ $e->id }}" data-baslik="{{ $e->title ?: $book->label() }}" @if (! $e->is($chosen)) hidden @endif>

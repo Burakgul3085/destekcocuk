@@ -79,6 +79,19 @@ class Edition extends Model
         return Languages::name($this->language, $locale);
     }
 
+    /** Künyedeki baskı bilgisi: "5. baskı, 2026"; İngilizce sayfada "5th, 2026". Başka biçimde yazılmışsa olduğu gibi kalır. */
+    public function printing(): string
+    {
+        $no = $this->print_no;
+
+        if (app()->getLocale() === 'en' && preg_match('/^\s*(\d+)\s*\.?\s*(baskı)?\s*$/iu', (string) $no, $m)) {
+            $n = (int) $m[1];
+            $no = $n.(in_array($n % 100, [11, 12, 13], true) ? 'th' : ([1 => 'st', 2 => 'nd', 3 => 'rd'][$n % 10] ?? 'th'));
+        }
+
+        return collect([$no, $this->print_year])->filter()->join(', ');
+    }
+
     /** missing() ile aynı koşullar, liste süzgeci için */
     #[Scope]
     protected function incomplete(Builder $query): void

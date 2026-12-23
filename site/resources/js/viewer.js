@@ -69,13 +69,14 @@ export function createViewer(canvas, { motion = true, small = false, onChange = 
   }
   // Her kare yerleşim: kapak açısı, blok kalınlıkları, yaprak yükseklikleri
   function layout() {
-    const { ch, sp, bl, br, sheets, t, bc } = book, o = st.open, total = T(), read = t.reduce((a, b) => a + b, 0), n = sheets.length, yuk = rise();
+    const { ch, sp, bl, br, sheets, t, bc } = book, o = st.open, total = T(), read = t.reduce((a, b) => a + b, 0), n = sheets.length, yuk = rise(),
+      ara = Math.min(.003, .045 / n) * Math.min(1, o * 4); // yaprak arası pay: çok sayfada birikip kapaktan taşmasın, kapalıyken hiç olmasın
     const L = o > 0 ? Math.max((read / n) * .62 * total, 0) : 0, R = total - L, topR = B + R, topL = B + L; // önizlemede blok yavaş incelir
     bc.position.y = B / 2;
     ch.rotation.z = Math.PI * o; ch.position.set(0, THREE.MathUtils.lerp(B + total, B, o), 0); // kapalıyken üstte, açıkken solda altta
     sp.rotation.z = -Math.PI / 2 * (1 - o); sp.position.set(THREE.MathUtils.lerp(-B / 2, 0, o), THREE.MathUtils.lerp(B + total / 2, B / 2, o), 0);
     const q = Math.round(L * 400); if (q !== book.lastL) { block(br, 1, R, B); block(bl, -1, L, B); book.lastL = q; }
-    sheets.forEach((s, k) => { const p = t[k]; s.group.visible = (o > .02 || k === 0) && Math.abs(k - st.page) <= UZAK; if (!s.group.visible) return; s.lift = THREE.MathUtils.lerp(lift(R), lift(L), p); s.set(p, drag?.mode === 'page' ? .6 : 1); s.group.position.y = THREE.MathUtils.lerp(topR - yuk * lift(R) + .003 * (n - k), topL - yuk * lift(L) + .003 * (k + 1), p); });
+    sheets.forEach((s, k) => { const p = t[k]; s.group.visible = (o > .02 || k === 0) && Math.abs(k - st.page) <= UZAK; if (!s.group.visible) return; s.lift = THREE.MathUtils.lerp(lift(R), lift(L), p); s.set(p, drag?.mode === 'page' ? .6 : 1); s.group.position.y = THREE.MathUtils.lerp(topR - yuk * lift(R) + ara * (n - k), topL - yuk * lift(L) + ara * (k + 1), p); });
     // Kapalıyken kitabın ortası, açıkken sırt merkeze gelir
     stand.position.x = THREE.MathUtils.lerp(-W / 2, 0, o); stand.position.z = -total / 2;
   }

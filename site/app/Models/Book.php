@@ -101,7 +101,7 @@ class Book extends Model
     #[Scope]
     protected function newest(Builder $query): void
     {
-        $query->orderByRaw('coalesce(released_on, date(books.created_at)) desc')->orderByDesc('books.id');
+        $query->orderByRaw('coalesce(released_on, date(books.created_at)) desc')->orderByDesc('books.created_at')->orderByDesc('books.id');
     }
 
     /** İngilizce sitede girilmişse İngilizce adı, yoksa Türkçesi */

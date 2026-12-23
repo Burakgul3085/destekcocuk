@@ -188,4 +188,24 @@ class BookPagesTest extends TestCase
             $this->assertStringContainsString($text, $html);
         }
     }
+
+    public function test_books_entered_on_the_same_day_are_listed_by_the_hour_they_were_entered(): void
+    {
+        foreach (['Öğlen' => 12, 'Akşam' => 20, 'Sabah' => 8] as $title => $hour) {
+            $book = $this->book(['title' => $title]);
+            \DB::table('books')->where('id', $book->id)->update(['created_at' => today()->subDay()->setTime($hour, 0)]);
+        }
+        $this->book(['title' => 'Geçen yıl', 'released_on' => today()->subYear()]);
+
+        $this->assertSame(['Akşam', 'Öğlen', 'Sabah', 'Geçen yıl'], Book::published()->newest()->pluck('title')->all());
+    }
+
+    public function test_printing_is_written_in_the_language_of_the_page(): void
+    {
+        foreach (['1. baskı' => '1st, 2026', '2. Baskı' => '2nd, 2026', '3' => '3rd, 2026', '12. baskı' => '12th, 2026', 'Özel baskı' => 'Özel baskı, 2026'] as $no => $english) {
+            $book = $this->book(['title' => "Baskı $no"], ['print_no' => (string) $no, 'print_year' => 2026]);
+            $this->assertStringContainsString("<dd>$no, 2026</dd>", $this->page('/kitaplar/'.$book->slug));
+            $this->assertStringContainsString("<dd>$english</dd>", $this->page('/en/books/'.$book->slug));
+        }
+    }
 }
