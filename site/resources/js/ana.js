@@ -105,3 +105,10 @@ for (const kok of $$('[data-ev]')) {
     try { const { createEv } = await import('./ev.js'); o = await createEv(kok, { motion: motionOn() }); kok.sahne = o; o.setMotion(motionOn()); } catch (h) { console.error(h); kok.classList.remove('uc'); }
   }, { rootMargin: '1000px' }).observe(kok);
 }
+
+/* ---- okuma köşesi: kartlar bölüme gelince sırayla yerine oturur; betik yoksa ya da hareket kapalıysa hep yerindedir ---- */
+for (const kok of $$('[data-kose]')) {
+  if (!motionOn() || kok.getBoundingClientRect().top < innerHeight) continue; kok.classList.add('bekle');
+  const getir = () => { io.disconnect(); kok.classList.add('geldi'); kok.classList.remove('bekle'); setTimeout(() => kok.classList.remove('geldi'), 1600); }, io = new IntersectionObserver((e) => { if (e.some((q) => q.isIntersecting)) getir(); }, { rootMargin: '0px 0px -18% 0px' });
+  io.observe($('.kosekart', kok)); addEventListener('hareket', (x) => { if (!x.detail && kok.classList.contains('bekle')) getir(); });
+}

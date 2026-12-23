@@ -8,6 +8,7 @@ use App\Models\AgeGroup;
 use App\Models\BookSet;
 use App\Models\HomeSection;
 use App\Models\Person;
+use App\Models\Post;
 use App\Models\SceneVersion;
 use App\Models\Series;
 use App\Support\Home;
@@ -216,6 +217,30 @@ class HomeTest extends TestCase
         // panelde seçilen kişi ve sıra geçerlidir
         $section->update(['data' => ['people' => [(string) $quiet->id]]]);
         $this->get('/')->assertSee('Can Sessiz')->assertSee('--sutun:1', false)->assertDontSee('Önce ördeği duydum.');
+    }
+
+    public function test_blog_section_puts_the_newest_post_in_the_big_card(): void
+    {
+        $this->withoutScene();
+        $post = fn (int $no, array $more = []) => Post::create(['title' => ['tr' => "Yazı {$no}", 'en' => "Post {$no}"], 'body' => ['tr' => '<p>Metin</p>', 'en' => '<p>Text</p>'], 'is_published' => true, 'published_at' => now()->subDays(20 - $no), ...$more]);
+        $post(1, ['title' => ['tr' => 'Yazı <b>bir</b>', 'en' => 'Post one']]);
+        $section = $this->section('blog', ['sayi' => 7]);
+
+        // tek yazı: yalnız büyük kart
+        $this->get('/')->assertOk()->assertSee('class="kosekart tek"', false)->assertSee('Yazı &lt;b&gt;bir&lt;/b&gt;', false)->assertDontSee('class="koseyan', false)->assertDontSee('class="kosealt"', false);
+
+        foreach (range(2, 5) as $no) {
+            $post($no);
+        }
+        $post(6, ['title' => ['tr' => 'Taslak yazı', 'en' => null], 'is_published' => false]);
+        $html = $this->get('/')->assertDontSee('Taslak yazı')
+            ->assertSeeInOrder(['data-kose', 'class="kosekart"', 'class="ykart onde"', 'Yazı 5', 'Yazıyı oku', 'class="koseyan"', 'Yazı 4', 'Yazı 3', 'class="kosealt"', 'Yazı 2', 'Yazı &lt;b&gt;bir', 'Bütün yazılar'], false)->getContent();
+        $this->assertSame(1, substr_count($html, 'class="ykart onde"'));
+        $this->get('/en')->assertSeeInOrder(['Post 5', 'Read the post', 'Post 4', 'All posts']);
+
+        // panelde seçilen sayı geçerlidir
+        $section->update(['data' => ['sayi' => 3]]);
+        $this->get('/')->assertSee('Yazı 3')->assertDontSee('Yazı 2')->assertDontSee('class="kosealt"', false);
     }
 
     public function test_reading_corner_follows_the_theme_and_game_chosen_in_the_panel(): void

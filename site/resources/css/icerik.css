@@ -26,7 +26,6 @@ html:not(.js) .jsli{display:none!important}
 
 /* blog */
 .blog{padding:3rem var(--kenar) clamp(8rem,15vw,15rem)}
-.blogbas{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:1rem 2rem;margin-bottom:2.4rem}
 
 /* yazı ve sayfa gövdesi */
 .yazisi{--en:44rem}

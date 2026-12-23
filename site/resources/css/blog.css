@@ -40,7 +40,7 @@
 .ykartgovde{flex:1;display:flex;flex-direction:column;gap:.55rem;padding:1.1rem .75rem 1.3rem}
 .ykart :is(h2,h3){font-size:clamp(1.25rem,1.6vw,1.45rem);line-height:1.18;overflow-wrap:anywhere}.ykart a:hover :is(h2,h3){text-decoration:underline;text-decoration-color:var(--k2);text-decoration-thickness:3px;text-underline-offset:5px}
 .ozet{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;color:var(--gri);line-height:1.5;overflow-wrap:anywhere}
-.ykartalt{display:flex;flex-wrap:wrap;align-items:center;gap:.3rem 1rem;margin-top:auto;padding-top:.5rem;color:var(--gri);font-size:.95rem;font-weight:700}.ykartalt time+span::before{content:"·";margin-right:1rem}
+.ykartalt{display:flex;flex-wrap:wrap;align-items:center;gap:.3rem 1rem;margin-top:auto;padding-top:.5rem;color:var(--gri);font-size:.95rem;font-weight:700}.ykartalt{clip-path:inset(-20px -20px -20px 0)}.ykartalt time+span{position:relative}.ykartalt time+span::before{content:"·";position:absolute;left:-.62rem}
 /* öne çıkan yazı: yan yana, büyük */
 .onde a{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);align-items:center;gap:clamp(1.2rem,3vw,2.8rem);padding:.9rem;border-radius:32px}.onde a:hover{transform:translateY(-4px) rotate(-.3deg)}
 .onde .ykartresim{aspect-ratio:4/3;border-radius:24px}.onde .ykartgovde{gap:.9rem;padding:1rem clamp(.4rem,2vw,1.6rem) 1rem 0}
