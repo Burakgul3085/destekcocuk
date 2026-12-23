@@ -51,6 +51,8 @@ class Icons
         'kapat' => '<path d="M6 6l12 12M18 6 6 18"/>',
         'ses' => '<path d="M11 5 6.2 9H3v6h3.2L11 19z"/><path class="dalga" d="M15 9.2a4 4 0 0 1 0 5.6M17.8 6.4a8 8 0 0 1 0 11.2"/><path class="sus" d="m15.5 9.5 5 5M20.5 9.5l-5 5"/>',
         'buyut' => '<path d="M9 3.5H3.5V9M15 3.5h5.5V9M9 20.5H3.5V15M15 20.5h5.5V15"/>',
+        'suzgec' => '<path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/>',
+        'barkod' => '<path d="M4 5v14M7.5 5v14M11 5v14M14 5v14M17 5v14M20.5 5v14"/>',
         'disari' => '<path d="M14 4h6v6M20 4l-9 9M18 14v5a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 4 19V7.5A1.5 1.5 0 0 1 5.5 6H10"/>',
     ];
 

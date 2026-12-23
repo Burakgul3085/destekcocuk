@@ -1,19 +1,27 @@
-{{-- Onaylı yorumlar ve yorum formu; gönderilen yorum panelde onay bekler. mektup: blogda yorumlar kâğıt not gibi durur --}}
-@props(['subject', 'mektup' => false])
+{{-- Onaylı yorumlar ve yorum formu; gönderilen yorum panelde onay bekler. mektup: blogda yorumlar kâğıt not gibi durur; kapak: kitap sayfasında davetin yanındaki kitap (baskı) --}}
+@props(['subject', 'mektup' => false, 'kapak' => null])
 @php
     $state = request()->query('yorum');
     $comments = $subject->approvedComments;
     $open = $subject->commentsOpen();
     $empty = $comments->isEmpty();
+    $invite = $kapak && $open && $empty;
     $shown = 4; // fazlası "bütün yorumlar" düğmesinin arkasında durur
 @endphp
 @if ($open || ! $empty)
-    <section @class(['yorumlar', 'yorumsuz' => $empty, 'kapali' => ! $open, 'mektuplar' => $mektup]) id="yorumlar" aria-labelledby="yorumlar-baslik">
+    <section @class(['yorumlar', 'yorumsuz' => $empty, 'kapali' => ! $open, 'mektuplar' => $mektup, 'davetli' => $invite]) id="yorumlar" aria-labelledby="yorumlar-baslik">
         <header class="yorumbas">
             <h2 id="yorumlar-baslik">{{ t('yorum.baslik') }}@if (! $empty)<span class="yorumsayi">{{ $comments->count() }}</span>@endif</h2>
             @if (! $empty && $open)<p>{{ t('yorum.alt') }}</p>@endif
         </header>
         <div class="yorumiki">
+            @if ($invite)
+                <div class="davet">
+                    <span class="davetkitap" aria-hidden="true"><x-kapak :edition="$kapak" :title="$subject->label()"/></span>
+                    <h3>{{ t('yorum.ilk') }}</h3>
+                    <p>{{ t('yorum.ilk_not') }}</p>
+                </div>
+            @endif
             @if (! $empty)
                 <div class="yorumliste">
                     @foreach ($comments->take($shown) as $comment)<x-yorum :comment="$comment"/>@endforeach
@@ -29,16 +37,16 @@
             @if ($open)
                 <div class="yorumkart">
                     <div class="tesekkur" role="status" tabindex="-1" @if ($state !== 'alindi') hidden @endif>
-                        <img src="/gorsel/ordek.webp" alt="" width="520" height="440" loading="lazy">
+                        @if ($kapak)<span class="davetkitap" aria-hidden="true"><x-kapak :edition="$kapak" :title="$subject->label()"/></span>@else<img src="/gorsel/ordek.webp" alt="" width="520" height="440" loading="lazy">@endif
                         <p>{{ t('yorum.alindi') }}</p>
                         <a class="kucuk" href="{{ url()->current() }}#yorumlar" data-yeni>{{ t('yorum.yeni') }}</a>
                     </div>
                     <form class="yorumform" method="post" action="{{ lroute('comments.store', ['type' => $subject::commentType(), 'id' => $subject->getKey()]) }}" data-gidiyor="{{ t('yorum.gidiyor') }}" data-hata="{{ t('yorum.hata') }}" @if ($state === 'alindi') hidden @endif>
-                        <div class="yorumformbas">
-                            @if ($empty)<img src="/gorsel/ordek.webp" alt="" width="520" height="440" loading="lazy">@endif
+                        <div class="yorumformbas" @if ($invite) hidden @endif>
+                            @if ($empty && ! $kapak)<img src="/gorsel/ordek.webp" alt="" width="520" height="440" loading="lazy">@endif
                             <div>
-                                <h3>{{ $empty ? t('yorum.ilk') : t('yorum.yaz') }}</h3>
-                                <p>{{ $empty ? t('yorum.ilk_not') : t('yorum.onay_not') }}</p>
+                                <h3>{{ $empty && ! $invite ? t('yorum.ilk') : t('yorum.yaz') }}</h3>
+                                <p>{{ $empty && ! $invite ? t('yorum.ilk_not') : t('yorum.onay_not') }}</p>
                             </div>
                         </div>
                         <div class="yalan">

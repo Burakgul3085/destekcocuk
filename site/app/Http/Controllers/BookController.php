@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Book;
+use App\Models\BookSet;
 use App\Models\Edition;
 use App\Support\Catalog;
 use App\Support\Viewer;
@@ -42,7 +43,7 @@ class BookController extends Controller
         $draft = $request->query('signature') && $request->hasValidSignatureWhileIgnoring(['baski']);
         $book = Book::query()->when(! $draft, fn ($q) => $q->published())->where('slug', $slug)->with([
             'visibleEditions' => ['front', 'back', 'spine', 'pages', 'translators'], 'authors', 'illustrators', 'ageGroups', 'genres', 'series',
-            'sets' => fn ($q) => $q->published(), 'approvedComments',
+            'approvedComments',
         ])->firstOrFail();
 
         abort_if($book->visibleEditions->isEmpty(), 404);
@@ -50,6 +51,10 @@ class BookController extends Controller
         $chosen = $book->visibleEditions->firstWhere('id', $request->integer('baski')) ?? $book->edition();
         $viewer = $book->visibleEditions->mapWithKeys(fn (Edition $e) => [$e->id => Viewer::edition($book, $e)]);
 
-        return view('site.kitap', ['book' => $book, 'chosen' => $chosen, 'viewer' => $viewer, 'draft' => $draft && ! $book->isLive(), 'similar' => Catalog::similar($book)]);
+        // Kitabın serisi ve setleri: yayındaki öbür kitaplarıyla
+        $family = $book->series?->is_published ? $book->series->books()->published()->with(Book::CARD)->get() : collect();
+        $sets = BookSet::forShelf()->whereHas('books', fn ($q) => $q->whereKey($book->getKey()))->get();
+
+        return view('site.kitap', ['book' => $book, 'chosen' => $chosen, 'viewer' => $viewer, 'draft' => $draft && ! $book->isLive(), 'similar' => Catalog::similar($book), 'family' => $family->count() > 1 ? $family : collect(), 'sets' => $sets]);
     }
 }

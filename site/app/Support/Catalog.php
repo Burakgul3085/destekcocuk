@@ -47,7 +47,7 @@ class Catalog
         $stock = collect(Stock::cases())->first(fn ($s) => $s->slug() === ($filters['durum'] ?? null));
         $language = $filters['dil'] ?? null;
 
-        $query = Book::published()->with(Book::CARD)
+        $query = Book::published()->with(Book::LISTED)
             ->when($filters['yas'] ?? null, $slug('ageGroups', $filters['yas'] ?? null))
             ->when($filters['tur'] ?? null, $slug('genres', $filters['tur'] ?? null))
             ->when($filters['seri'] ?? null, $slug('series', $filters['seri'] ?? null))
@@ -117,15 +117,16 @@ class Catalog
         return array_keys($scores);
     }
 
-    /** Kitap sayfasının altındaki öneriler: aynı seri, yaş ve tür puan kazandırır @return Collection<int, Book> */
+    /** Kitap sayfasının altındaki öneriler: aynı yaş ve tür puan kazandırır; serinin kitapları zaten kendi rafındadır @return Collection<int, Book> */
     public static function similar(Book $book, int $count = 4): Collection
     {
         $ages = $book->ageGroups->modelKeys();
         $genres = $book->genres->modelKeys();
 
-        return Book::published()->whereKeyNot($book->getKey())->with([...Book::CARD, 'genres'])->newest()->limit(120)->get()
-            ->sortByDesc(fn (Book $other) => ($book->series_id && $other->series_id === $book->series_id ? 3 : 0)
-                + 2 * count(array_intersect($ages, $other->ageGroups->modelKeys())) + count(array_intersect($genres, $other->genres->modelKeys())))
+        return Book::published()->whereKeyNot($book->getKey())
+            ->when($book->series?->is_published, fn (Builder $q) => $q->where(fn ($w) => $w->whereNull('series_id')->orWhere('series_id', '!=', $book->series_id)))
+            ->with([...Book::LISTED, 'genres'])->newest()->limit(120)->get()
+            ->sortByDesc(fn (Book $other) => 2 * count(array_intersect($ages, $other->ageGroups->modelKeys())) + count(array_intersect($genres, $other->genres->modelKeys())))
             ->take($count)->values();
     }
 

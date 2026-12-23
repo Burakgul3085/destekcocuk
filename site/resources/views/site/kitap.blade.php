@@ -6,6 +6,8 @@
     $person = fn ($p) => '<a href="'.e($p->url()).'">'.e($p->name).'</a>';
     $mm = fn ($v) => rtrim(rtrim(number_format($v / 10, 1, app()->getLocale() === 'en' ? '.' : ',', ''), '0'), ',.');
     $texts = App\Support\Viewer::texts();
+    $icons = ['yas' => 'yas', 'tur' => 'tur', 'dil' => 'dunya', 'sayfa' => 'sayfa', 'boyut' => 'buyut', 'cilt' => 'kitap', 'cevirmen' => 'kisi', 'ozgun' => 'blog', 'baski' => 'yazici', 'isbn' => 'barkod'];
+    $inside = $book->visibleEditions->filter(fn ($e) => $viewer[$e->id]['sayfalar']);
 @endphp
 <x-site :title="$title" :description="$chosen->description ?: $book->localized('description')" :image="$chosen->front?->url(960)" class="detay" script="resources/js/kitap.js" :index="! $draft" :seo="$book" type="book" :schema="[App\Support\Seo::book($book, $chosen), App\Support\Seo::breadcrumbs([t('menu.books') => lroute('books.index'), $title => lroute('books.show', $book->slug)])]"
     :style="App\Support\Theme::toneCss($tones)">
@@ -50,20 +52,57 @@
                     @if ($text)
                         <div class="tanitim" lang="{{ $textLang }}">@foreach (preg_split('/\R{2,}/', trim($text)) as $part)<p>{!! nl2br(e($part)) !!}</p>@endforeach</div>
                     @endif
-                    <dl>@foreach ($rows as $key => $value)<div><dt>{{ t("kunye.{$key}") }}</dt><dd>{!! $value !!}</dd></div>@endforeach</dl>
+                    <dl>@foreach ($rows as $key => $value)<div>{!! App\Support\Icons::svg($icons[$key]) !!}<dt>{{ t("kunye.{$key}") }}</dt><dd>{!! $value !!}</dd></div>@endforeach</dl>
+                    @if ($rows['boyut'] ?? null)<x-olcek :edition="$e" :title="$e->title ?: $book->label()" :size="$rows['boyut']"/>@endif
                 </div>
-            @endforeach
-            @foreach ($book->sets as $set)
-                <p class="sette">{{ t('kitap.sette') }} <a href="{{ lroute('sets.show', $set->slug) }}">{{ $set->label() }}</a></p>
             @endforeach
         </section>
     </div>
-    @if (! $draft)<x-yorumlar :subject="$book"/>@endif
+    @if ($inside->isNotEmpty() || $family->isNotEmpty() || $sets->isNotEmpty())
+        <div class="devami">
+            @foreach ($inside as $e)
+                {{-- Açık sayfalar: ilk sayfa tek, sonrakiler ikişer; dokununca 3D kitap o sayfadan açılır (kitap.js) --}}
+                <section class="icinden" data-bilgi="{{ $e->id }}" @if (! $e->is($chosen)) hidden @endif>
+                    <h2>{{ t('kitap.icinden') }}</h2>
+                    <ul class="acilanlar" tabindex="0" aria-label="{{ t('kitap.icinden') }}">
+                        @foreach ($e->pages->values()->groupBy(fn ($page, $i) => intdiv($i + 1, 2)) as $k => $pair)
+                            @php $no = $k === 0 ? '1' : ($pair->count() > 1 ? (2 * $k).'-'.(2 * $k + 1) : (string) (2 * $k)); @endphp
+                            <li style="--s:{{ $pair->count() }}"><button type="button" data-yaprak="{{ $k }}" aria-label="{{ str_replace(':no', $no, t('kitap.sayfadan_ac')) }}">@foreach ($pair as $page)<img src="{{ $page->url('kucuk') }}" alt="" width="{{ $page->width }}" height="{{ $page->height }}" loading="lazy" decoding="async">@endforeach</button><span aria-hidden="true">{{ $no }}</span></li>
+                        @endforeach
+                    </ul>
+                </section>
+            @endforeach
+            @if ($family->isNotEmpty() || $sets->isNotEmpty())
+                <div class="yanyana">
+                    @if ($family->isNotEmpty())
+                        <section class="serisi">
+                            <h2><a href="{{ lroute('series.show', $book->series->slug) }}">{{ $book->series->name }}</a></h2>
+                            <ul class="kitaplar seriraf">@foreach ($family as $other)<x-kitap :book="$other" :no="$other->series_no" :transition="false" :isaret="$other->is($book) ? t('kitap.bu') : null"/>@endforeach</ul>
+                        </section>
+                    @endif
+                    @if ($sets->isNotEmpty())
+                        <section class="setleri">
+                            <h2>{{ t('kitap.sette') }}</h2>
+                            @foreach ($sets as $set)
+                                <a class="setkart" href="{{ lroute('sets.show', $set->slug) }}" style="{{ App\Support\Theme::toneCss($set->tones()) }}">
+                                    <span class="setkapak" aria-hidden="true">@foreach ($set->books->take(4) as $other)<span style="--or:{{ App\Support\Viewer::shelf($other, $other->edition())['oran'] }};--ton:{{ $other->tones()[3] }}"><x-kapak :edition="$other->edition()" :title="$other->label()"/></span>@endforeach</span>
+                                    <strong>{{ $set->label() }}</strong>
+                                    <span>{{ str_replace(':sayi', $set->books->count(), t('set.sayi')) }}</span>
+                                    <span class="setfiyat"><x-fiyat :product="$set"/>@if ($set->gain())<b class="setkazanc">{{ tl($set->gain()) }} {{ t('set.kazanc') }}</b>@endif</span>
+                                </a>
+                            @endforeach
+                        </section>
+                    @endif
+                </div>
+            @endif
+        </div>
+    @endif
+    @if (! $draft)<x-yorumlar :subject="$book" :kapak="$chosen"/>@endif
     @if ($similar->isNotEmpty())
         <section class="benzer">
             <x-kesik :colors="['var(--t1)', 'var(--t0)', '#fff']"/>
             <h2>{{ t('kitap.benzer') }}</h2>
-            <ul class="kitaplar izgara">@foreach ($similar as $other)<x-kitap :book="$other"/>@endforeach</ul>
+            <ul class="kitaplar izgara">@foreach ($similar as $other)<x-kitap :book="$other" :ayrac="true"/>@endforeach</ul>
         </section>
     @endif
     @foreach ($book->visibleEditions as $e)

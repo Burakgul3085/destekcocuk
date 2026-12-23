@@ -16,6 +16,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 /** Kitabın bir dildeki baskısı: kapağı, fiyatı, ISBN'i, Dükkan adresi ve önizleme sayfaları kendine aittir. */
 #[Fillable([
@@ -60,6 +61,12 @@ class Edition extends Model
     public function pages(): HasMany
     {
         return $this->hasMany(PreviewPage::class)->orderBy('sort')->orderBy('id');
+    }
+
+    /** Rafta aralanan kapağın altından görünen ilk iç sayfa */
+    public function firstPage(): HasOne
+    {
+        return $this->hasOne(PreviewPage::class)->ofMany(['sort' => 'min', 'id' => 'min']);
     }
 
     public function translators(): BelongsToMany

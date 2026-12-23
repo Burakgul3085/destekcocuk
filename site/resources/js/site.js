@@ -134,7 +134,8 @@ if (document.body.classList.contains('raflar')) {
     const no = ++sira, eski = $('.raf'); eski.classList.add('bekliyor');
     try {
       const r = await fetch(url); if (!r.ok) throw new Error(r.status); const yeni = new DOMParser().parseFromString(await r.text(), 'text/html'); if (no !== sira) return;
-      const degis = () => { $('.raf').replaceWith(document.importNode($('.raf', yeni), true)); document.title = yeni.title; const dil = $('.dil', yeni); if (dil) $('.dil').href = dil.getAttribute('href'); };
+      const pencere = () => { try { return $('#suz').matches(':popover-open'); } catch { return false; } }; // telefondaki süzgeç penceresi seçim yaptıkça kapanmasın
+      const degis = () => { const acik = pencere(); $('.raf').replaceWith(document.importNode($('.raf', yeni), true)); document.title = yeni.title; const dil = $('.dil', yeni); if (dil) $('.dil').href = dil.getAttribute('href'); if (acik) $('#suz').showPopover(); };
       if (ekle) history.pushState(null, '', url);
       if (motionOn() && document.startViewTransition) await document.startViewTransition(degis).updateCallbackDone; else degis();
       if (yukari) scrollTo({ top: 0, behavior: motionOn() ? 'smooth' : 'instant' }); if (odak) $(odak)?.focus({ preventScroll: true });
@@ -144,6 +145,17 @@ if (document.body.classList.contains('raflar')) {
   document.addEventListener('change', (e) => { const f = e.target.closest('.secim'); if (!f) return; const p = new URLSearchParams([...new FormData(f)].filter(([, v]) => v)); git(f.action + (p.size ? `?${p}` : ''), { odak: `.secim [name="${e.target.name}"]` }); });
   addEventListener('popstate', () => git(location.href, { ekle: false }));
 }
+
+/* ---- raf: kitabın kapağı aralanınca altından ilk iç sayfası görünür; resim ancak o zaman yüklenir ---- */
+for (const o of ['pointerover', 'focusin']) document.addEventListener(o, (e) => { const s = $('[data-ic]', e.target.closest?.('.izgara a') ?? undefined); if (!s || !s.closest('a').contains(e.target)) return; s.append(Object.assign(new Image(), { src: s.dataset.ic, alt: '' })); delete s.dataset.ic; }, { passive: true });
+
+/* ---- raftan alınan kitap kendi sayfasına uçar (tarayıcı destekliyorsa); başka sayfa geçişleri olduğu gibi kalır ---- */
+addEventListener('pageswap', (e) => {
+  const g = e.viewTransition; if (!g) return; g.ready?.catch(() => {}); let yol = null; try { yol = new URL(e.activation.entry.url).pathname; } catch { /* adres bilinmiyor */ }
+  const k = motionOn() && yol && $$('.k3').find((x) => { const r = x.getBoundingClientRect(); return x.closest('a')?.pathname === yol && r.bottom > 0 && r.top < innerHeight && r.width; }); if (!k) { g.skipTransition(); return; }
+  const adlar = [...$$('.k3[style*=view-transition]'), ...$$('.duz>*')].map((x) => [x, x.style.viewTransitionName]); for (const [x] of adlar) x.style.viewTransitionName = 'none'; const eski = adlar.find(([x]) => x === k)?.[1] ?? ''; k.style.viewTransitionName = 'secilen-kitap';
+  addEventListener('pageshow', () => { for (const [x, ad] of adlar) x.style.viewTransitionName = ad; k.style.viewTransitionName = eski; }, { once: true });
+});
 
 /* ---- Google Analytics: yalnız izin verilirse yüklenir; izin altı ay sonra yeniden sorulur ---- */
 const analiz = json('analiz'), bant = $('.cerez'), IZIN = 'cerez-izni';

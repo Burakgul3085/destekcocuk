@@ -21,7 +21,7 @@ export function createViewer(canvas, { motion = true, small = false, onChange = 
   const edge = (() => { const c = document.createElement('canvas'); c.width = 8; c.height = 64; const x = c.getContext('2d'); for (let i = 0; i < 64; i++) { x.fillStyle = i % 4 < 2 ? '#fdfcf8' : '#dcd7ca'; x.fillRect(0, i, 8, 1); } const t = tex(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; return t; })();
   const bos = (() => { const c = document.createElement('canvas'); c.width = c.height = 4; const x = c.getContext('2d'); x.fillStyle = '#fbfaf6'; x.fillRect(0, 0, 4, 4); return tex(c); })();
 
-  let book = null, st = { page: 0, n: 0, open: 0 }, still = !motion, dirty = true, visible = true, rot = { x: -.06, y: -.42 }, vel = 0, drag = null, canOpen = true, gel = 0, yer = null, pay = 0; // pay: açıkken kitabın üstünde bırakılan boşluk (ana sayfadaki sahne için)
+  let book = null, st = { page: 0, n: 0, open: 0 }, still = !motion, dirty = true, visible = true, rot = { x: -.06, y: -.42 }, vel = 0, don = 0, drag = null, canOpen = true, gel = 0, yer = null, pay = 0; // pay: açıkken kitabın üstünde bırakılan boşluk (ana sayfadaki sahne için)
   const T = () => book.T, gecehemi = new THREE.Color('#ffe2b0'), geceisik = new THREE.Color('#ffc978');
 
   function build({ front, back, spine, spineDraw, color, endp, pages, ratio, heightMm, thickMm, pageCount, binding }) {
@@ -105,6 +105,13 @@ export function createViewer(canvas, { motion = true, small = false, onChange = 
     yukle(); onChange(st);
   }
 
+  /** Kitabı istenen açık sayfaya getirir: kapalıysa açar, aradaki yaprakları art arda çevirir */
+  async function sayfaya(k) {
+    if (!canOpen || !book) return; const bk = book; k = Math.max(0, Math.min(st.n - 1, k)); if (st.open < .5) await setOpen(true); if (bk !== book || k === st.page) return;
+    const ileri = k > st.page, yol = []; for (let i = st.page; i !== k; i += ileri ? 1 : -1) yol.push(ileri ? i : i - 1); st.page = k; yukle(); onChange(st); sound('sayfa');
+    yol.forEach((i, s) => { if (still) flip(i, ileri ? 1 : 0); else setTimeout(() => bk === book && (ileri ? i < st.page : i >= st.page) && flip(i, ileri ? 1 : 0, .7), s * 90); });
+  }
+
   /* ---- tutma ve çevirme ---- */
   const px = (e) => { const r = canvas.getBoundingClientRect(); return { x: (e.clientX - r.left) / r.width * 2 - 1, y: (e.clientY - r.top) / r.height * 2 - 1 }; };
   const halfW = () => { const d = cam.position.z, vw = 2 * d * Math.tan(cam.fov * Math.PI / 360) * cam.aspect; return W / (vw / 2); };
@@ -134,17 +141,17 @@ export function createViewer(canvas, { motion = true, small = false, onChange = 
   function ciz(t) {
     if (!drag && Math.abs(vel) > .0005) { rot.y += vel; vel *= .93; dirty = true; }
     const idle = !still && st.open === 0 && !drag, k = 1 - gel; if (!dirty && !idle) return; dirty = false;
-    layout(); frameCam(); spin.rotation.set((rot.x + (idle ? Math.sin(t * .9) * .015 : 0)) * k, (rot.y + (idle ? Math.sin(t * .7) * .06 : 0)) * k, 0, 'XYZ'); if (idle) spin.position.y += Math.sin(t * 1.1) * .03 * k;
+    layout(); frameCam(); spin.rotation.set((rot.x + (idle ? Math.sin(t * .9) * .015 : 0)) * k, (rot.y + (idle ? Math.sin(t * .7) * .06 : 0)) * k + don, 0, 'XYZ'); if (idle) spin.position.y += Math.sin(t * 1.1) * .03 * k;
     renderer.render(scene, cam);
   }
   new IntersectionObserver((es) => { visible = es.at(-1).isIntersecting; dirty = true; }).observe(canvas); new ResizeObserver(resize).observe(canvas.parentElement); resize(); requestAnimationFrame(frame);
   return {
-    build, turn, setOpen,
-    /** Kitabı düz kapağın yerine oturtup hemen çizer; dönen işlev kitabı kendi duruşuna getirir */
-    giris(r) {
+    build, turn, setOpen, sayfaya,
+    /** Kitabı düz kapağın yerine oturtup hemen çizer; dönen işlev kitabı kendi duruşuna getirir. pay: yolda ne kadar fazladan dönüp sırtını göstereceği */
+    giris(r, fazla = 0) {
       const c = canvas.getBoundingClientRect(); if (still || !book || !r.height || !c.height) { dirty = true; ciz(0); return () => {}; }
       yer = { h: r.height / c.height, x: (r.left + r.width / 2 - c.left - c.width / 2) / r.height, y: -(r.top + r.height / 2 - c.top - c.height / 2) / r.height }; gel = 1; dirty = true; ciz(0);
-      const o = { v: 1 }; return () => gsap.to(o, { v: 0, duration: 1, ease: 'power3.inOut', onUpdate: () => { gel = o.v; dirty = true; } });
+      const o = { v: 1 }; return () => gsap.to(o, { v: 0, duration: fazla ? 1.5 : 1, ease: 'power3.inOut', onUpdate: () => { gel = o.v; don = Math.sin(Math.PI * o.v) * -fazla; dirty = true; } });
     },
     get state() { return st; }, get yuklu() { return book.maps.filter((m) => m?.isTexture).length; },
     showBack() { if (st.open) return false; const isBack = Math.abs(Math.sin(rot.y / 2)) > .7; go(rot, 'y', { y: isBack ? -.42 : Math.PI - .42, duration: .9, ease: 'power2.inOut', onUpdate: () => { dirty = true; } }); vel = 0; onHint(false); dirty = true; return !isBack; },

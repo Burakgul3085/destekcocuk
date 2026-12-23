@@ -1,0 +1,57 @@
+/* Kitaplar sayfasının rafları ve süzgeçleri; .benzer (kitap sayfasının altı) aynı rafı kullanır */
+@view-transition{navigation:auto}
+:root{--tahta:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='900' height='60'%3E%3Cfilter id='a' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.006 .22' numOctaves='4' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .29 0 0 0 0 .14 0 0 0 0 .03 0 0 0 1.5 -.55'/%3E%3C/filter%3E%3Crect width='900' height='60' filter='url(%23a)'/%3E%3C/svg%3E");
+  --destek:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 130'%3E%3Cpath d='M30 124h64v6H30z' fill='%238A5526'/%3E%3Cpath d='M8 130V34C8 12 26 4 44 8c30 7 46 50 48 122z' fill='%23965C2A'/%3E%3Cpath d='M0 130V30C0 8 18 0 36 4c30 7 46 52 48 126z' fill='%23C98B4E'/%3E%3Cpath d='M9 124V34c0-15 12-22 25-19 25 6 38 47 40 109z' fill='none' stroke='%23A66B34' stroke-width='2.5' opacity='.55'/%3E%3C/svg%3E")}
+
+/* tahta: üst yüzü kitapların bastığı yer, önü kalın. Her sıra tek parçadır, sıranın ilk kitabı çizer */
+.izgara li{position:relative}
+.izgara li::after{content:"";position:absolute;z-index:-1;top:0;margin-top:calc(114.67% - 9px);left:-100vw;right:-500vw;height:40px;background:var(--tahta) 0 0/900px 60px,linear-gradient(#F1CB97 0,#DDA96C 15px,#FBE0B8 15px 16.5px,#C28549 17px,#A86C34);box-shadow:0 30px 30px -14px #4d230080,0 5px 5px -2px #4d23004d}
+.kitaplar.izgara .k3::after{left:3%;right:4%;bottom:-6px;height:13px;background:radial-gradient(closest-side,#3a1a00b3,#3a1a0000);box-shadow:none}
+/* duvara düşen gölge */
+.izgara .k3::before{content:"";position:absolute;z-index:-1;left:5%;bottom:14px;width:min(92cqw,92cqh*var(--or,.75));aspect-ratio:var(--or,.75);box-shadow:26px 6px 26px 2px #5a2c0061;transition:translate .5s var(--yay),opacity .4s}
+.izgara a:is(:hover,:focus-visible) .k3::before{translate:16px 8px;opacity:.7}
+
+.benzer .k3::before{box-shadow:22px 6px 24px 0 #4a321a38}
+/* yarım kalan son sıranın kitap desteği */
+.izgara li:last-child::before{content:"";position:absolute;z-index:-1;top:0;left:95%;width:33%;aspect-ratio:33/115;background:var(--destek) 0 100%/100% auto no-repeat;filter:drop-shadow(12px 4px 9px #4d230059)}
+.izgara .bilgi{padding-top:3.1rem}
+
+/* kitap raftan çekilir, kapağı aralanır */
+.izgara .on{transform-origin:0 50%;transition:transform .7s cubic-bezier(.3,.9,.3,1),box-shadow .4s}
+.ic{inset:4px 5px 4px 0;transform:translateZ(calc(var(--kal)/2 - 1.5px));background:linear-gradient(90deg,#3a2a1a40,#0000 12%),#FDFBF4;border-radius:0 3px 3px 0;overflow:hidden}.ic img{width:100%;height:100%;object-fit:cover;animation:icgel .3s}.ic::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#2a1a0a59,#0000 26%)}@keyframes icgel{from{opacity:0}}
+.kitaplar.izgara a:is(:hover,:focus-visible) .govde{transform:translateZ(64px) translateY(-12px) rotateY(-4deg)}
+.izgara a:is(:hover,:focus-visible) .on{transform:translateZ(calc(var(--kal)/2)) rotateY(-42deg)}
+
+/* kitabın arasından çıkan kumaş ayraçlar */
+.sarkan{bottom:calc(100% - 10px);right:7%;display:flex!important;gap:6px;transform:translateZ(1px);white-space:nowrap}
+.sarkan b{--s:var(--sirt);display:block;padding:.62rem .7rem .95rem;font:700 .92rem/1 var(--metin);color:#fff;background:linear-gradient(90deg,#0000 4px,#ffffff59 4px 5px,#0000 5px calc(100% - 5px),#ffffff59 calc(100% - 5px) calc(100% - 4px),#0000 0),repeating-linear-gradient(90deg,#ffffff12 0 1px,#0000 1px 3px),linear-gradient(#0000 60%,#0004),var(--s);clip-path:polygon(0 7px,50% 0,100% 7px,100% 100%,0 100%)}
+.sarkan .s-sira{--s:var(--ton)}.sarkan .s-on-sipariste{--s:var(--derin)}.sarkan .s-tukendi{--s:#4A5466}.sarkan .s-simdi{--s:var(--murekkep)}
+
+/* süzgeç şeridi */
+.secim{padding:0;border:0;color:var(--murekkep);background:#fff}.secim label{position:relative;display:grid;min-width:0;flex:1 1 150px;box-shadow:-1px -1px 0 #DDE5EA}.secim label>span{position:absolute;left:1.1rem;top:.62rem;font-size:.95rem;line-height:1.2;color:var(--gri);pointer-events:none}
+.secim select{width:100%;min-height:70px;border:0;border-radius:0;background:#0000 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23141C2B' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") no-repeat right 1rem bottom 1.05rem/18px;color:inherit;padding:1.55rem 2.5rem 0 1.1rem;font-weight:700;text-overflow:ellipsis;appearance:none;cursor:pointer}.secim select:hover{background-color:color-mix(in oklab,var(--ana) 14%,#fff)}.secim select:focus-visible{outline-offset:-3px;border-radius:16px}.secim select:has(option:checked:not([value=""])){background-color:color-mix(in oklab,var(--ana) 24%,#fff)}
+.suzac,.suzbas,.dugme.suzbitti{display:none}
+@media (min-width:761px){.secim,.secim[popover]{position:static;inset:auto;display:flex;flex-wrap:wrap;width:auto;height:auto;margin:1.7rem var(--kenar) 0;border-radius:18px;overflow:hidden;box-shadow:0 14px 26px -16px #5a2c0099}}
+
+/* sonuç yoksa: iki desteğin arasında boş duran raf */
+.bosraf{display:grid;justify-items:center;gap:1rem;text-align:center;padding:1.6rem var(--kenar) 5rem}.bosraf h2{font-size:clamp(1.8rem,3.4vw,2.8rem)}
+.bostahta{position:relative;isolation:isolate;width:min(100%,620px);height:128px;margin-top:.6rem;background:var(--destek) 0 100%/96px auto no-repeat}.bostahta::before{content:"";position:absolute;inset:0;background:var(--destek) 0 100%/96px auto no-repeat;scale:-1 1}.bostahta::after{content:"";position:absolute;z-index:-1;top:calc(100% - 9px);left:-100vw;right:-100vw;height:40px;background:var(--tahta) 0 0/900px 60px,linear-gradient(#F1CB97 0,#DDA96C 15px,#FBE0B8 15px 16.5px,#C28549 17px,#A86C34);box-shadow:0 30px 30px -14px #4d230080}
+
+/* raf yeniden dizilirken: uymayan yukarı çekilir, yeni gelen yerine oturur, kalanlar kayar */
+::view-transition-old(*):only-child{animation:raftancik .34s ease-in both}::view-transition-new(*):only-child{animation:rafakon .5s var(--yay) .12s both}
+@keyframes raftancik{to{opacity:0;translate:0 -46px;rotate:-3deg}}@keyframes rafakon{from{opacity:0;translate:0 -46px;rotate:2deg}}
+::view-transition-group(secilen-kitap){animation-duration:.6s;animation-timing-function:cubic-bezier(.3,.8,.3,1)}
+
+@media (min-width:1121px){.izgara li:not(:nth-child(4n+1))::after,.izgara li:nth-child(4n)::before{display:none}}
+@media (min-width:761px) and (max-width:1120px){.raf .izgara li:not(:nth-child(3n+1))::after,.raf .izgara li:nth-child(3n)::before,.benzer .izgara li:not(:nth-child(4n+1))::after,.benzer .izgara li:nth-child(4n)::before{display:none}}
+@media (max-width:760px){
+  .izgara li:not(:nth-child(2n+1))::after,.izgara li:nth-child(2n)::before{display:none}.izgara li::after{height:32px;margin-top:calc(114.67% - 7px)}.izgara .bilgi{padding-top:2.7rem}
+  .sarkan{right:4%;gap:4px}.sarkan b{font-size:.82rem;padding:.55rem .5rem .85rem}
+  .secim{margin:1.4rem var(--kenar) 0;display:grid;grid-template-columns:1fr 1fr;border-radius:18px;overflow:hidden}
+  @supports selector(:popover-open){
+    .rafbas h1{margin-right:auto}.suzac{display:inline-flex;align-items:center;gap:.6rem;min-height:50px;padding:0 1.2rem;border-radius:14px;background:var(--murekkep);color:#fff;font-weight:700}.suzac svg{width:22px;height:22px}.suzac b{display:grid;place-items:center;min-width:26px;height:26px;border-radius:99px;background:var(--ana);color:var(--ana-ust);font-size:.95rem;line-height:1}
+    .secim[popover]{display:none}.secim:popover-open{position:fixed;inset:auto 0 0;display:grid;grid-template-columns:minmax(0,1fr);width:100%;max-width:none;max-height:86dvh;margin:0;overflow-y:auto;border-radius:24px 24px 0 0;padding:0 0 calc(1.2rem + env(safe-area-inset-bottom));box-shadow:0 -20px 50px #0c173366;animation:altdan .3s cubic-bezier(.2,.9,.3,1)}.secim::backdrop{background:#0c173380}@keyframes altdan{from{translate:0 60px;opacity:0}}
+    .suzbas{position:sticky;top:0;z-index:1;display:flex;align-items:center;justify-content:space-between;padding:.8rem .7rem .7rem 1.1rem;background:#fff}.suzbas strong{font:800 1.5rem/1 var(--baslik)}.suzbas button{display:grid;place-items:center;width:46px;height:46px;border-radius:12px}.suzbas svg{width:26px;height:26px}
+    .secim label{box-shadow:0 -1px 0 #DDE5EA}.secim select{min-height:66px}.dugme.suzbitti{display:flex;margin:1.1rem 1.1rem 0}
+  }
+}

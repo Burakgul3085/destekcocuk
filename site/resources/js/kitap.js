@@ -45,6 +45,9 @@ const cizimler = (e) => {
   };
 };
 
+/* ---- serinin rafı: bakılan kitap görünür yerde dursun ---- */
+const simdi = $('.seriraf .simdi'), raf = simdi?.parentElement; if (raf) raf.scrollLeft = simdi.offsetLeft - (raf.clientWidth - simdi.offsetWidth) / 2;
+
 /* ---- düğmelerin durumu ---- */
 function durum(st) {
   const s = b().sayfalar.length, o = st.open > .02, l = st.page * 2; goster('.ac', s && !o); goster('.cevir', s && o); goster('.kapat', s && o); goster('.arka', !o); goster('.ses', s > 0);
@@ -63,7 +66,7 @@ async function kur() {
     v.build({ front: on, back: arka, spine: sirt, spineDraw: c.sirt, color: e.ton[4], endp: c.icKapak(), pages: sayfalar, ratio: e.oran, heightMm: e.boyMm, thickMm: e.kalinMm, pageCount: e.sayfa, binding: e.cilt });
     arkada = false; arkaYaz(); kumanda.hidden = false;
     // İlk açılışta 3D kitap, düz kapağın üstüne birebir oturur; göz geçişi değil kitabın eğilişini görür
-    const ilk = !kutu.classList.contains('hazir'), eg = ilk ? v.giris($('.duz').firstElementChild.getBoundingClientRect()) : null; kutu.classList.add('hazir'); kutu.dispatchEvent(new CustomEvent('hazir')); if (ilk) setTimeout(() => { eg(); ipucu(); }, motionOn() ? 240 : 0); else ipucu();
+    const ilk = !kutu.classList.contains('hazir'), eg = ilk ? v.giris($('.duz').firstElementChild.getBoundingClientRect(), govde.classList.contains('detay') ? .55 : 0) : null; kutu.classList.add('hazir'); kutu.dispatchEvent(new CustomEvent('hazir')); if (ilk) setTimeout(() => { eg(); ipucu(); }, motionOn() ? 240 : 0); else ipucu();
   } catch (h) { console.error(h); if (n === sira) { kutu.classList.remove('hazir'); kumanda.hidden = true; } } finally { if (n === sira) kutu.classList.remove('yukleniyor'); }
 }
 const ip = $('.ipucu'); function ipucu() { ip.textContent = b().sayfalar.length ? metin.ipucu_ac : metin.ipucu; ip.hidden = false; }
@@ -82,6 +85,13 @@ $('.geri').addEventListener('click', () => v.turn(-1)); $('.ileri').addEventList
 dugme('.arka').addEventListener('click', () => { arkada = v.showBack(); arkaYaz(); });
 dugme('.ses').addEventListener('click', (e) => { acik = !acik; if (acik) { ac ??= new AudioContext(); ac.resume(); ses('sayfa'); } etiket(e.currentTarget, acik ? metin.ses_acik : metin.ses_kapali); e.currentTarget.setAttribute('aria-pressed', String(acik)); });
 addEventListener('hareket', (e) => v?.setMotion(e.detail));
+
+/* ---- kitabın içinden: dokunulan sayfa 3D kitapta açılır ---- */
+$$('[data-yaprak]').forEach((d) => d.addEventListener('click', () => {
+  const k = +d.dataset.yaprak; scrollTo({ top: Math.max(0, scrollY + kutu.getBoundingClientRect().top - ($('.ust')?.offsetHeight ?? 0) - 12), behavior: motionOn() ? 'smooth' : 'instant' });
+  if (kutu.classList.contains('duzgor')) { const a = dugme('.ac'); if (!a.hidden) a.click(); $$('.serit img')[Math.max(0, k * 2 - 1)]?.scrollIntoView({ inline: 'center', block: 'nearest' }); return; }
+  const ac = () => { v.sayfaya(k); tuval.focus({ preventScroll: true }); }; if (kutu.classList.contains('hazir')) ac(); else kutu.addEventListener('hazir', () => setTimeout(ac, 300), { once: true });
+}));
 
 /* ---- 3D açılamayan cihazda kapak düz durur, sayfalar yana kaydırılarak okunur ---- */
 function duzOku() {

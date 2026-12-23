@@ -30,6 +30,9 @@ class Book extends Model
     /** Kart ve listelerde gereken ilişkiler */
     public const CARD = ['visibleEditions.front', 'authors', 'ageGroups'];
 
+    /** Kitaplar sayfasının raflarında gerekenler: ilk iç sayfa ve seri ayracı da görünür */
+    public const LISTED = [...self::CARD, 'visibleEditions.firstPage', 'series'];
+
     /** 3D duran kitaplarda (setler, seriler) gerekenler: arka kapak ve sırt da görünür */
     public const SHELF = [...self::CARD, 'visibleEditions.back', 'visibleEditions.spine'];
 
@@ -118,6 +121,12 @@ class Book extends Model
     public function isLive(): bool
     {
         return $this->is_published && ! $this->trashed() && $this->visibleEditions()->exists();
+    }
+
+    /** Yayındaki bir serinin kaçıncı kitabı; bilinmiyorsa boş (series yüklenmiş olmalı) */
+    public function seriesLabel(): ?string
+    {
+        return $this->series_no && $this->series?->is_published ? str_replace(':no', $this->series_no, t('seri.kacinci')) : null;
     }
 
     /** Yayında olmayan kitabı görmek için bir saat çalışan adres; yalnız panelden üretilir */
