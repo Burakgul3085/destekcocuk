@@ -4,12 +4,10 @@ namespace App\Support;
 
 use App\Models\MenuItem;
 use App\Models\Page;
-use DOMDocument;
 use DOMElement;
 use DOMXPath;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Str;
 
 /** KVKK, gizlilik, çerez gibi yasal sayfaların görünümü ve ilk kurulumdaki taslak metinleri */
 class Legal
@@ -54,41 +52,24 @@ class Legal
     /** @param list<array{id: string, ad: string}> $toc */
     private static function decorate(string $html, array &$toc): string
     {
-        $dom = new DOMDocument;
-        $dom->loadHTML('<?xml encoding="utf-8"?><div>'.$html.'</div>', LIBXML_NOERROR | LIBXML_NOWARNING | LIBXML_NONET | LIBXML_HTML_NOIMPLIED | LIBXML_HTML_NODEFDTD);
-        $path = new DOMXPath($dom);
-        $text = fn (?\DOMNode $node) => trim((string) preg_replace('/[\s\x{00a0}]+/u', ' ', (string) $node?->textContent));
-
-        foreach ($path->query('//h2') as $heading) {
-            /** @var DOMElement $heading */
-            if ('' === $name = $text($heading)) {
-                continue;
+        $html = Blocks::edit($html, function (DOMXPath $path) use (&$toc) {
+            Blocks::headings($path, $toc);
+            foreach ($path->query('//table') as $table) {
+                /** @var DOMElement $table */
+                $rows = iterator_to_array($path->query('.//tr', $table));
+                $cells = fn (DOMElement $row) => collect(iterator_to_array($row->childNodes))->filter(fn ($c) => $c instanceof DOMElement && in_array($c->tagName, ['td', 'th'], true))->values();
+                $head = $rows ? $cells($rows[0]) : collect();
+                // Yalnız ilk satırı baştan sona başlık olan, birleşik hücresi olmayan tablolar karta dönüşür; ötekiler yana kayar
+                if (count($rows) < 2 || $head->isEmpty() || $head->contains(fn ($c) => $c->tagName !== 'th') || $path->query('.//*[@colspan>1 or @rowspan>1]', $table)->length) {
+                    continue;
+                }
+                $table->setAttribute('class', 'kartli');
+                $rows[0]->setAttribute('class', 'tablobas');
+                foreach (array_slice($rows, 1) as $row) {
+                    $cells($row)->each(fn (DOMElement $cell, int $i) => $cell->setAttribute('data-ad', Blocks::line($head[$i] ?? null)));
+                }
             }
-            $id = $base = 'b-'.(Str::limit(Str::slug($name), 60, '') ?: 'bolum');
-            for ($n = 2; in_array($id, array_column($toc, 'id'), true); $n++) {
-                $id = "{$base}-{$n}";
-            }
-            $heading->setAttribute('id', $id);
-            $toc[] = ['id' => $id, 'ad' => $name];
-        }
-
-        foreach ($path->query('//table') as $table) {
-            /** @var DOMElement $table */
-            $rows = iterator_to_array($path->query('.//tr', $table));
-            $cells = fn (DOMElement $row) => collect(iterator_to_array($row->childNodes))->filter(fn ($c) => $c instanceof DOMElement && in_array($c->tagName, ['td', 'th'], true))->values();
-            $head = $rows ? $cells($rows[0]) : collect();
-            // Yalnız ilk satırı baştan sona başlık olan, birleşik hücresi olmayan tablolar karta dönüşür; ötekiler yana kayar
-            if (count($rows) < 2 || $head->isEmpty() || $head->contains(fn ($c) => $c->tagName !== 'th') || $path->query('.//*[@colspan>1 or @rowspan>1]', $table)->length) {
-                continue;
-            }
-            $table->setAttribute('class', 'kartli');
-            $rows[0]->setAttribute('class', 'tablobas');
-            foreach (array_slice($rows, 1) as $row) {
-                $cells($row)->each(fn (DOMElement $cell, int $i) => $cell->setAttribute('data-ad', $text($head[$i] ?? null)));
-            }
-        }
-
-        $html = implode('', array_map(fn ($node) => $dom->saveHTML($node), iterator_to_array($path->query('/div')->item(0)?->childNodes ?? [])));
+        });
 
         // Yalnız etiketlerin dışındaki yazı işaretlenir
         return preg_replace_callback('~(<[^>]*>)|([^<]+)~u', fn ($m) => $m[1] !== '' ? $m[1] : preg_replace(self::GAP, '<mark>$0</mark>', $m[2]), $html) ?? $html;

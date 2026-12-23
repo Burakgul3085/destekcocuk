@@ -1,5 +1,5 @@
-{{-- Onaylı yorumlar ve yorum formu; gönderilen yorum panelde onay bekler --}}
-@props(['subject'])
+{{-- Onaylı yorumlar ve yorum formu; gönderilen yorum panelde onay bekler. mektup: blogda yorumlar kâğıt not gibi durur --}}
+@props(['subject', 'mektup' => false])
 @php
     $state = request()->query('yorum');
     $comments = $subject->approvedComments;
@@ -8,7 +8,7 @@
     $shown = 4; // fazlası "bütün yorumlar" düğmesinin arkasında durur
 @endphp
 @if ($open || ! $empty)
-    <section @class(['yorumlar', 'yorumsuz' => $empty, 'kapali' => ! $open]) id="yorumlar" aria-labelledby="yorumlar-baslik">
+    <section @class(['yorumlar', 'yorumsuz' => $empty, 'kapali' => ! $open, 'mektuplar' => $mektup]) id="yorumlar" aria-labelledby="yorumlar-baslik">
         <header class="yorumbas">
             <h2 id="yorumlar-baslik">{{ t('yorum.baslik') }}@if (! $empty)<span class="yorumsayi">{{ $comments->count() }}</span>@endif</h2>
             @if (! $empty && $open)<p>{{ t('yorum.alt') }}</p>@endif
@@ -17,6 +17,7 @@
             @if (! $empty)
                 <div class="yorumliste">
                     @foreach ($comments->take($shown) as $comment)<x-yorum :comment="$comment"/>@endforeach
+                    @if ($mektup && $open && $comments->count() < $shown)<a class="bosnot jsli" href="#yorum-ad"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>{{ t('yorum.bos_not') }}</a>@endif
                     @if ($comments->count() > $shown)
                         <details class="tumyorumlar">
                             <summary class="kucuk">{{ str_replace(':n', $comments->count() - $shown, t('yorum.tumu')) }}</summary>

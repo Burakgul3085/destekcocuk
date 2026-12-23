@@ -5,11 +5,13 @@ namespace Tests\Feature;
 use App\Models\Media;
 use App\Models\MenuItem;
 use App\Models\Person;
+use App\Models\Post;
 use App\Models\PostCategory;
 use App\Models\Series;
 use App\Support\Blocks;
 use App\Support\Links;
 use App\Support\Menus;
+use App\Support\PageCache;
 use App\Support\Settings;
 use Illuminate\Support\Str;
 use Tests\Concerns\MakesContent;
@@ -36,12 +38,17 @@ class ContentTest extends TestCase
 
         $html = $this->get('/blog')->assertOk()->assertSee('Okuma alışkanlığı, yeni kitaplar')->getContent();
         $this->assertMatchesRegularExpression('~Hepsi<span>10</span>.*Mutfak<span>3</span>.*Aileler<span>7</span>~s', $html);
-        $this->assertSame(1, substr_count($html, 'class="ykart onde"'));
-        $this->assertStringContainsString('Liste yazısı 1', explode('class="ykartlar"', $html)[0]);
-        $this->assertSame(8, substr_count(explode('class="ykartlar"', $html)[1], 'class="ykart"'));
+        [$stand, $lines] = explode('class="askilar"', $html);
+        $this->assertStringContainsString('Vakvak’ın Dergi Köşkü', $stand);
+        $this->assertSame(1, substr_count($stand, 'class="dergi acilir tezgah"'));
+        $this->assertMatchesRegularExpression('~acilir tezgah.*Liste yazısı 1<~s', $stand);
+        // Sekiz yazı üç ipe 3 + 3 + 2 dizilir; her ipte bir dergi enine büyüktür
+        $this->assertSame(['aski', 'aski', 'aski iki'], preg_match_all('~<div class="(aski(?: [a-z]+)?)"~', $lines, $m) ? $m[1] : []);
+        $this->assertSame([8, 3], [preg_match_all('~class="dergi( genis)?"~', $lines), substr_count($lines, 'class="dergi genis"')]);
+        $this->assertDoesNotMatchRegularExpression('~<article[^>]* style="[^"]*"[^>]* style=~', $html);
 
         $second = $this->get('/blog?sayfa=2')->assertOk()->assertSee('Liste yazısı 10')->getContent();
-        $this->assertStringNotContainsString('class="ykart onde"', $second);
+        $this->assertStringNotContainsString('data-kosk', $second, 'köşk yalnız ilk sayfada durur');
         $this->get('/blog/kategori/'.$kitchen->slug)->assertOk()->assertSee('Liste yazısı 3')->assertDontSee('Liste yazısı 4')->assertSee('Hepsi<span>10</span>', false);
         $this->get('/en/blog')->assertOk()->assertSee('Read the post')->assertSee('Kitchen<span>3</span>', false);
     }
@@ -58,6 +65,40 @@ class ContentTest extends TestCase
 
         $draft = $this->blogPost(['is_published' => false]);
         $this->get($draft->draftUrl())->assertOk()->assertDontSee('Bu yazıyı paylaşın');
+    }
+
+    public function test_lines_are_always_full_whatever_the_number_of_posts(): void
+    {
+        $expected = [1 => [], 2 => ['aski tek'], 3 => ['aski iki'], 4 => ['aski'], 5 => ['aski iki', 'aski iki'], 6 => ['aski', 'aski iki'], 7 => ['aski', 'aski'], 8 => ['aski', 'aski iki', 'aski iki']];
+        foreach ($expected as $count => $lines) {
+            $this->blogPost();
+            PageCache::flush();
+            preg_match_all('~<div class="(aski(?: [a-z]+)?)"~', $this->get('/blog')->assertOk()->getContent(), $m);
+            $this->assertEqualsCanonicalizing($lines, $m[1], "{$count} yazı");
+        }
+    }
+
+    public function test_post_page_lists_headings_books_and_the_next_post(): void
+    {
+        $category = PostCategory::create(['name' => ['tr' => 'Mutfak', 'en' => null]]);
+        $book = $this->book(['title' => 'Yandaki Kitap']);
+        [$old, $middle, $new] = collect([30, 20, 10])->map(fn ($days, $i) => $this->blogPost(['title' => ['tr' => ['Eski yazı', 'Ortanca yazı', 'Yeni yazı'][$i], 'en' => null], 'published_at' => now()->subDays($days)]))->all();
+        $new->update(['post_category_id' => $category->id, 'body' => [
+            $this->text('<h2>Köşeyi seçin</h2><p>Bir</p><ol><li>Kısa</li><li>Madde</li></ol><h2>Köşeyi seçin</h2><ol><li>'.str_repeat('Uzun madde ', 12).'</li><li>İki</li></ol>'),
+            ['type' => 'alinti', 'data' => ['soz' => ['tr' => str_repeat('Uzun söz ', 20), 'en' => null]]],
+            ['type' => 'kitap', 'data' => ['books' => [$book->id]]],
+        ]]);
+
+        $html = $this->get("/blog/{$new->slug}")->assertOk()
+            ->assertSeeInOrder(['Bu yazıda', '<a href="#b-koseyi-secin">Köşeyi seçin</a>', '<a href="#b-koseyi-secin-2">', '<h2 id="b-koseyi-secin">', '<ol class="kisa">', '<h2 id="b-koseyi-secin-2">', '<ol class="uzun">', 'alinti uzunsoz', 'Yazıda geçen kitaplar', 'Yandaki Kitap'], false)->getContent();
+        $next = fn (string $html) => preg_match('~class="detiket">Sıradaki yazı</p>\s*<h3[^>]*>([^<]+)~', $html, $m) ? $m[1] : null;
+        $this->assertSame('Ortanca yazı', $next($html));
+        $this->assertSame('Eski yazı', $next($this->get("/blog/{$middle->slug}")->getContent()));
+        $this->assertSame('Yeni yazı', $next($this->get("/blog/{$old->slug}")->assertDontSee('Bu yazıda<')->assertDontSee('Yazıda geçen kitaplar')->getContent()), 'en eskiden sonra başa dönülür');
+
+        Post::whereKeyNot($new->id)->update(['is_published' => false]);
+        PageCache::flush();
+        $this->get("/blog/{$new->slug}")->assertOk()->assertDontSee('Sıradaki yazı')->assertDontSee('Bunları da okuyun');
     }
 
     public function test_menu_fills_itself_and_follows_the_panel(): void
@@ -119,7 +160,7 @@ class ContentTest extends TestCase
         $hidden = $this->book(['title' => 'Gizli Kitap', 'is_published' => false]);
         $media = $this->cover();
         $post = $this->blogPost(['title' => ['tr' => 'Uzun yazı', 'en' => 'Long post'], 'cover_id' => $media->id, 'body' => [
-            $this->text('<h2>Başlık</h2><p>Türkçe metin</p>', '<p>English text</p>'),
+            $this->text('<h2 id="b-baslik">Başlık</h2><p>Türkçe metin</p>', '<p>English text</p>'),
             ['type' => 'gorsel', 'data' => ['media_id' => $media->id, 'yazi' => ['tr' => 'Alt yazı', 'en' => null], 'genis' => true]],
             ['type' => 'gorsel', 'data' => ['media_id' => 99999]],
             ['type' => 'kitap', 'data' => ['books' => [(string) $book->id, (string) $hidden->id, '777']]],
@@ -128,7 +169,7 @@ class ContentTest extends TestCase
             ['type' => 'bilinmeyen', 'data' => []], ['type' => 'metin', 'data' => ['metin' => ['tr' => '<p></p>']]],
         ]]);
 
-        $this->get("/blog/{$post->slug}")->assertOk()->assertSee('<h2>Başlık</h2><p>Türkçe metin</p>', false)->assertSee('Alt yazı')->assertSee('Önerilen Kitap')->assertDontSee('Gizli Kitap')->assertSee('Güzel &lt;i&gt;söz', false)->assertSee('class="dugme" href="/kitaplar"', false);
+        $this->get("/blog/{$post->slug}")->assertOk()->assertSee('<h2 id="b-baslik">Başlık</h2><p>Türkçe metin</p>', false)->assertSee('Alt yazı')->assertSee('Önerilen Kitap')->assertDontSee('Gizli Kitap')->assertSee('Güzel &lt;i&gt;söz', false)->assertSee('class="dugme" href="/kitaplar"', false);
         $this->get("/en/blog/{$post->slug}")->assertOk()->assertSee('Long post')->assertSee('English text')->assertSee('Alt yazı')->assertDontSee('Türkçe metin');
         $this->assertNotEmpty($media->usages());
         $this->assertCount(5, Blocks::present($post->body));

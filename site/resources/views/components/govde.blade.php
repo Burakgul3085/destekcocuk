@@ -10,7 +10,7 @@
                 <figure @class(['genis' => $b['genis']])><img src="{{ $b['media']->url(1600) }}" @if ($b['media']->sizes) srcset="{{ collect($b['media']->sizes)->keys()->map(fn ($w) => $b['media']->url($w)." {$w}w")->join(', ') }}" sizes="(max-width:900px) 92vw, 1000px" @endif alt="{{ $b['alt'] }}" width="{{ $b['media']->width }}" height="{{ $b['media']->height }}" loading="lazy">@if ($b['yazi'])<figcaption>{{ $b['yazi'] }}</figcaption>@endif</figure>
                 @break
             @case('alinti')
-                <blockquote class="alinti" lang="{{ $b['dil'] }}"><p>{!! nl2br(e($b['soz'])) !!}</p>@if ($b['kim'])<footer>{{ $b['kim'] }}</footer>@endif</blockquote>
+                <blockquote @class(['alinti', 'uzunsoz' => mb_strlen($b['soz']) > 140]) lang="{{ $b['dil'] }}"><p>{!! nl2br(e($b['soz'])) !!}</p>@if ($b['kim'])<footer>{{ $b['kim'] }}</footer>@endif</blockquote>
                 @break
             @case('kitap')
                 <ul class="kitaplar yazikitap">@foreach ($b['books'] as $book)<x-kitap :book="$book"/>@endforeach</ul>

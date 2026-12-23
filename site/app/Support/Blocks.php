@@ -5,7 +5,12 @@ namespace App\Support;
 use App\Models\Book;
 use App\Models\Form;
 use App\Models\Media;
+use Closure;
+use DOMDocument;
+use DOMElement;
+use DOMXPath;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Str;
 use Symfony\Component\HtmlSanitizer\HtmlSanitizer;
 use Symfony\Component\HtmlSanitizer\HtmlSanitizerConfig;
 
@@ -38,6 +43,67 @@ class Blocks
                 default => null,
             };
         })->filter()->values();
+    }
+
+    /**
+     * Blog yazısı: başlıklara bağlantı verilir, kısa maddeli numaralı listeler yan yana kart olsun diye işaretlenir.
+     *
+     * @param  Collection<int, array<string, mixed>>  $blocks  present() sonucu
+     * @return array{0: Collection<int, array<string, mixed>>, 1: list<array{id: string, ad: string}>} [bölümler, içindekiler]
+     */
+    public static function article(Collection $blocks): array
+    {
+        $toc = [];
+        $blocks = $blocks->map(function (array $block) use (&$toc) {
+            if ($block['tur'] === 'metin') {
+                $block['html'] = self::edit($block['html'], function (DOMXPath $path) use (&$toc) {
+                    self::headings($path, $toc);
+                    foreach ($path->query('//ol[not(ancestor::li)]') as $list) {
+                        /** @var DOMElement $list */
+                        $items = collect(iterator_to_array($path->query('./li', $list)))->map(fn ($li) => mb_strlen(self::line($li)));
+                        $list->setAttribute('class', $items->count() > 1 && $items->max() <= 80 && ! $path->query('.//ul|.//ol', $list)->length ? 'kisa' : 'uzun');
+                    }
+                });
+            }
+
+            return $block;
+        });
+
+        return [$blocks, $toc];
+    }
+
+    /** Temizlenmiş yazıyı DOM üstünde düzenler */
+    public static function edit(string $html, Closure $change): string
+    {
+        $dom = new DOMDocument;
+        $dom->loadHTML('<?xml encoding="utf-8"?><div>'.$html.'</div>', LIBXML_NOERROR | LIBXML_NOWARNING | LIBXML_NONET | LIBXML_HTML_NOIMPLIED | LIBXML_HTML_NODEFDTD);
+        $path = new DOMXPath($dom);
+        $change($path);
+
+        return implode('', array_map(fn ($node) => $dom->saveHTML($node), iterator_to_array($path->query('/div')->item(0)?->childNodes ?? [])));
+    }
+
+    /** @param list<array{id: string, ad: string}> $toc Başlıklara adres verir, içindekiler listesine ekler */
+    public static function headings(DOMXPath $path, array &$toc): void
+    {
+        foreach ($path->query('//h2') as $heading) {
+            /** @var DOMElement $heading */
+            if ('' === $name = self::line($heading)) {
+                continue;
+            }
+            $id = $base = 'b-'.(Str::limit(Str::slug($name), 60, '') ?: 'bolum');
+            for ($n = 2; in_array($id, array_column($toc, 'id'), true); $n++) {
+                $id = "{$base}-{$n}";
+            }
+            $heading->setAttribute('id', $id);
+            $toc[] = ['id' => $id, 'ad' => $name];
+        }
+    }
+
+    /** Bir etiketin içindeki yazı, tek satır */
+    public static function line(?\DOMNode $node): string
+    {
+        return trim((string) preg_replace('/[\s\x{00a0}]+/u', ' ', (string) $node?->textContent));
     }
 
     /** Arama, özet ve işlem günlüğü için düz yazı */

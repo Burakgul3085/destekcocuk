@@ -27,9 +27,14 @@ class PostController extends Controller
     {
         $draft = $request->query('signature') && $request->hasValidSignature();
         $post = Post::query()->when(! $draft, fn ($q) => $q->published())->where('slug', $slug)->with(['cover', 'category', 'approvedComments'])->firstOrFail();
-        $others = Post::published()->whereKeyNot($post->id)->with(['cover', 'category'])
-            ->orderByRaw('post_category_id <=> ? desc', [$post->post_category_id])->latest('published_at')->limit(3)->get();
+        // Sıradaki: bu yazıdan bir önce yayınlanan; en eskisinde başa dönülür. Yanındakiler önce aynı kategoriden gelir
+        $list = fn () => Post::published()->whereKeyNot($post->id)->with(['cover', 'category']);
+        $date = $post->published_at ?? now();
+        $next = $list()->where(fn ($q) => $q->where('published_at', '<', $date)->orWhere(fn ($q) => $q->where('published_at', $date)->where('id', '<', $post->id)))->latest('published_at')->latest('id')->first()
+            ?? $list()->latest('published_at')->latest('id')->first();
+        $others = $next ? $list()->whereKeyNot($next->id)->orderByRaw('post_category_id <=> ? desc', [$post->post_category_id])->latest('published_at')->limit(2)->get() : collect();
+        [$blocks, $toc] = Blocks::article(Blocks::present($post->body));
 
-        return view('site.yazi', ['post' => $post, 'blocks' => Blocks::present($post->body), 'others' => $others, 'draft' => $draft && ! $post->isLive()]);
+        return view('site.yazi', compact('post', 'blocks', 'toc', 'next', 'others') + ['draft' => $draft && ! $post->isLive()]);
     }
 }
