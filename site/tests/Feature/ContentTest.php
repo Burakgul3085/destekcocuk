@@ -11,6 +11,7 @@ use App\Support\Blocks;
 use App\Support\Links;
 use App\Support\Menus;
 use App\Support\Settings;
+use Illuminate\Support\Str;
 use Tests\Concerns\MakesContent;
 use Tests\TestCase;
 
@@ -204,6 +205,28 @@ class ContentTest extends TestCase
         $this->get('/blog')->assertSee('https://instagram.com/ornek')->assertDontSee('https://x.y')->assertSee('aria-label="Kardeş Marka"', false)->assertSee($logo->url(480))->assertSee('Logosuz');
         $this->assertContains('Grup markaları', Media::find($logo->id)->usages());
         $this->get('/blog')->assertSee('data-tur="instagram"', false)->assertSee('Destek Medya Grubu yayınevleri')->assertSee('Destek Medya Grubu’nun bir kuruluşudur.');
+    }
+
+    public function test_footer_sea_keeps_links_usable_and_decorations_silent(): void
+    {
+        $html = $this->get('/blog')->assertOk()->assertSee('aria-label="'.t('alt.vakvak').'"', false)->assertSee(t('alt.yukari'))->getContent();
+        $footer = Str::after($html, '<footer class="altbilgi"');
+        $this->assertStringContainsString('class="yukari" href="#"', $footer);
+        $this->assertStringContainsString('<div class="dip" aria-hidden="true">', $footer);
+        $this->assertStringContainsString('<div class="dipbitki" aria-hidden="true">', $footer);
+
+        // çizimlerin hepsi yerinde, açıklamaları boş
+        preg_match_all('~<img src="/(gorsel/[^"]+)" alt=""~', $footer, $m);
+        $this->assertGreaterThan(10, count($m[1]));
+        foreach (array_unique($m[1]) as $file) {
+            $this->assertFileExists(public_path($file));
+        }
+
+        // menüde her bağlantının simgesi var; yan yana duranlar karışmaz
+        $icons = array_column(Menus::items('alt'), 'simge', 'adres');
+        $this->assertNotContains('', $icons);
+        $this->assertSame(['kamyon', 'telefon'], [$icons['/toplu-alim'] ?? 'kamyon', $icons['/iletisim'] ?? 'telefon']);
+        $this->get('/en/blog')->assertSee('Back to top')->assertSee('Make the duck dive');
     }
 
     public function test_footer_shows_contact_and_the_developer_credit_from_the_panel(): void

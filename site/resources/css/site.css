@@ -123,9 +123,9 @@ html:not(.js) .hareket{display:none!important}.oyna{display:none}.hareketsiz .oy
 @keyframes suzul{to{transform:translateX(5vw)}}@keyframes dalga{to{transform:translateX(5%)}}@keyframes salla{from{transform:rotate(-4deg)}to{transform:rotate(4deg) translateY(-7px)}}
 
 /* alt bilgi: hikâye denizde biter */
-footer{position:relative;overflow-x:clip;color:var(--derin-ust);background:linear-gradient(var(--fz,#fff) 60px,var(--derin) 61px)}.raflar,.seridetay{--fz:var(--ana)}.derin{--fz:var(--derin)}.setsayfa{--fz:#FFE3D3}.sahnede{--fz:#1F7A94}
-.dalgalar{overflow-x:clip;position:relative;height:130px}.dalgalar svg{position:absolute;inset:0;width:max(100%,900px);height:100%;filter:drop-shadow(0 -5px 7px #0c173340)}
-.yuzen{position:absolute;left:50%;bottom:26px;width:clamp(120px,14vw,200px);margin-left:-80px;animation:yuz 6s ease-in-out infinite alternate;transform-origin:50% 100%;filter:drop-shadow(0 8px 8px #0c173355)}@keyframes yuz{from{transform:translateX(-9vw) rotate(-3deg)}to{transform:translateX(7vw) rotate(3deg)}}.sahnede .yuzen{display:none}
+.altbilgi{position:relative;isolation:isolate;overflow-x:clip;color:var(--derin-ust);background:linear-gradient(var(--fz,#fff) 108px,#0000 108px)}.altbilgi::before{content:"";position:absolute;inset:107px 0 0;z-index:-1;background:linear-gradient(var(--derin) 40px,var(--dibi))}.raflar,.seridetay{--fz:var(--ana)}.derin{--fz:var(--derin)}.setsayfa{--fz:#FFE3D3}.sahnede{--fz:#1F7A94}
+.dalgalar{clip-path:inset(-400px 0 2px);position:relative;height:130px}.dalgalar svg{pointer-events:none;position:absolute;inset:0;width:max(100%,900px);height:100%;filter:drop-shadow(0 -5px 7px #0c173340)}
+.yuzen{padding:0;border:0;background:none;cursor:pointer;position:absolute;left:50%;bottom:26px;width:clamp(120px,14vw,200px);margin-left:-80px;animation:yuz 6s ease-in-out infinite alternate;transform-origin:50% 100%;filter:drop-shadow(0 8px 8px #0c173355)}.yuzen img{display:block;width:100%;height:auto}@keyframes yuz{from{transform:translateX(-9vw) rotate(-3deg)}to{transform:translateX(7vw) rotate(3deg)}}.sahnede .yuzen{display:none}
 
 
 .cerez{position:fixed;z-index:60;right:var(--kenar);bottom:1rem;width:min(560px,calc(100vw - 2*var(--kenar)));display:grid;gap:1rem;background:#fff;color:var(--murekkep);border-radius:20px;padding:1.3rem 1.4rem;box-shadow:0 0 0 3px var(--murekkep),0 24px 50px -10px #0c173366}.cerez[hidden]{display:none}

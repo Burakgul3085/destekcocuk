@@ -43,6 +43,8 @@ return [
     'alt.kesfet' => $m('Sitenin altı', 'Menü başlığı', 'Keşfet', 'Explore'),
     'alt.iletisim' => $m('Sitenin altı', 'İletişim başlığı', 'İletişim', 'Contact'),
     'alt.takip' => $m('Sitenin altı', 'Sosyal medya başlığı', 'Bizi takip edin', 'Follow us'),
+    'alt.vakvak' => $m('Sitenin altı', 'Dalgalardaki ördek (ekran okuyucu için)', 'Ördeği suya daldır', 'Make the duck dive'),
+    'alt.yukari' => $m('Sitenin altı', 'Yukarı çıkaran kabarcık', 'Yukarı çık', 'Back to top'),
     'alt.hak' => $m('Sitenin altı', 'Telif yazısı', 'Tüm hakları saklıdır.', 'All rights reserved.'),
 
     'ana.sahne' => $m('Ana sayfa', 'Açılan kitabın okunuşu', 'Açılan kitap', 'The pop-up book'),

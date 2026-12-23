@@ -1,35 +1,45 @@
-{{-- Sitenin altı: her şey panelden. Girilmeyen bilgi yer tutmaz --}}
+{{-- Sitenin altı: denizin altı. Her şey panelden, girilmeyen bilgi yer tutmaz. Canlılar süstür (resources/js/dip.js), hareket kapalıyken durur --}}
 @props(['name', 'brands', 'legal', 'social', 'contact', 'analytics'])
 @php
     use App\Support\Contact;
     use App\Support\Icons;
     use App\Support\Menus;
     use App\Support\Settings;
+    use App\Support\Theme;
     $menu = Menus::items('alt');
     $address = $contact['adresler'][0] ?? null;
     $reach = $contact['telefonlar'] || $contact['epostalar'] || $contact['whatsapp'] || $address;
     $credit = Settings::get('credit.show') && filled(Settings::get('credit.name'));
     $creditPhone = $credit ? Contact::dial((string) Settings::get('credit.phone')) : '';
+    $deep = Theme::textOn(Theme::color('deep')) === '#ffffff' ? 'color-mix(in oklab,var(--derin) 50%,#061229)' : 'var(--derin)';
+    $img = fn (string $file, int $w, int $h) => '<img src="/gorsel/'.$file.'.webp" alt="" width="'.$w.'" height="'.$h.'" loading="lazy" draggable="false">';
 @endphp
-<footer>
+<footer class="altbilgi" style="--dibi:{{ $deep }}">
     <x-dalgalar/>
+    <div class="dip" aria-hidden="true">
+        <i class="dipisik"></i><i class="huzme"></i>
+        <span class="yuzer balina">{!! $img('dip/balina', 920, 470) !!}</span><span class="yuzer kaplumbaga">{!! $img('dip/kaplumbaga', 460, 330) !!}</span><span class="yuzer denizanasi">{!! $img('dip/denizanasi', 260, 380) !!}</span>
+        <span class="yuzer b1">{!! $img('sahne/balik', 260, 165) !!}</span><span class="yuzer b2">{!! $img('sahne/balik2', 260, 165) !!}</span><span class="yuzer b3">{!! $img('sahne/balik', 260, 165) !!}</span><span class="yuzer b4">{!! $img('sahne/balik2', 260, 165) !!}</span>
+        @foreach ([[6, 9, 11], [13, 16, 15], [21, 7, 9], [34, 12, 17], [47, 8, 13], [61, 18, 19], [72, 9, 12], [83, 14, 16], [91, 8, 10], [96, 20, 18]] as $i => [$x, $size, $time])<b style="--x:{{ $x }}%;--b:{{ $size }}px;--s:{{ $time }}s;--g:-{{ $i * 2.3 }}s"></b>@endforeach
+    </div>
     <div class="alt">
-        <div @class(['altust', 'menusuz' => ! $menu, 'iletisimsiz' => ! $reach])>
-            <div class="altmarka">
-                <p class="altslogan">{{ Settings::text('site.slogan') }}</p>
-                @if (Settings::text('site.company'))<p class="altkurum">{!! nl2br(e(Settings::text('site.company'))) !!}</p>@endif
-                @if ($social)
-                    <div class="alttakip"><p class="altbaslik">{{ t('alt.takip') }}</p><x-sosyal :links="$social" class="altsosyal"/></div>
-                @endif
-            </div>
+        <div class="altmarka">
+            <p class="altslogan">{{ Settings::text('site.slogan') }}</p>
+            @if (Settings::text('site.company'))<p class="altkurum">{!! nl2br(e(Settings::text('site.company'))) !!}</p>@endif
+            @if ($social)
+                <div class="alttakip"><p class="altbaslik">{{ t('alt.takip') }}</p><x-sosyal :links="$social" class="altsosyal"/></div>
+            @endif
+        </div>
+        @if ($menu || $reach)
+        <div @class(['altust', 'tek' => ! $menu || ! $reach])>
             @if ($menu)
-                <nav class="altmenu" aria-label="{{ t('menu.alt') }}">
+                <nav class="altmenu altkart" aria-label="{{ t('menu.alt') }}">
                     <p class="altbaslik">{{ t('alt.kesfet') }}</p>
-                    <ul>@foreach ($menu as $item)<li><a href="{{ $item['adres'] }}" @if ($item['dis']) target="_blank" rel="noopener" @endif>{{ $item['ad'] }}</a></li>@endforeach</ul>
+                    <ul>@foreach ($menu as $item)<li><a href="{{ $item['adres'] }}" @if ($item['acik']) aria-current="page" @endif @if ($item['dis']) target="_blank" rel="noopener" @endif>{!! Icons::svg($item['simge']) !!}<span>{{ $item['ad'] }}</span></a></li>@endforeach</ul>
                 </nav>
             @endif
             @if ($reach)
-                <div class="altiletisim">
+                <div class="altiletisim altkart">
                     <p class="altbaslik">{{ t('alt.iletisim') }}</p>
                     <ul>
                         @foreach ($contact['telefonlar'] as $p)<li><a href="{{ $p['adres'] }}">{!! Icons::svg('telefon') !!}<span>{{ $p['no'] }}</span></a></li>@endforeach
@@ -40,6 +50,18 @@
                 </div>
             @endif
         </div>
+        @endif
+    </div>
+    <div class="dipzemin">
+        <div class="dipbitki" aria-hidden="true">
+            <svg class="kaya" viewBox="0 0 1600 200" preserveAspectRatio="none"><path d="M0 120C120 60 220 70 330 110C460 156 560 60 700 84C840 108 900 160 1040 118C1170 78 1290 40 1410 78C1490 104 1550 96 1600 84V200H0Z"/></svg>
+            <span class="bitki y1">{!! $img('dip/yosun1', 230, 460) !!}</span><span class="bitki m1">{!! $img('dip/mercan1', 330, 330) !!}</span><span class="bitki y2">{!! $img('dip/yosun2', 260, 360) !!}</span><span class="bitki k1">{!! $img('sahne/yigin', 640, 524) !!}</span>
+            <span class="bitki m2">{!! $img('dip/mercan2', 300, 230) !!}</span><span class="bitki y3">{!! $img('dip/yosun2', 260, 360) !!}</span><span class="bitki m3">{!! $img('dip/mercan1', 330, 330) !!}</span><span class="ahtapot">{!! $img('dip/ahtapot', 520, 440) !!}</span><span class="bitki y4">{!! $img('dip/yosun1', 230, 460) !!}</span>
+        </div>
+        <a class="yukari" href="#">{!! Icons::svg('ok') !!}<span>{{ t('alt.yukari') }}</span></a>
+        <svg class="kumkenar" viewBox="0 0 1600 90" preserveAspectRatio="none" aria-hidden="true"><path class="ark" d="M0 34C140 4 260 10 400 34C560 60 700 24 860 20C1030 16 1130 54 1290 44C1420 36 1500 12 1600 20V92H0Z"/><path d="M0 60C160 40 300 34 460 54C640 76 760 60 920 48C1080 36 1240 66 1390 62C1480 60 1550 48 1600 44V92H0Z"/></svg>
+    </div>
+    <div class="kum">
         @if ($brands->isNotEmpty())
             <div class="markalar">
                 <p class="markabaslik"><span>{{ t('menu.markalar') }}</span></p>
@@ -69,5 +91,6 @@
                 </div>
             @endif
         </div>
+        <span class="kumsus s1" aria-hidden="true">{!! $img('dip/yildizdeniz', 170, 165) !!}</span><span class="kumsus s2" aria-hidden="true">{!! $img('dip/kabuk', 190, 160) !!}</span>
     </div>
 </footer>

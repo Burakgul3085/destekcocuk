@@ -59,7 +59,7 @@ class FooterSettings extends SettingsPage
             Section::make('Grup markaları')->description('Sayfanın en altında, Destek Medya Grubu’nun öteki markaları. Adres yazılırsa tıklanınca o siteye gider.')->schema([
                 Repeater::make('footer.brands')->hiddenLabel()->columns(3)->addActionLabel('Marka ekle')->defaultItems(0)->maxItems(20)->reorderableWithButtons()->schema([
                     TextInput::make('ad')->label('Marka')->required()->maxLength(60),
-                    MediaPicker::make('media_id')->label('Logo')->helperText('Boşsa adı yazar. Koyu zemine uygun, saydam logo iyi durur.'),
+                    MediaPicker::make('media_id')->label('Logo')->helperText('Boşsa adı yazar. Beyaz bir kartın içinde görünür: özgün renkli logo iyi durur, beyaz ya da açık renkli logo seçmeyin.'),
                     $url('Sitesi'),
                 ]),
             ]),
