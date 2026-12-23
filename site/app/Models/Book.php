@@ -30,6 +30,9 @@ class Book extends Model
     /** Kart ve listelerde gereken ilişkiler */
     public const CARD = ['visibleEditions.front', 'authors', 'ageGroups'];
 
+    /** 3D duran kitaplarda (setler, seriler) gerekenler: arka kapak ve sırt da görünür */
+    public const SHELF = [...self::CARD, 'visibleEditions.back', 'visibleEditions.spine'];
+
     protected $casts = ['description' => 'array', 'released_on' => 'date', 'is_published' => 'boolean'];
 
     public static function translatable(): array

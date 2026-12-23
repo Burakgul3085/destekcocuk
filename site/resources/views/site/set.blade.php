@@ -1,6 +1,7 @@
 @php
     use App\Enums\Stock;
     use App\Support\Icons;
+    use App\Support\Rows;
     use App\Support\Theme;
     use App\Support\Viewer;
     use Illuminate\Support\Str;
@@ -10,24 +11,19 @@
     $facts = array_filter([$books->isNotEmpty() ? str_replace(':sayi', $books->count(), t('set.sayi')) : null, $set->ages()->join(', '), $set->pageCount() ? str_replace(':sayi', $set->pageCount(), t('set.toplam_sayfa')) : null]);
     $summary = $set->localized('description');
     $long = $first && mb_strlen($summary ?? '') > 360; // uzun tanıtım masanın yanına sığmaz, kitapların üstünde durur
-    // Kitapların masadaki yeri [sütun, sıra]: beşten çok kitap iki sıra durur, telefonda üçten sonrası
-    $place = function (int $i, int $limit) use ($books) {
-        $count = $books->count();
-        $below = $count > $limit ? (int) ceil($count / 2) : $count;
-        $above = $count - $below;
-
-        return $i < $above ? [$i - ($above - 1) / 2, 1, $below, 2] : [$i - $above - ($below - 1) / 2, 0, $below, $above ? 2 : 1];
-    };
+    // Kitapların masadaki yeri: beşten çok kitap iki sıra durur, telefonda üçten sonrası
+    [$wideRows, $phoneRows] = [$books->count() > 5 ? 2 : 1, $books->count() > 2 ? 2 : 1];
+    [$wide, $phone] = [Rows::stand($books->count(), $wideRows), Rows::stand($books->count(), $phoneRows)];
 @endphp
 <x-site :title="$set->label()" :description="$set->localized('description')" :image="$set->cover?->url(960)" :seo="$set" :schema="[App\Support\Seo::set($set), App\Support\Seo::breadcrumbs([t('menu.sets') => lroute('sets.index'), $set->label() => lroute('sets.show', $set->slug)])]" class="setdetay" script="resources/js/setler.js" :style="Theme::toneCss($set->tones())">
     <section class="setmasa" @if ($first) data-takim="{{ json_encode($set->shelf(), JSON_UNESCAPED_UNICODE) }}" @endif>
         <canvas class="takimtuval" aria-hidden="true"></canvas>
         <div class="setsol">
             @if ($first)
-                <ul class="takim" style="--gn:{{ $place(0, 5)[2] }};--gs:{{ $place(0, 5)[3] }};--dn:{{ $place(0, 2)[2] }};--ds:{{ $place(0, 2)[3] }}">
+                <ul class="takim" style="--gn:{{ $wide[0][2] }};--gs:{{ $wideRows }};--dn:{{ $phone[0][2] }};--ds:{{ $phoneRows }}">
                     @foreach ($books as $i => $book)
                         @php $edition = $viewer[$book->edition()->id]; @endphp
-                        <li style="--gx:{{ $place($i, 5)[0] }};--gy:{{ $place($i, 5)[1] }};--dx:{{ $place($i, 2)[0] }};--dy:{{ $place($i, 2)[1] }}"><a href="{{ lroute('books.show', $book->slug) }}" data-kitap="{{ $book->edition()->id }}" title="{{ $book->label() }}" aria-label="{{ str_replace(':ad', $book->label(), t('set.eline_al')) }}" style="--or:{{ $edition['oran'] }};--ton:{{ $edition['ton'][3] }}"><x-kapak :edition="$book->edition()" :title="$book->label()" :width="960" :lazy="false"/></a></li>
+                        <li style="--gx:{{ $wide[$i][0] }};--gy:{{ $wide[$i][1] }};--dx:{{ $phone[$i][0] }};--dy:{{ $phone[$i][1] }}"><a href="{{ lroute('books.show', $book->slug) }}" data-kitap="{{ $book->edition()->id }}" title="{{ $book->label() }}" aria-label="{{ str_replace(':ad', $book->label(), t('set.eline_al')) }}" style="--or:{{ $edition['oran'] }};--ton:{{ $edition['ton'][3] }}"><x-kapak :edition="$book->edition()" :title="$book->label()" :width="960" :lazy="false"/></a></li>
                     @endforeach
                 </ul>
                 <x-inceleme :chosen="$first->edition()" :viewer="$viewer" :title="$first->label()" :texts="$texts" :lazy="true"/>

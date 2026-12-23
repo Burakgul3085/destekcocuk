@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\BooksTogether;
 use App\Models\Concerns\HasLocales;
 use App\Models\Concerns\HasSeo;
 use App\Models\Concerns\HasSlug;
@@ -18,13 +19,12 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
-use Illuminate\Support\Collection;
 
 /** Set ayrı bir üründür; içindeki kitaplara bağlanır. */
 #[Fillable(['name', 'name_en', 'slug', 'description', 'isbn', 'price', 'list_price', 'stock', 'shop_url', 'cover_id', 'color', 'boxed', 'is_published', 'sort'])]
 class BookSet extends Model
 {
-    use HasFactory, HasLocales, HasSeo, HasSlug, RecordsActivity, SoldInShop, Translates, Trashable;
+    use BooksTogether, HasFactory, HasLocales, HasSeo, HasSlug, RecordsActivity, SoldInShop, Translates, Trashable;
 
     protected $casts = ['description' => 'array', 'boxed' => 'boolean', 'is_published' => 'boolean'];
 
@@ -58,6 +58,13 @@ class BookSet extends Model
         $query->where($query->qualifyColumn('is_published'), true);
     }
 
+    /** Rafta gösterilecek setler: yayındakiler, panel sırasıyla, 3D kitapların istediği her şeyle */
+    #[Scope]
+    protected function forShelf(Builder $query): void
+    {
+        $query->published()->with(['cover', 'books' => fn ($q) => $q->published()->with(Book::SHELF)])->orderBy('sort')->orderBy('id');
+    }
+
     public function label(): string
     {
         return app()->getLocale() === 'en' && filled($this->name_en) ? $this->name_en : $this->name;
@@ -83,20 +90,6 @@ class BookSet extends Model
         $saving = $this->price === null || $this->separately() === null ? 0 : round($this->separately() - (float) $this->price, 2);
 
         return $saving > 0 ? $saving : null;
-    }
-
-    /** Bütün kitapların sayfa sayısı; biri bile girilmemişse bilinmez */
-    public function pageCount(): ?int
-    {
-        $pages = $this->books->map(fn (Book $book) => $book->edition()?->page_count);
-
-        return $pages->isEmpty() || $pages->contains(fn ($n) => ! $n) ? null : $pages->sum();
-    }
-
-    /** Kitapların yaşları, küçükten büyüğe @return Collection<int, string> */
-    public function ages(): Collection
-    {
-        return $this->books->flatMap->ageGroups->unique('id')->sortBy('sort')->map->label()->values();
     }
 
     /**

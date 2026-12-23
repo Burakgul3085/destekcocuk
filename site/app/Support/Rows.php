@@ -5,6 +5,26 @@ namespace App\Support;
 class Rows
 {
     /**
+     * Ayakta dizilen 3D kitapların yeri: sıralara eşit dağılır, artan kitaplar alt sıralara gider, okuma sırası üstten başlar.
+     *
+     * @return list<array{0: float|int, 1: int, 2: int}> sütun (ortası 0), alttan kaçıncı sıra (0'dan), en kalabalık sıradaki kitap sayısı
+     */
+    public static function stand(int $count, int $rows): array
+    {
+        $places = [];
+
+        for ($row = 0; $row < $rows; $row++) {
+            $size = intdiv($count, $rows) + ($row >= $rows - $count % $rows ? 1 : 0);
+
+            for ($i = 0; $i < $size; $i++) {
+                $places[] = [$i - ($size - 1) / 2, $rows - 1 - $row, (int) ceil($count / $rows)];
+            }
+        }
+
+        return $places;
+    }
+
+    /**
      * Kartların sırası ve yeri: son sırada tek kart kalmasın diye sayılar sıralara eşit dağılır, az olan sıra üste gelir.
      * Her sütun iki yarım sütundur; böylece eksik sıra tam ortada durur.
      *

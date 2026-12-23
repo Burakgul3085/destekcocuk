@@ -1,19 +1,8 @@
-// Setler sayfası ve set sayfası. 3D sonradan gelir; gelmezse ya da hareket kapalıysa sayfadaki düz kitaplar kalır.
+// Setler sayfası ve set sayfası
 import { $, $$, json, motionOn } from './ortak.js';
+import { kurulu, vitrinler } from './kurulu.js';
 
-const gl = (() => { try { return !!document.createElement('canvas').getContext('webgl2'); } catch { return false; } })(), hazir = document.readyState === 'complete' ? Promise.resolve() : new Promise((r) => addEventListener('load', r, { once: true }));
-// Sahneyi sayfa yüklendikten sonra kurar; hareket düğmesiyle durur ve yeniden başlar
-function kurulu(kok, yap) {
-  let sahne = null, yukleniyor = false;
-  const kur = async () => {
-    const on = gl && motionOn(); kok.classList.toggle('canli', !!sahne && on); sahne?.ac(on); if (sahne || yukleniyor || !on) return; yukleniyor = true;
-    try { await hazir; sahne = await yap(); kok.sahne = sahne; kok.classList.toggle('canli', motionOn()); sahne.ac(motionOn()); } catch (h) { console.error(h); sahne = null; kok.classList.remove('canli'); } finally { yukleniyor = false; }
-  };
-  addEventListener('hareket', kur); kur();
-}
-
-/* ---- kitapçı rafı: sayfanın altındaysa yaklaşınca kurulur ---- */
-for (const v of $$('[data-vitrin]')) new IntersectionObserver((e, io) => { if (!e.some((q) => q.isIntersecting)) return; io.disconnect(); kurulu(v, async () => (await import('./vitrin.js')).createVitrin(v)); }, { rootMargin: '500px' }).observe(v);
+vitrinler();
 
 /* ---- set sayfası ---- */
 const masa = $('[data-takim]');
