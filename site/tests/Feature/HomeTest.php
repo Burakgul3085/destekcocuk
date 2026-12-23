@@ -128,6 +128,7 @@ class HomeTest extends TestCase
         $made['yazi']->update(['sort' => 0]);
         $this->get('/')->assertDontSee('Elif Örnek</strong>', false)->assertSeeInOrder(['Yazı &lt;i&gt;', 'Seçilenler'], false);
         $made['toplu']->update(['is_visible' => false]); // kamyonun seçim listesi bütün kitapları gösterir, burada yalnız raf ölçülür
+        $made['bulten']->update(['is_visible' => false]); // şişedeki mektupta en yeni kitap yazar
         $made['raf']->update(['data' => ['baslik' => ['tr' => 'Yaşa göre'], 'kaynak' => 'yas', 'grup_id' => $age->id]]);
         $this->get('/')->assertSee('Aaa Kitabı')->assertDontSee('Bbb Kitabı');
     }

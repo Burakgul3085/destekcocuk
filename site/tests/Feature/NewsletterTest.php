@@ -11,6 +11,7 @@ use App\Models\Subscriber;
 use App\Support\Mailing;
 use App\Support\Settings;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use Tests\Concerns\MakesForms;
 use Tests\TestCase;
@@ -69,6 +70,32 @@ class NewsletterTest extends TestCase
         $this->get('/')->assertDontSee('form-bulten')->assertDontSee('href="/bulten"', false);
         $this->get('/bulten')->assertNotFound();
         $this->postJson('/bulten', ['eposta' => 'a@example.com', 'izin' => '1'])->assertNotFound();
+    }
+
+    public function test_home_letter_shows_the_newest_published_book(): void
+    {
+        $this->section('bulten', ['baslik' => ['tr' => 'Denizden <i>mektup</i>', 'en' => null]]);
+
+        // hiç kitap yokken mektup boş kalmaz
+        $this->get('/')->assertOk()->assertSee('data-sise', false)->assertSee('Denizden &lt;i&gt;mektup&lt;/i&gt;', false)->assertSee(t('sise.kitapsiz'))->assertDontSee(t('sise.yeni_kitap'));
+
+        $this->book(['title' => 'Eski kitap', 'released_on' => '2020-01-01']);
+        $new = $this->book(['title' => 'Yeni <b>kitap</b>', 'title_en' => 'New <b>book</b>', 'released_on' => '2021-01-01']);
+        $this->book(['title' => 'Taslak kitap', 'released_on' => '2022-01-01', 'is_published' => false]);
+        $letter = fn (string $path) => Str::between($this->get($path)->assertOk()->getContent(), 'class="sisemektup"', 'denizmektup');
+
+        $html = $letter('/');
+        $this->assertStringContainsString('Yeni &lt;b&gt;kitap&lt;/b&gt;', $html);
+        $this->assertStringContainsString('/'.$new->fresh()->slug, $html);
+        $this->assertStringNotContainsString('Eski kitap', $html);
+        $this->assertStringNotContainsString('Taslak kitap', $html);
+        $english = $letter('/en');
+        $this->assertStringContainsString('Our newest book', $english);
+        $this->assertStringContainsString('New &lt;b&gt;book&lt;/b&gt;', $english);
+
+        // teşekkür yazısı yalnız ana sayfadaki mektupta; bülten sayfasının formu eskisi gibi
+        $this->get('/')->assertSee(t('sise.yolda'))->assertSee('name="izin"', false);
+        $this->get('/bulten')->assertOk()->assertSee('form-bulten')->assertDontSee(t('sise.yolda'));
     }
 
     public function test_newsletter_goes_once_to_confirmed_members_in_their_language(): void

@@ -140,3 +140,22 @@ for (const kok of $$('[data-kamyon]')) {
   };
   kur(); addEventListener('hareket', kur); new IntersectionObserver(([e], io) => { if (e.isIntersecting) { io.disconnect(); yakin = true; kur(); } }, { rootMargin: '1000px' }).observe(kok);
 }
+
+/* ---- şişedeki mektup: mektup ve form 3D olmadan da çalışır; kaydı site.js gönderir, şişe yalnız kayıt gerçekten alınınca yola çıkar ---- */
+for (const kok of $$('[data-sise]')) {
+  const dokun = $('.sisedokun', kok), mektup = $('.sisemektup', kok), kart = $('.denizmektup', kok), form = $('form', kart), posta = $('[type=email]', form); let sahne = null, yukleniyor = false, yakin = false, acik = false, mesgul = false;
+  const canli = () => sahne && kok.classList.contains('canli'), bekle = (ms) => new Promise((r) => setTimeout(r, ms));
+  const goster = async (on) => { if (on) { mektup.hidden = false; void mektup.offsetHeight; mektup.classList.add('acik'); } else { mektup.classList.remove('acik'); if (motionOn()) await bekle(320); mektup.hidden = true; } };
+  const cevir = async (on) => {
+    if (mesgul || on === acik) return; mesgul = true; acik = on; kok.classList.add('denendi'); dokun.setAttribute('aria-expanded', on); dokun.setAttribute('aria-label', on ? dokun.dataset.kapat : dokun.dataset.ac);
+    try { if (on) { mektup.hidden = false; const r = mektup.getBoundingClientRect(); if (canli()) await sahne.mektup(true, r); await goster(true); sahne?.birak(); } else { const r = mektup.getBoundingClientRect(); await goster(false); if (canli()) await sahne.mektup(false, r); } } finally { mesgul = false; }
+  };
+  dokun.addEventListener('click', () => cevir(!acik)); kok.addEventListener('keydown', (e) => { if (e.key === 'Escape' && acik) { cevir(false); dokun.focus({ preventScroll: true }); } });
+  posta.addEventListener('input', () => sahne?.yaz(posta.value.length / 20));
+  form.addEventListener('temizlendi', () => { const r = kart.getBoundingClientRect(); if (acik) { acik = false; goster(false); dokun.setAttribute('aria-expanded', 'false'); dokun.setAttribute('aria-label', dokun.dataset.ac); } if (canli()) sahne.gonder(r); });
+  const kur = async () => {
+    const on = gl && motionOn(); kok.classList.toggle('canli', on); sahne?.ac(on); if (sahne || yukleniyor || !yakin || !on) return; yukleniyor = true;
+    try { const { createSise } = await import('./sise.js'); sahne = await createSise(kok); kok.sahne = sahne; sahne.yaz(posta.value.length / 20); sahne.ac(motionOn()); } catch (h) { console.error(h); sahne = null; kok.classList.remove('canli'); }
+  };
+  kur(); addEventListener('hareket', kur); new IntersectionObserver(([e], io) => { if (e.isIntersecting) { io.disconnect(); yakin = true; kur(); } }, { rootMargin: '1000px' }).observe(kok);
+}

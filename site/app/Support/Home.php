@@ -152,7 +152,7 @@ class Home
 
     private static function newsletter(): ?array
     {
-        return Mailing::open() ? ['ton' => Theme::color('sea')] : null;
+        return Mailing::open() ? ['ton' => Theme::color('sea'), 'kitap' => Book::published()->with(Book::CARD)->newest()->first()] : null;
     }
 
     private static function text(HomeSection $s): ?array
