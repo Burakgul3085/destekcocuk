@@ -121,7 +121,7 @@ class ContentPanelTest extends TestCase
         $button = ['dugme' => ['tr' => 'Bak', 'en' => 'See']];
         $cases = [
             ['raf', ['kaynak' => 'yeni', 'sayi' => 5, 'yaslar' => true]], ['raf', ['kaynak' => 'yas', 'grup_id' => $age->id, 'sayi' => 6]], ['raf', ['kaynak' => 'secilen', 'books' => [$book->id]]],
-            ['seri', ['series_id' => $series->id] + $button], ['onizleme', ['book_id' => $book->id, 'tema' => 'deniz', 'oyun' => false]], ['setler', ['sayi' => 4]], ['kisiler', ['sayi' => 7]], ['kisiler', ['people' => [$person->id]]], ['blog', ['sayi' => 2]],
+            ['seri', ['series_id' => $series->id] + $button], ['onizleme', ['book_id' => $book->id, 'tema' => 'deniz', 'oyun' => false]], ['setler', ['sayi' => 4]], ['kisiler', ['sayi' => 7]], ['kisiler', ['people' => [$person->id]]], ['blog', ['sayi' => 2]], ['toplu', ['sayi' => 9] + $button],
             ['yazi', ['media_id' => $media->id, 'ters' => true, 'target' => "kitap:{$book->id}"] + $button], ['yazi', ['target' => 'adres', 'url' => 'https://ornek.com'] + $button],
         ];
         foreach ($cases as [$type, $data]) {

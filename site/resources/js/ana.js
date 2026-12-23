@@ -112,3 +112,31 @@ for (const kok of $$('[data-kose]')) {
   const getir = () => { io.disconnect(); kok.classList.add('geldi'); kok.classList.remove('bekle'); setTimeout(() => kok.classList.remove('geldi'), 1600); }, io = new IntersectionObserver((e) => { if (e.some((q) => q.isIntersecting)) getir(); }, { rootMargin: '0px 0px -18% 0px' });
   io.observe($('.kosekart', kok)); addEventListener('hareket', (x) => { if (!x.detail && kok.classList.contains('bekle')) getir(); });
 }
+
+/* ---- toplu alım kamyonu: seçim, sayı ve hazır form bağlantısı 3D olmadan da çalışır; sahne yaklaşınca yüklenir ---- */
+for (const kok of $$('[data-kamyon]')) {
+  const liste = $('.kliste', kok), kitaplar = $$('.kkitap', liste), cocuk = $('.kcocuk input', kok), toplam = $('.ktoplam', kok), git = $('.kgit', kok), iste = $('.kiste', kok), vardi = $('.kvardi', kok), yol = $('.yolda', kok), v = kok.dataset, dil = document.documentElement.lang; let sahne = null, yukleniyor = false, yakin = false;
+  const secili = () => kitaplar.filter((k) => k.getAttribute('aria-pressed') === 'true'), sayi = () => Math.min(999, Math.max(1, parseInt(cocuk.value.replace(/\D/g, ''), 10) || 1)), canli = () => kok.classList.contains('canli'), durum = (d) => { v.durum = d; vardi.hidden = d === 'yukle'; $('div', vardi).hidden = d !== 'vardi'; if (d === 'yolda') $('p', vardi).textContent = v.yolda; };
+  const doldur = (s) => s.replace(':kitap', secili().length).replace(':cocuk', sayi()).replace(':toplam', (secili().length * sayi()).toLocaleString(dil));
+  const guncelle = () => {
+    const n = secili(); toplam.textContent = n.length ? doldur(v.toplam) : v.ipucu; git.disabled = !n.length; git.hidden = !canli(); iste.hidden = canli() || !n.length;
+    for (const a of $$('[data-teklif]', kok)) { a.dataset.asil ??= a.getAttribute('href'); const u = new URL(a.dataset.asil, location.href); if (n.length) { u.searchParams.set('kitap', n.map((k) => k.dataset.kitap).join('.')); u.searchParams.set('adet', n.length * sayi()); u.hash = v.form; } a.href = u.href; }
+    sahne?.yuk(n.length * sayi());
+  };
+  const basa = () => { if (v.durum === 'yukle') return; durum('yukle'); sahne?.geri(); };
+  kayan(liste, $('.krafbas .oklar', kok)); durum('yukle'); guncelle();
+  liste.addEventListener('click', (e) => { const k = e.target.closest('.kkitap'); if (!k || v.durum !== 'yukle') return; const on = k.getAttribute('aria-pressed') !== 'true'; k.setAttribute('aria-pressed', on); sahne?.kitap(k, on); guncelle(); });
+  cocuk.addEventListener('input', guncelle); cocuk.addEventListener('blur', () => { cocuk.value = sayi(); }); cocuk.addEventListener('keydown', (e) => { const y = { ArrowUp: 1, ArrowDown: -1 }[e.key]; if (y) { e.preventDefault(); cocuk.value = Math.min(999, Math.max(1, sayi() + y)); guncelle(); } });
+  $('.kcocuk', kok).addEventListener('click', (e) => { const d = +e.target.closest('[data-adim]')?.dataset.adim; if (!d) return; cocuk.value = Math.min(999, Math.max(1, d > 0 ? (Math.floor(sayi() / d) + 1) * d : (Math.ceil(sayi() / -d) - 1) * -d)); guncelle(); });
+  git.addEventListener('click', async () => {
+    if (!sahne || v.durum !== 'yukle' || !secili().length) return; durum('yolda'); const alt = yol.getBoundingClientRect().bottom - innerHeight; if (alt > 0) scrollBy({ top: Math.min(alt, Math.max(0, kok.getBoundingClientRect().top + 40)), behavior: behavior() });
+    if (!await sahne.gonder()) return; durum('vardi'); $('p', vardi).textContent = doldur(v.vardi); $('a', vardi).focus({ preventScroll: true });
+  });
+  $('.kyeni', kok).addEventListener('click', () => { basa(); kitaplar[0].focus({ preventScroll: true }); });
+  // Hareket kapanınca resimli kamyona dönülür; seçilen kitaplar kalır
+  const kur = async () => {
+    const on = gl && motionOn(); kok.classList.toggle('canli', on); if (!on) basa(); sahne?.ac(on); guncelle(); if (sahne || yukleniyor || !yakin || !on) return; yukleniyor = true;
+    try { await document.fonts.load(`800 40px ${getComputedStyle(document.documentElement).getPropertyValue('--baslik')}`, 'A').catch(() => {}); const { createKamyon } = await import('./kamyon.js'); sahne = await createKamyon(kok); kok.sahne = sahne; secili().forEach((k) => sahne.kitap(k, true)); sahne.ac(motionOn()); guncelle(); } catch (h) { console.error(h); sahne = null; kok.classList.remove('canli'); guncelle(); }
+  };
+  kur(); addEventListener('hareket', kur); new IntersectionObserver(([e], io) => { if (e.isIntersecting) { io.disconnect(); yakin = true; kur(); } }, { rootMargin: '1000px' }).observe(kok);
+}

@@ -6,6 +6,7 @@ use App\Filament\Pages\SceneEditor;
 use App\Models\ActivityLog;
 use App\Models\AgeGroup;
 use App\Models\BookSet;
+use App\Models\Form;
 use App\Models\HomeSection;
 use App\Models\Person;
 use App\Models\Post;
@@ -15,6 +16,7 @@ use App\Support\Home;
 use App\Support\Icons;
 use App\Support\PageStore;
 use App\Support\Scene;
+use App\Support\Settings;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\ValidationException;
@@ -125,6 +127,7 @@ class HomeTest extends TestCase
         $made['kisiler']->update(['is_visible' => false]);
         $made['yazi']->update(['sort' => 0]);
         $this->get('/')->assertDontSee('Elif Örnek</strong>', false)->assertSeeInOrder(['Yazı &lt;i&gt;', 'Seçilenler'], false);
+        $made['toplu']->update(['is_visible' => false]); // kamyonun seçim listesi bütün kitapları gösterir, burada yalnız raf ölçülür
         $made['raf']->update(['data' => ['baslik' => ['tr' => 'Yaşa göre'], 'kaynak' => 'yas', 'grup_id' => $age->id]]);
         $this->get('/')->assertSee('Aaa Kitabı')->assertDontSee('Bbb Kitabı');
     }
@@ -241,6 +244,36 @@ class HomeTest extends TestCase
         // panelde seçilen sayı geçerlidir
         $section->update(['data' => ['sayi' => 3]]);
         $this->get('/')->assertSee('Yazı 3')->assertDontSee('Yazı 2')->assertDontSee('class="kosealt"', false);
+    }
+
+    public function test_bulk_section_lets_visitors_load_books_for_the_quote_form(): void
+    {
+        $this->withoutScene();
+        $form = Form::findOrFail(Settings::get('bulk.form'));
+        $section = $this->section('toplu', ['baslik' => ['tr' => 'Bir kamyon hikâye', 'en' => null]]);
+
+        // kitap yokken yalnız resimli kamyon ve düğme
+        $this->get('/')->assertOk()->assertSee('Bir kamyon hikâye')->assertSee('kamyon.webp')->assertDontSee('data-kamyon', false);
+
+        $this->book(['title' => 'Taslak kitap', 'is_published' => false]);
+        $first = $this->book(['title' => 'Eski <b>kitap</b>']);
+        $second = $this->book(['title' => 'Yeni kitap'], ['front_id' => $this->cover()->id]);
+        $html = $this->get('/')->assertSee('data-form="form-'.$form->id.'"', false)->assertSee('data-kitap="'.$first->id.'"', false)->assertSee('data-kitap="'.$second->id.'"', false)
+            ->assertSee('Eski &lt;b&gt;kitap&lt;/b&gt;: kamyona yükle', false)->assertSee('Yola çık')->assertSee('data-okul="OKUL"', false)->assertDontSee('Taslak kitap')->getContent();
+        $this->assertSame(2, substr_count($html, 'class="kkitap"'));
+        $this->get('/en')->assertSee('Choose the books to load')->assertSee('data-okul="SCHOOL"', false);
+
+        // panelde seçilen sayı geçerlidir
+        $section->update(['data' => ['sayi' => 1]]);
+        $this->assertSame(1, substr_count($this->get('/')->getContent(), 'class="kkitap"'));
+
+        // formda kitap sorusu yoksa seçilenler taşınamaz: seçim çıkmaz
+        $form->update(['fields' => collect($form->fields)->reject(fn ($f) => $f['type'] === 'kitap')->values()->all()]);
+        $this->get('/')->assertSee('kamyon.webp')->assertDontSee('data-kamyon', false);
+
+        // form kapanınca bölüm de kalkar
+        $form->update(['is_open' => false]);
+        $this->get('/')->assertOk()->assertDontSee('kamyon.webp');
     }
 
     public function test_reading_corner_follows_the_theme_and_game_chosen_in_the_panel(): void

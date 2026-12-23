@@ -34,7 +34,7 @@ class Home
             }
             $data = match ($section->type) {
                 'raf' => self::shelf($section), 'seri' => self::series($section), 'onizleme' => self::preview($section), 'setler' => self::sets($section),
-                'kisiler' => self::people($section), 'blog' => self::posts($section), 'toplu' => self::bulk(), 'bulten' => self::newsletter(), 'yazi' => self::text($section),
+                'kisiler' => self::people($section), 'blog' => self::posts($section), 'toplu' => self::bulk($section), 'bulten' => self::newsletter(), 'yazi' => self::text($section),
                 default => null,
             };
 
@@ -139,9 +139,15 @@ class Home
         return $posts->isEmpty() ? null : ['posts' => $posts];
     }
 
-    private static function bulk(): ?array
+    /** Kitap seçimi yalnız teklif formunda kitap sorusu varken çıkar; yoksa seçilenler forma taşınamaz */
+    private static function bulk(HomeSection $s): ?array
     {
-        return ($link = Links::resolve('sayfa:bulk')) ? ['link' => $link] : null;
+        if (! ($link = Links::resolve('sayfa:bulk')) || ! ($form = Contact::form('bulk.form'))) {
+            return null;
+        }
+        $asks = collect($form->fields)->contains('type', 'kitap');
+
+        return ['link' => $link, 'form' => $form->id, 'books' => $asks ? Book::published()->with(Book::CARD)->newest()->limit(self::count($s, 12, 24))->get() : collect()];
     }
 
     private static function newsletter(): ?array
