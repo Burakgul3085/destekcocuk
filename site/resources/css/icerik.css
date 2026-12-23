@@ -8,7 +8,7 @@ html:not(.js) .jsli{display:none!important}
 .kisiler{flex:1;padding:2rem var(--kenar) 0;text-align:center}.kisiler .bolumyazi{margin-inline:auto}
 .susay{position:absolute;width:clamp(90px,11vw,170px);right:7%;top:0;filter:drop-shadow(0 0 40px #ffe08a88)}
 .pencere{display:block;position:relative;aspect-ratio:1/1.02;overflow:hidden;border:clamp(7px,1vw,12px) solid #fff;border-radius:50% 50% 4px 4px/34% 34% 4px 4px;background:radial-gradient(circle at 50% 40%,#FFF0BC,#FFC94D);box-shadow:0 0 44px #ffd05a66,0 8px 16px #0005,inset 0 8px 18px #7a3d0066}
-.pencere img{position:absolute;bottom:0;left:50%;width:74%;transform:translate(-50%,7%);transition:transform .55s var(--yay)}.pencere.foto img{inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 25%;transform:none}
+.pencere img{position:absolute;bottom:0;left:50%;width:74%;transform:translate(-50%,7%);transition:transform .55s var(--yay)}.pencere.foto img{inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 6%;transform:none}
 
 
 /* blog */

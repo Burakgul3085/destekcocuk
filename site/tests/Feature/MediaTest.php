@@ -92,6 +92,19 @@ class MediaTest extends TestCase
         $this->assertSame('ördek', Media::first()->name);
     }
 
+    public function test_photographer_and_source_are_entered_in_panel(): void
+    {
+        $this->asAdmin();
+        $media = Media::factory()->create();
+        $edit = fn (string $url) => Livewire::test(ManageMedia::class)->callAction(TestAction::make('edit')->table($media), ['credit' => 'Ada Işık', 'credit_url' => $url]);
+
+        $edit('javascript://ornek.test/%0aalert(1)')->assertHasFormErrors(['credit_url']);
+        $this->assertNull($media->refresh()->credit);
+
+        $edit('https://ornek.test/foto')->assertHasNoFormErrors();
+        $this->assertSame(['Ada Işık', 'https://ornek.test/foto'], [$media->refresh()->credit, $media->credit_url]);
+    }
+
     public function test_used_image_cannot_be_deleted(): void
     {
         $this->asAdmin();

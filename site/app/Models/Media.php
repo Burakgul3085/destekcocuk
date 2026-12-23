@@ -16,7 +16,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Storage;
 
 // Dosya yolu ve türü yalnız MediaStore tarafından yazılır
-#[Fillable(['name', 'alt'])]
+#[Fillable(['name', 'alt', 'credit', 'credit_url'])]
 class Media extends Model
 {
     /** @use HasFactory<MediaFactory> */
@@ -86,7 +86,7 @@ class Media extends Model
 
     public static function activityFields(): array
     {
-        return ['name' => 'Ad', 'alt' => 'Açıklama'];
+        return ['name' => 'Ad', 'alt' => 'Açıklama', 'credit' => 'Fotoğrafçı', 'credit_url' => 'Fotoğrafın kaynağı'];
     }
 
     public static function trashLabel(): string

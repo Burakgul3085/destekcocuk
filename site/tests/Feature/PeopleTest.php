@@ -96,6 +96,20 @@ class PeopleTest extends TestCase
         $this->assertTrue(str_contains($next, 'Ela Çizer') && str_contains($next, 'Zeki Uzak')); // ilk kişinin öncesi listenin sonu
     }
 
+    public function test_photographer_is_named_only_when_known(): void
+    {
+        $photo = $this->cover();
+        $this->person('Foto Kişi', data: ['photo_id' => $photo->id]);
+        $this->get('/yazarlar-cizerler/foto-kisi')->assertOk()->assertDontSee('class="fotograf"', false);
+
+        $photo->update(['credit' => 'Ada <b>Işık</b>, CC BY 4.0']);
+        $this->get('/yazarlar-cizerler/foto-kisi')->assertSee('Fotoğraf: Ada <b>Işık</b>, CC BY 4.0')->assertDontSee('<b>Işık</b>', false);
+
+        $photo->update(['credit_url' => 'https://ornek.test/foto']);
+        $this->get('/yazarlar-cizerler/foto-kisi')->assertSee('<a href="https://ornek.test/foto" target="_blank" rel="noopener nofollow">Fotoğraf: Ada', false);
+        $this->get('/en/authors/foto-kisi')->assertOk()->assertSee('Photo: Ada');
+    }
+
     public function test_only_person_has_no_neighbours_and_no_partners(): void
     {
         $this->person('Tek Kişi');

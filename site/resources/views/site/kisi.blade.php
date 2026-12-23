@@ -38,6 +38,7 @@
             </ul>
             @if ($quote)<blockquote class="odasoz">{{ $quote }}</blockquote>@endif
             @if ($bio)<div class="tanitim" lang="{{ filled($person->bio[app()->getLocale()] ?? null) ? app()->getLocale() : 'tr' }}">@foreach (preg_split('/\R{2,}/', trim($bio)) as $part)<p>{!! nl2br(e($part)) !!}</p>@endforeach</div>@endif
+            @if ($credit = $person->photo?->credit)<p class="fotograf">@if ($person->photo->credit_url)<a href="{{ $person->photo->credit_url }}" target="_blank" rel="noopener nofollow">{{ str_replace(':ad', $credit, t('kisi.fotograf')) }}</a>@else{{ str_replace(':ad', $credit, t('kisi.fotograf')) }}@endif</p>@endif
         </div>
     </section>
 

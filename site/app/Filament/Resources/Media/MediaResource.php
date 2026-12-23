@@ -49,6 +49,8 @@ class MediaResource extends Resource
             TextInput::make('name')->label('Ad')->required()->maxLength(200)->helperText('Yalnız panelde aramak için.'),
             TextInput::make('alt.tr')->label('Açıklama (Türkçe)')->maxLength(250)->helperText('Görme engelli ziyaretçilere okunur, arama motorları da kullanır.'),
             TextInput::make('alt.en')->label('Açıklama (İngilizce)')->maxLength(Translator::limit(250)),
+            TextInput::make('credit')->label('Fotoğrafçı')->maxLength(200)->placeholder('Örnek: Ayşe Yılmaz, CC BY 4.0')->helperText('Fotoğrafın izni adının yazılmasını istiyorsa doldurun. Yazar, çizer ve çevirmen sayfasında biyografinin altında görünür.'),
+            TextInput::make('credit_url')->label('Fotoğrafın kaynağı')->rule('url:http,https')->maxLength(500)->placeholder('https://')->helperText('Doldurursanız fotoğrafçının adı bu adrese bağlanır.'),
         ]);
     }
 

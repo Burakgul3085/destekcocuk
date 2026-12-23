@@ -77,6 +77,7 @@ return [
     'agac.yazar' => $m('Yazarlar ve çizerler', 'Düğme: yazarlar', 'Yazarlar', 'Authors'),
     'agac.cizer' => $m('Yazarlar ve çizerler', 'Düğme: çizerler', 'Çizerler', 'Illustrators'),
     'agac.cevirmen' => $m('Yazarlar ve çizerler', 'Düğme: çevirmenler', 'Çevirmenler', 'Translators'),
+    'kisi.fotograf' => $m('Yazarlar ve çizerler', 'Fotoğrafçının adı (:ad yerine ad gelir)', 'Fotoğraf: :ad', 'Photo: :ad'),
     'kisi.bir_kitap' => $m('Yazarlar ve çizerler', 'Tek kitabı olan', '1 kitap', '1 book'),
     'kisi.kac_kitap' => $m('Yazarlar ve çizerler', 'Kitap sayısı (:sayi yerine sayı gelir)', ':sayi kitap', ':sayi books'),
     'kisi.en_yeni' => $m('Yazarlar ve çizerler', 'Büyük duran kitabın etiketi', 'En yeni kitabı', 'Latest book'),
