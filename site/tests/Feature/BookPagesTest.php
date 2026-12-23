@@ -7,8 +7,10 @@ use App\Models\BookSet;
 use App\Models\Edition;
 use App\Models\PreviewPage;
 use App\Models\Series;
+use App\Support\MediaStore;
 use App\Support\PageCache;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Storage;
 use Tests\Concerns\MakesBooks;
 use Tests\TestCase;
 
@@ -47,6 +49,31 @@ class BookPagesTest extends TestCase
         }
         $this->assertSame(3, substr_count($html, 'class="sarkan"'));
         $this->assertStringNotContainsString('7. kitap', $html);
+    }
+
+    public function test_shelf_shows_the_real_spine_and_writes_the_title_when_there_is_none(): void
+    {
+        $tall = MediaStore::store($this->picture(60, 2400), 'sirt.jpg');
+        $short = MediaStore::store($this->picture(30, 700, [200, 40, 40]), 'sirt2.jpg');
+        $broken = MediaStore::store($this->picture(50, 2000, [40, 200, 40]), 'sirt3.jpg');
+        Storage::disk('public')->put("medya/{$broken->folder}/{$broken->file}", 'bozuk');
+        $this->book(['title' => 'Uzun sırtlı'], ['spine_id' => $tall->id]);
+        $this->book(['title' => 'Kısa sırtlı'], ['spine_id' => $short->id]);
+        $this->book(['title' => 'Bozuk sırtlı'], ['spine_id' => $broken->id]);
+        $this->book(['title' => 'Sırtsız']);
+
+        foreach (['/kitaplar', '/en/books'] as $url) {
+            $html = $this->page($url);
+            $this->assertStringContainsString("medya/{$tall->folder}/sirt.webp", $html);
+            $this->assertStringContainsString($short->url(480), $html, 'küçük görsel olduğu gibi kullanılır');
+            $this->assertStringContainsString($broken->url(480), $html, 'kopya üretilemezse sayfa yine açılır');
+            $this->assertSame(1, substr_count($html, '<span class="sirt" aria-hidden="true"><i>'));
+            $this->assertStringContainsString('<i>Sırtsız</i>', $html);
+        }
+
+        [$w, $h] = getimagesizefromstring(Storage::disk('public')->get("medya/{$tall->folder}/sirt.webp"));
+        $this->assertSame([23, 900], [$w, $h]);
+        Storage::disk('public')->assertMissing("medya/{$short->folder}/sirt.webp");
     }
 
     public function test_opened_cover_shows_the_first_page_only_when_allowed(): void

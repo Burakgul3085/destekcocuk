@@ -28,13 +28,13 @@ class Book extends Model
     use HasComments, HasFactory, HasLocales, HasSeo, HasSlug, RecordsActivity, Translates, Trashable;
 
     /** Kart ve listelerde gereken ilişkiler */
-    public const CARD = ['visibleEditions.front', 'authors', 'ageGroups'];
+    public const CARD = ['visibleEditions.front', 'visibleEditions.spine', 'authors', 'ageGroups'];
 
     /** Kitaplar sayfasının raflarında gerekenler: ilk iç sayfa ve seri ayracı da görünür */
     public const LISTED = [...self::CARD, 'visibleEditions.firstPage', 'series'];
 
     /** 3D duran kitaplarda (setler, seriler) gerekenler: arka kapak ve sırt da görünür */
-    public const SHELF = [...self::CARD, 'visibleEditions.back', 'visibleEditions.spine'];
+    public const SHELF = [...self::CARD, 'visibleEditions.back'];
 
     protected $casts = ['description' => 'array', 'released_on' => 'date', 'is_published' => 'boolean'];
 

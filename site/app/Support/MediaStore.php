@@ -31,6 +31,8 @@ class MediaStore
 
     private const WIDTHS = [480, 960, 1600];
 
+    private const SPINE = 900;
+
     public static function store(string $path, string $originalName): Media
     {
         $bytes = @file_get_contents($path);
@@ -121,6 +123,28 @@ class MediaStore
         }
 
         return url($disk->url($path));
+    }
+
+    /** Raftaki kitabın sırtı: ince uzun görselin küçük kopyası ilk istenişte üretilir */
+    public static function spine(Media $media): string
+    {
+        if ($media->mime === 'image/svg+xml' || $media->height <= self::SPINE) {
+            return $media->url(480);
+        }
+        $disk = Storage::disk(self::DISK);
+        $path = "medya/{$media->folder}/sirt.webp";
+
+        if (! $disk->exists($path)) {
+            try {
+                $disk->put($path, (string) self::decode((string) $disk->get("medya/{$media->folder}/{$media->file}"))->scaleDown(height: self::SPINE)->toWebp(82));
+            } catch (Throwable $e) {
+                report($e);
+
+                return $media->url(480);
+            }
+        }
+
+        return $disk->url($path);
     }
 
     private static function raster(string $bytes): array
