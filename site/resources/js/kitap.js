@@ -2,7 +2,7 @@
 import { $, $$, motionOn, json } from './ortak.js';
 
 const { secili, baskilar, metin } = json('kitap-veri'), kutu = $('.inceleme'), tuval = $('.masa canvas'), kumanda = $('.kumanda'), stil = getComputedStyle(document.documentElement);
-let no = secili, v = null, sira = 0, acik = false, ac = null, arkada = false; const b = () => baskilar[no], kucukEkran = innerWidth < 760, govde = document.body;
+let no = kutu.dataset.secili ?? secili, v = null, sira = 0, acik = false, ac = null, arkada = false; const b = () => baskilar[no], kucukEkran = innerWidth < 760, govde = document.body;
 // Simgeli düğmede yazı, simgenin yanındaki etikettedir
 const etiket = (e, yazi) => { ($('span', e) ?? e).textContent = yazi; };
 const dugme = (s) => $(s, kumanda), goster = (s, x) => { const e = dugme(s); if (e) e.hidden = !x; };
@@ -21,6 +21,8 @@ $$('[data-baski]').forEach((a) => a.addEventListener('click', (e) => {
   $$('[data-bilgi]').forEach((x) => { x.hidden = +x.dataset.bilgi !== id; if (!x.hidden && x.dataset.baslik) document.title = document.title.replace(/^.*(?= – )/, () => x.dataset.baslik); });
   b().ton.forEach((c, i) => govde.style.setProperty(`--t${i}`, c)); history.replaceState(null, '', a.href); duzKapak(); kur();
 }));
+// Set sayfası: masadaki başka bir kitap ele alındı
+kutu.addEventListener('sec', (e) => { no = e.detail; duzKapak(); duzOku.ciz?.(); kur(); });
 function duzKapak() {
   const k = $('.duz'), e = b(); k.style.setProperty('--or', e.oran);
   if (e.on) k.replaceChildren(Object.assign(new Image(), { src: e.onKucuk, alt: '' })); else { const s = document.createElement('span'); s.className = 'kapaksiz'; s.textContent = e.ad; k.replaceChildren(s); }
@@ -61,7 +63,7 @@ async function kur() {
     v.build({ front: on, back: arka, spine: sirt, spineDraw: c.sirt, color: e.ton[4], endp: c.icKapak(), pages: sayfalar, ratio: e.oran, heightMm: e.boyMm, thickMm: e.kalinMm, pageCount: e.sayfa, binding: e.cilt });
     arkada = false; arkaYaz(); kumanda.hidden = false;
     // İlk açılışta 3D kitap, düz kapağın üstüne birebir oturur; göz geçişi değil kitabın eğilişini görür
-    const ilk = !kutu.classList.contains('hazir'), eg = ilk ? v.giris($('.duz').firstElementChild.getBoundingClientRect()) : null; kutu.classList.add('hazir'); if (ilk) setTimeout(() => { eg(); ipucu(); }, motionOn() ? 240 : 0); else ipucu();
+    const ilk = !kutu.classList.contains('hazir'), eg = ilk ? v.giris($('.duz').firstElementChild.getBoundingClientRect()) : null; kutu.classList.add('hazir'); kutu.dispatchEvent(new CustomEvent('hazir')); if (ilk) setTimeout(() => { eg(); ipucu(); }, motionOn() ? 240 : 0); else ipucu();
   } catch (h) { console.error(h); if (n === sira) { kutu.classList.remove('hazir'); kumanda.hidden = true; } } finally { if (n === sira) kutu.classList.remove('yukleniyor'); }
 }
 const ip = $('.ipucu'); function ipucu() { ip.textContent = b().sayfalar.length ? metin.ipucu_ac : metin.ipucu; ip.hidden = false; }

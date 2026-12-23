@@ -60,6 +60,7 @@ class BookSetResource extends Resource
                 Textarea::make('description.en')->label('Tanıtım (İngilizce)')->rows(4)->maxLength(Translator::limit(4000)),
                 MediaPicker::make('cover_id')->label('Set görseli')->helperText('Boşsa kitapların kapakları yan yana görünür.'),
                 ColorPicker::make('color')->label('Sayfa rengi')->hex()->regex('/^#[0-9a-fA-F]{6}$/')->validationMessages(['regex' => 'Rengi #3DA5B8 biçiminde yazın.'])->helperText('Boşsa renk görselden alınır.'),
+                Toggle::make('boxed')->label('Bu set kutulu satılıyor')->helperText('Açıksa kitaplar sitede karton kutunun içinde durur. Set kutusuyla gönderilmiyorsa kapalı bırakın.')->default(false)->columnSpanFull(),
             ]),
             Section::make('Satış')->columns(3)->schema(ShopFields::form()),
             Section::make('Yayın')->columns(2)->schema([Toggle::make('is_published')->label('Sitede yayınla')->default(false), BookResource::slug('setler')]),

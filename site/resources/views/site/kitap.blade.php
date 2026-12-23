@@ -44,7 +44,7 @@
                         <div class="alis">
                             <x-fiyat :product="$e"/>
                             <x-satin-al :product="$e"/>
-                            @if ($e->price !== null)<p class="dip">{{ t('fiyat.not') }}</p>@endif
+                            @if ($e->price !== null)<p class="altnot">{{ t('fiyat.not') }}</p>@endif
                         </div>
                     @endif
                     @if ($text)

@@ -10,6 +10,7 @@ use App\Models\Concerns\SoldInShop;
 use App\Models\Concerns\Translates;
 use App\Models\Concerns\Trashable;
 use App\Support\Theme;
+use App\Support\Viewer;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
@@ -17,14 +18,15 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Support\Collection;
 
 /** Set ayrı bir üründür; içindeki kitaplara bağlanır. */
-#[Fillable(['name', 'name_en', 'slug', 'description', 'isbn', 'price', 'list_price', 'stock', 'shop_url', 'cover_id', 'color', 'is_published', 'sort'])]
+#[Fillable(['name', 'name_en', 'slug', 'description', 'isbn', 'price', 'list_price', 'stock', 'shop_url', 'cover_id', 'color', 'boxed', 'is_published', 'sort'])]
 class BookSet extends Model
 {
     use HasFactory, HasLocales, HasSeo, HasSlug, RecordsActivity, SoldInShop, Translates, Trashable;
 
-    protected $casts = ['description' => 'array', 'is_published' => 'boolean'];
+    protected $casts = ['description' => 'array', 'boxed' => 'boolean', 'is_published' => 'boolean'];
 
     protected $attributes = ['stock' => 'in_stock'];
 
@@ -67,16 +69,47 @@ class BookSet extends Model
         return Theme::tones($this->color ?: $this->cover?->color ?: $this->books->first()?->edition()?->front?->color);
     }
 
-    /** Kitapları tek tek almaya göre kazanç; bir kitabın bile fiyatı bilinmiyorsa hesaplanmaz */
-    public function gain(): ?float
+    /** Kitapların tek tek toplam fiyatı; bir kitabın bile fiyatı bilinmiyorsa hesaplanmaz */
+    public function separately(): ?float
     {
         $prices = $this->books->map(fn (Book $book) => $book->edition('tr')?->price);
-        if ($this->price === null || $prices->isEmpty() || $prices->contains(null)) {
-            return null;
-        }
-        $saving = round($prices->sum(fn ($price) => (float) $price) - (float) $this->price, 2);
+
+        return $prices->isEmpty() || $prices->contains(null) ? null : round($prices->sum(fn ($price) => (float) $price), 2);
+    }
+
+    /** Kitapları tek tek almaya göre kazanç */
+    public function gain(): ?float
+    {
+        $saving = $this->price === null || $this->separately() === null ? 0 : round($this->separately() - (float) $this->price, 2);
 
         return $saving > 0 ? $saving : null;
+    }
+
+    /** Bütün kitapların sayfa sayısı; biri bile girilmemişse bilinmez */
+    public function pageCount(): ?int
+    {
+        $pages = $this->books->map(fn (Book $book) => $book->edition()?->page_count);
+
+        return $pages->isEmpty() || $pages->contains(fn ($n) => ! $n) ? null : $pages->sum();
+    }
+
+    /** Kitapların yaşları, küçükten büyüğe @return Collection<int, string> */
+    public function ages(): Collection
+    {
+        return $this->books->flatMap->ageGroups->unique('id')->sortBy('sort')->map->label()->values();
+    }
+
+    /**
+     * Raftaki 3D kitapların tarayıcıya giden bilgileri; kitabı olmayan set, adı yazılı tek kitap gibi durur
+     *
+     * @return array<string, mixed>
+     */
+    public function shelf(): array
+    {
+        $tones = $this->tones();
+
+        return ['ad' => $this->label(), 'kutulu' => $this->boxed, 'ton' => $tones, 'resim' => $this->cover?->url(960),
+            'kitaplar' => $this->books->map(fn (Book $book) => Viewer::shelf($book, $book->edition()))->values()->all() ?: [['id' => 0, 'ad' => $this->label(), 'ton' => $tones, 'oran' => .75]]];
     }
 
     public static function shopType(): string
@@ -96,7 +129,7 @@ class BookSet extends Model
 
     public static function activityFields(): array
     {
-        return ['seo' => 'Google görünüşü', 'name' => 'Ad', 'name_en' => 'İngilizce adı', 'description' => 'Tanıtım', ...self::shopFields(), 'cover_id' => 'Görsel', 'color' => 'Renk', 'is_published' => 'Yayında', 'slug' => 'Adres'];
+        return ['seo' => 'Google görünüşü', 'name' => 'Ad', 'name_en' => 'İngilizce adı', 'description' => 'Tanıtım', ...self::shopFields(), 'cover_id' => 'Görsel', 'color' => 'Renk', 'boxed' => 'Kutulu', 'is_published' => 'Yayında', 'slug' => 'Adres'];
     }
 
     public static function trashLabel(): string

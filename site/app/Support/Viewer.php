@@ -20,6 +20,13 @@ class Viewer
         ];
     }
 
+    /** Raftaki küçük kitap için yetenler (setler) @return array<string, mixed> */
+    public static function shelf(Book $book, Edition $e): array
+    {
+        return ['id' => $e->id, 'ad' => $e->title ?: $book->label(), 'ton' => $book->tones($e), 'on' => $e->front?->url(960), 'arka' => $e->back?->url(480), 'sirt' => $e->spine?->url(960),
+            'oran' => self::ratio($e), 'boyMm' => $e->height_mm, 'kalinMm' => $e->thickness_mm, 'sayfa' => $e->page_count];
+    }
+
     /** @return array<string, string> */
     public static function texts(): array
     {
