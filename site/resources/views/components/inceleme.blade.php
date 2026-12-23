@@ -13,6 +13,7 @@
         <button type="button" class="kucuk arka">@if ($simge){!! App\Support\Icons::svg('dondur') !!}<span>{{ $texts['arka'] }}</span>@else{{ $texts['arka'] }}@endif</button>
         <button type="button" class="kucuk kapat" hidden>@if ($simge){!! App\Support\Icons::svg('kapat') !!}<span>{{ $texts['kapat'] }}</span>@else{{ $texts['kapat'] }}@endif</button>
         <button type="button" class="kucuk ses" aria-pressed="false" @if (! $viewer[$chosen->id]['sayfalar']) hidden @endif>@if ($simge){!! App\Support\Icons::svg('ses') !!}<span>{{ $texts['ses_kapali'] }}</span>@else{{ $texts['ses_kapali'] }}@endif</button>
+        <button type="button" class="kucuk buyutec" aria-pressed="false" hidden>@if ($simge){!! App\Support\Icons::svg('buyutec') !!}<span>{{ $texts['buyutec'] }}</span>@else{{ $texts['buyutec'] }}@endif</button>
         <button type="button" class="kucuk buyut" aria-pressed="false">@if ($simge){!! App\Support\Icons::svg('buyut') !!}<span>{{ $texts['buyut'] }}</span>@else{{ $texts['buyut'] }}@endif</button>
     </div>
 </section>

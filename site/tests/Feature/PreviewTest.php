@@ -7,6 +7,7 @@ use App\Filament\Resources\Books\Pages\BookPages;
 use App\Models\ActivityLog;
 use App\Models\Media;
 use App\Models\PreviewPage;
+use App\Support\MediaStore;
 use App\Support\PageStore;
 use App\Support\Settings;
 use Illuminate\Http\UploadedFile;
@@ -150,5 +151,79 @@ class PreviewTest extends TestCase
         // Kapatınca belirginlik ayarı kaybolmaz
         Livewire::test(PreviewSettings::class)->fillForm(['preview' => ['watermark' => false]])->call('save')->assertHasNoFormErrors();
         $this->assertSame(55, (int) Settings::get('preview.watermark_opacity'));
+    }
+
+    /** İşaret bir dikdörtgen bölgede zeminden ne kadar ayrılıyor: [en koyu, en açık] */
+    private function tones(string $path, int $x, int $w): array
+    {
+        $image = imagecreatefromstring(Storage::disk('public')->get($path));
+        $tones = [];
+        for ($j = 0; $j < imagesy($image); $j += 2) {
+            for ($i = $x; $i < $x + $w; $i += 2) {
+                $c = imagecolorat($image, $i, $j);
+                $tones[] = (int) (.299 * ($c >> 16 & 255) + .587 * ($c >> 8 & 255) + .114 * ($c & 255));
+            }
+        }
+
+        return [min($tones), max($tones)];
+    }
+
+    /** @param list<array{0: int, 1: int, 2: int}> $columns yan yana eşit sütunların renkleri */
+    private function striped(array $columns): string
+    {
+        $image = imagecreatetruecolor(1200, 1500);
+        foreach ($columns as $i => $rgb) {
+            $w = intdiv(1200, count($columns));
+            imagefilledrectangle($image, $i * $w, 0, ($i + 1) * $w - 1, 1499, imagecolorallocate($image, ...$rgb));
+        }
+        imagepng($image, $path = tempnam(sys_get_temp_dir(), 'dc'));
+
+        return $path;
+    }
+
+    public function test_watermark_shows_on_light_dark_and_mixed_pages(): void
+    {
+        $edition = $this->book()->editions()->first();
+        $file = fn (array $columns) => 'sayfa/'.PageStore::store($edition, $this->striped($columns))->folder.'/buyuk.webp';
+
+        [$dark, $light] = $this->tones($file([[255, 255, 255]]), 0, 1200);
+        $this->assertLessThan(215, $dark, 'beyaz sayfada işaret koyu basılır');
+        $this->assertGreaterThan(140, $dark, 'altındaki yazı okunur kalır');
+        $this->assertGreaterThan(250, $light);
+
+        $light = $this->tones($file([[20, 20, 30]]), 0, 1200)[1];
+        $this->assertGreaterThan(45, $light, 'koyu sayfada işaret açık basılır');
+
+        // Yarısı beyaz yarısı koyu sayfa: iki yarıda da görünür
+        $mixed = $file([[255, 255, 255], [20, 20, 30]]);
+        $this->assertLessThan(225, $this->tones($mixed, 0, 560)[0]);
+        $this->assertGreaterThan(45, $this->tones($mixed, 640, 560)[1]);
+    }
+
+    public function test_uploaded_watermark_gets_its_opposite_tone_too(): void
+    {
+        $image = imagecreatetruecolor(300, 90);
+        imagefilledrectangle($image, 0, 0, 299, 89, imagecolorallocate($image, 200, 0, 0));
+        imagepng($image, $path = tempnam(sys_get_temp_dir(), 'dc'));
+        $media = MediaStore::store($path, 'isaret.png');
+        Settings::save(['preview.watermark' => true, 'preview.watermark_image' => $media->id, 'preview.watermark_opacity' => 60], 'deneme');
+        $edition = $this->book()->editions()->first();
+
+        foreach ([[[255, 255, 255], 0], [[10, 10, 10], 1]] as [$rgb, $edge]) {
+            $page = PageStore::store($edition, $this->striped([$rgb]));
+            $tone = $this->tones("sayfa/{$page->folder}/buyuk.webp", 0, 1200)[$edge];
+            $edge ? $this->assertGreaterThan(100, $tone) : $this->assertLessThan(190, $tone);
+        }
+    }
+
+    public function test_magnifier_button_waits_for_the_open_book_in_both_languages(): void
+    {
+        $book = $this->book(['title' => 'Mercekli', 'title_en' => 'Lens']);
+        PageStore::store($book->editions()->first(), $this->picture(900, 1200));
+
+        foreach (['/kitaplar/' => 'Büyüteç', '/en/books/' => 'Magnifier'] as $path => $label) {
+            $html = $this->get($path.$book->slug)->assertOk()->getContent();
+            $this->assertMatchesRegularExpression('~class="kucuk buyutec" aria-pressed="false" hidden>'.$label.'</button>~', $html);
+        }
     }
 }

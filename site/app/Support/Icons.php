@@ -50,6 +50,7 @@ class Icons
         'dondur' => '<path d="M3.5 12a8.5 8.5 0 0 1 14.6-5.9L21 9M21 3.5V9h-5.5M20.5 12a8.5 8.5 0 0 1-14.6 5.9L3 15M3 20.5V15h5.5"/>',
         'kapat' => '<path d="M6 6l12 12M18 6 6 18"/>',
         'ses' => '<path d="M11 5 6.2 9H3v6h3.2L11 19z"/><path class="dalga" d="M15 9.2a4 4 0 0 1 0 5.6M17.8 6.4a8 8 0 0 1 0 11.2"/><path class="sus" d="m15.5 9.5 5 5M20.5 9.5l-5 5"/>',
+        'buyutec' => '<circle cx="10.5" cy="10.5" r="6.8"/><path d="m15.6 15.6 5 5M10.5 7.8v5.4M7.8 10.5h5.4"/>',
         'buyut' => '<path d="M9 3.5H3.5V9M15 3.5h5.5V9M9 20.5H3.5V15M15 20.5h5.5V15"/>',
         'suzgec' => '<path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/>',
         'barkod' => '<path d="M4 5v14M7.5 5v14M11 5v14M14 5v14M17 5v14M20.5 5v14"/>',

@@ -30,7 +30,7 @@ class Viewer
     /** @return array<string, string> */
     public static function texts(): array
     {
-        return collect(['ac', 'kapat', 'onceki', 'sonraki', 'arka', 'on', 'ses_acik', 'ses_kapali', 'buyut', 'kucult', 'ipucu', 'ipucu_ac', 'son', 'son_alt', 'hata'])->mapWithKeys(fn ($k) => [$k => t("onizleme.{$k}")])->all();
+        return collect(['ac', 'kapat', 'onceki', 'sonraki', 'arka', 'on', 'ses_acik', 'ses_kapali', 'buyutec', 'buyut', 'kucult', 'ipucu', 'ipucu_ac', 'son', 'son_alt', 'hata'])->mapWithKeys(fn ($k) => [$k => t("onizleme.{$k}")])->all();
     }
 
     /** Kitabın en/boy oranı: önce kapak görseli, yoksa girilen ölçüler */

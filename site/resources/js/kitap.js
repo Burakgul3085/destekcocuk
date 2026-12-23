@@ -50,7 +50,7 @@ const simdi = $('.seriraf .simdi'), raf = simdi?.parentElement; if (raf) raf.scr
 
 /* ---- düğmelerin durumu ---- */
 function durum(st) {
-  const s = b().sayfalar.length, o = st.open > .02, l = st.page * 2; goster('.ac', s && !o); goster('.cevir', s && o); goster('.kapat', s && o); goster('.arka', !o); goster('.ses', s > 0);
+  const s = b().sayfalar.length, o = st.open > .02, l = st.page * 2; goster('.ac', s && !o); goster('.cevir', s && o); goster('.kapat', s && o); goster('.arka', !o); goster('.ses', s > 0); goster('.buyutec', s && o); if (!s || !o) buyutec(false);
   $('.sayfa').textContent = `${[l, l + 1].filter((n) => n > 0 && n <= s).join('-') || s} / ${s}`; $('.ileri').disabled = st.page >= st.n - 1;
   if (o && arkada) { arkada = false; arkaYaz(); }
   kutu.dispatchEvent(new CustomEvent('kitap')); // çevresindeki sahne (okuma.js) sayfayı izler
@@ -71,11 +71,20 @@ async function kur() {
 }
 const ip = $('.ipucu'); function ipucu() { ip.textContent = b().sayfalar.length ? metin.ipucu_ac : metin.ipucu; ip.hidden = false; }
 
+/* ---- büyüteç: ilk istenişte yüklenir ---- */
+let mr = null, isteniyor = false;
+async function buyutec(on) {
+  isteniyor = on; const d = dugme('.buyutec'); d?.setAttribute('aria-pressed', String(on)); if (!on) return mr?.ac(false);
+  try { mr ??= (await import('./mercek.js')).mercek({ masa: $('.masa'), kitap: () => v, sayfa: (i) => b().sayfalar[i]?.b }); if (isteniyor) mr.ac(true); } catch (h) { console.error(h); isteniyor = false; d?.setAttribute('aria-pressed', 'false'); }
+}
+dugme('.buyutec').addEventListener('click', () => buyutec(!isteniyor));
+
 /* ---- büyütme ---- */
 const buyut = (x) => { const d = dugme('.buyut'); govde.classList.toggle('buyuk', x); etiket(d, x ? metin.kucult : metin.buyut); d.setAttribute('aria-pressed', String(x)); kutu.dispatchEvent(new CustomEvent('buyut')); };
 dugme('.buyut').addEventListener('click', () => buyut(!govde.classList.contains('buyuk')));
 addEventListener('keydown', (e) => {
-  if (e.key === 'Escape') buyut(false);
+  if (e.key === 'Escape') { if (isteniyor) return buyutec(false); buyut(false); }
+  const ok = e.shiftKey && isteniyor && kutu.contains(document.activeElement) && { ArrowRight: [1, 0], ArrowLeft: [-1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key]; if (ok) { e.preventDefault(); return mr?.kaydir(ok[0] * 30, ok[1] * 30); }
   if (!v || !b().sayfalar.length || !(kutu.contains(document.activeElement) || govde.classList.contains('buyuk'))) return;
   if (e.key === 'ArrowRight') v.turn(1); if (e.key === 'ArrowLeft') v.turn(-1); if (e.key === 'Enter' && document.activeElement === tuval) v.setOpen(!v.state.open);
 });

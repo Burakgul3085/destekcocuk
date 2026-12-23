@@ -240,6 +240,7 @@ return [
     'onizleme.on' => $m('3D kitap', 'Ön kapağı gösterme düğmesi', 'Önünü çevir', 'See the front'),
     'onizleme.ses_acik' => $m('3D kitap', 'Ses düğmesi (açıkken)', 'Ses açık', 'Sound on'),
     'onizleme.ses_kapali' => $m('3D kitap', 'Ses düğmesi (kapalıyken)', 'Ses kapalı', 'Sound off'),
+    'onizleme.buyutec' => $m('3D kitap', 'Büyüteç düğmesi (kitap açıkken)', 'Büyüteç', 'Magnifier'),
     'onizleme.buyut' => $m('3D kitap', 'Büyüt düğmesi', 'Büyüt', 'Full screen'),
     'onizleme.kucult' => $m('3D kitap', 'Küçült düğmesi', 'Küçült', 'Exit full screen'),
     'onizleme.son' => $m('3D kitap', 'Önizlemenin son sayfası', 'Hikâyenin devamı kitapta', 'The story continues in the book'),

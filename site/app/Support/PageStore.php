@@ -3,14 +3,12 @@
 namespace App\Support;
 
 use App\Models\Edition;
-use App\Models\Media;
 use App\Models\PreviewPage;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use Intervention\Image\Drivers\Gd\Driver;
 use Intervention\Image\ImageManager;
-use Intervention\Image\Interfaces\ImageInterface;
 use Throwable;
 
 /** Önizleme sayfaları: aslı kapalı klasörde, filigranlı iki boyu sitede */
@@ -55,7 +53,7 @@ class PageStore
 
         foreach (self::SIZES as $name => $longest) {
             $image = (clone $original)->scaleDown($longest, $longest);
-            self::watermark($manager, $image);
+            Watermark::stamp($image->core()->native());
             Storage::disk(self::PUBLIC)->put("sayfa/{$page->folder}/{$name}.webp", (string) $image->toWebp(82));
         }
     }
@@ -64,26 +62,5 @@ class PageStore
     {
         Storage::disk(self::PRIVATE)->delete("sayfa/{$page->folder}.webp");
         Storage::disk(self::PUBLIC)->deleteDirectory("sayfa/{$page->folder}");
-    }
-
-    private static function watermark(ImageManager $manager, ImageInterface $image): void
-    {
-        if (! Settings::get('preview.watermark')) {
-            return;
-        }
-
-        $custom = Media::where('mime', '!=', 'image/svg+xml')->find(Settings::get('preview.watermark_image'));
-        $mark = $manager->read($custom ? Storage::disk(MediaStore::DISK)->get("medya/{$custom->folder}/{$custom->file}") : file_get_contents(resource_path('gorsel/filigran.png')));
-        $mark->scale(width: (int) round($image->width() * .34));
-        $opacity = max(5, min(60, (int) Settings::get('preview.watermark_opacity')));
-
-        // Kırpılıp kullanılmasın diye sayfaya aralıklı, şaşırtmalı dağıtılır
-        $stepX = (int) round($image->width() * .5);
-        $stepY = (int) round($image->height() / 4);
-        for ($row = 0; $row < 4; $row++) {
-            for ($x = $row % 2 ? -intdiv($stepX, 2) : intdiv($stepX - $mark->width(), 2); $x < $image->width(); $x += $stepX) {
-                $image->place($mark, 'top-left', $x, $row * $stepY + intdiv($stepY - $mark->height(), 2), $opacity);
-            }
-        }
     }
 }

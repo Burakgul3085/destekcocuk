@@ -72,7 +72,7 @@ export function createViewer(canvas, { motion = true, small = false, onChange = 
     const { ch, sp, bl, br, sheets, t, bc } = book, o = st.open, total = T(), read = t.reduce((a, b) => a + b, 0), n = sheets.length, yuk = rise(),
       ara = Math.min(.003, .045 / n) * Math.min(1, o * 4); // yaprak arası pay: çok sayfada birikip kapaktan taşmasın, kapalıyken hiç olmasın
     const L = o > 0 ? Math.max((read / n) * .62 * total, 0) : 0, R = total - L, topR = B + R, topL = B + L; // önizlemede blok yavaş incelir
-    bc.position.y = B / 2;
+    book.ust = [topL, topR]; bc.position.y = B / 2;
     ch.rotation.z = Math.PI * o; ch.position.set(0, THREE.MathUtils.lerp(B + total, B, o), 0); // kapalıyken üstte, açıkken solda altta
     sp.rotation.z = -Math.PI / 2 * (1 - o); sp.position.set(THREE.MathUtils.lerp(-B / 2, 0, o), THREE.MathUtils.lerp(B + total / 2, B / 2, o), 0);
     const q = Math.round(L * 400); if (q !== book.lastL) { block(br, 1, R, B); block(bl, -1, L, B); book.lastL = q; }
@@ -161,6 +161,14 @@ export function createViewer(canvas, { motion = true, small = false, onChange = 
     isik(g) { hemi.color.set('#ffffff').lerp(gecehemi, g); hemi.intensity = 2.35 - g * .75; key.color.set('#fff6e6').lerp(geceisik, g); key.intensity = 1.75 - g * .25; dirty = true; },
     /** Açık kitabın ekrandaki ölçüleri: k birimin piksel karşılığı, w yarım en, d boy, asagi ne kadar aşağıda durduğu */
     olcu() { return { k: canvas.clientHeight / (2 * mesafe(1) * tan), w: W, d: D, asagi: pay / 2 }; },
+    /* Büyüteç için: kitap açık ve kıpırtısız mı, ekrandaki nokta açık sayfaların neresi (x: -1 sol kenar, 0 sırt, 1 sağ kenar; y: 0 üst, 1 alt), sayfanın yüklü resmi */
+    get sakin() { return !!book && st.open === 1 && !drag && book.t.every((v, k) => Math.abs(v - (k < st.page ? 1 : 0)) < .001); },
+    nokta(px_, py_) {
+      const c = canvas.getBoundingClientRect(), a = stand.worldToLocal(cam.position.clone()), b = stand.worldToLocal(new THREE.Vector3((px_ - c.left) / c.width * 2 - 1, 1 - (py_ - c.top) / c.height * 2, .5).unproject(cam)).sub(a);
+      const kes = (y) => { const s = (y - a.y) / b.y; return { x: (a.x + b.x * s) / W, y: (a.z + b.z * s) / D + .5 }; }, n = kes(book.ust[1]); return n.x < 0 ? kes(book.ust[0]) : n;
+    },
+    ekran(x, y) { const c = canvas.getBoundingClientRect(), p = stand.localToWorld(new THREE.Vector3(x * W, book.ust[x < 0 ? 0 : 1], (y - .5) * D)).project(cam); return { x: c.left + (p.x + 1) / 2 * c.width, y: c.top + (1 - p.y) / 2 * c.height }; },
+    yuz(i) { return book?.maps[i]?.image ?? null; },
     setMotion(on) { still = !on; dirty = true; },
   };
 }

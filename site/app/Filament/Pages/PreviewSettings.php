@@ -41,7 +41,7 @@ class PreviewSettings extends SettingsPage
         return $schema->statePath('data')->components([
             Section::make('Filigran')->description('Sitede çevrilen iç sayfaların üstüne hafifçe basılır. Ekran görüntüsü alınmasını engellemez, kopyalanan sayfanın nereden geldiğini gösterir.')->schema([
                 Toggle::make('preview.watermark')->label('Sayfalara filigran bas')->live(),
-                TextInput::make('preview.watermark_opacity')->label('Belirginlik')->integer()->minValue(5)->maxValue(60)->required()->prefix('%')->helperText('5 ile 60 arası. 16 hafif görünür.')->visible(fn ($get) => $get('preview.watermark')),
+                TextInput::make('preview.watermark_opacity')->label('Belirginlik')->integer()->minValue(5)->maxValue(60)->required()->prefix('%')->helperText('5 ile 60 arası. 16 hafif görünür. Açık sayfada koyu, koyu sayfada açık basılır.')->visible(fn ($get) => $get('preview.watermark')),
                 MediaPicker::make('preview.watermark_image')->label('Filigran görseli')->helperText('Arka planı saydam PNG. Boşsa ördek ve site adresi basılır.')->visible(fn ($get) => $get('preview.watermark')),
             ]),
         ]);
