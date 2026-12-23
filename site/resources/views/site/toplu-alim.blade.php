@@ -32,7 +32,7 @@
                     </ol>
                 @endif
                 @if ($reach)
-                    <div class="sorukart"><h2>{{ t('toplu.soru') }}</h2><x-iletisim-bilgi :info="$info" :short="true"/></div>
+                    <div class="sorukart"><h2>{{ t('toplu.soru') }}</h2><x-iletisim-bilgi :info="$info"/></div>
                 @endif
             </div>
         @endif

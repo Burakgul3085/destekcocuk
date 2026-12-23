@@ -26,6 +26,12 @@ class FormFields
         'secim' => 'Listeden bir seçim', 'coklu' => 'Birden çok seçim', 'kutu' => 'Onay kutusu', 'kitap' => 'Sitedeki kitaplardan seçim', 'dosya' => 'Dosya (PDF, Word, JPG)',
     ];
 
+    /** Seçeneklerin yanında duran simgeler; seçim iletişim sayfasında düğme olarak görünür */
+    public const ICONS = ['kitap' => 'Kitap', 'blog' => 'Kalem', 'sayfa' => 'Belge', 'dunya' => 'Dünya', 'megafon' => 'Megafon', 'sohbet' => 'Konuşma', 'kisi' => 'Kişi', 'kalp' => 'Kalp', 'yildiz' => 'Yıldız', 'kamyon' => 'Kamyon', 'takvim' => 'Takvim', 'telefon' => 'Telefon', 'eposta' => 'Zarf'];
+
+    /** Bundan çok seçenek varsa düğme yerine liste */
+    public const MAX_BUTTONS = 8;
+
     private const LENGTH = ['metin' => 200, 'uzun' => 5000];
 
     /** Her alanın değişmeyen bir kimliği olur; aynı kimlik iki kez kullanılamaz @return list<array<string, mixed>> */

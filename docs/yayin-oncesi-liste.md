@@ -15,6 +15,7 @@ Bunlar henüz gelmedi. Site bunlar olmadan da çalışıyor ama yerlerinde örne
 - Avukata ayrıca sorulacaklar: bülten için İYS kaydı, bülten izin ve çıkış kayıtlarının saklama süresi, VERBİS kaydı gerekip gerekmediği, sunucu ya da e-posta hizmeti yurt dışındaysa aktarım şartları.
 - E-posta hesabı (Ayarlar → E-posta ayarları, Süper yönetici) ve "Deneme e-postası gönder".
 - Form bildirimlerinin gideceği adresler.
+- Çalışma günleri, saatleri ve resmî tatiller (İletişim → Bilgiler ve sayfalar → Çalışma saatleri). İletişim sayfasındaki "Şu an açığız" ışığı bunlara göre yanar; tatiller her yıl yeniden girilmeli.
 - Google Analytics ölçüm kimliği (G-…) ve Search Console doğrulama kodu (alan adı alındıktan sonra).
 - Taşınan eski blog yazısı: kategori, kısa özet, İngilizce kontrolü, yayına alma.
 

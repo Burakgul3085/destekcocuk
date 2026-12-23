@@ -114,7 +114,7 @@ export async function createHediye(kok, { motion = true } = {}) {
     renderer.shadowMap.needsUpdate = still || kare % 2 === 0; renderer.render(scene, camera);
   }
   const isle = () => { const calis = gorunuyor && !document.hidden; if (calis && !raf) { son = 0; fps.length = 0; boya(); raf = requestAnimationFrame(adimla); } else if (!calis && raf) { cancelAnimationFrame(raf); raf = 0; } };
-  kok.classList.add('uc'); boyut(); new IntersectionObserver(([e]) => { gorunuyor = e.isIntersecting; isle(); }).observe(kok); document.addEventListener('visibilitychange', isle); new ResizeObserver(boyut).observe(kok); document.fonts.ready.then(boyut); liste.addEventListener('scroll', boya, { passive: true });
+  kok.classList.add('uc'); boyut(); new IntersectionObserver((es) => { gorunuyor = es.at(-1).isIntersecting; isle(); }).observe(kok); document.addEventListener('visibilitychange', isle); new ResizeObserver(boyut).observe(kok); document.fonts.ready.then(boyut); liste.addEventListener('scroll', boya, { passive: true });
   new IntersectionObserver((e, io) => { if (e.some((q) => q.isIntersecting)) { io.disconnect(); basla(); } }, { threshold: .3 }).observe(liste); renderer.compile(scene, camera);
   return {
     setMotion(on) { still = !on; if (still) { kp.forEach((p) => { p.o = 0; }); konfeti.visible = false; setler.forEach((s) => { gsap.killTweensOf(s); s.dus = 0; s.kitaplar.forEach((b) => gsap.killTweensOf(b)); if (s.acik) { Object.assign(s, { L: 1, S: 1, O: evi === s ? 1 : 0 }); s.kitaplar.forEach((b) => { b.u = 1; }); } else ac(s, true); }); } boya(); },

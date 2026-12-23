@@ -161,7 +161,7 @@ export async function createEv(kok, { motion = true } = {}) {
     if (!still) { fps.push(gecen); if (fps.length > 90) { const m = [...fps].sort((a, b) => a - b)[45]; fps.length = 0; if (m > 25 && kalite > .7) { kalite -= .15; kur(); } } } ciz_(dt);
   }
   const isle = () => { const calis = gorunuyor && !document.hidden; if (calis && !raf) { sonra = 0; fps.length = 0; boya(); raf = requestAnimationFrame(adimla); } else if (!calis && raf) { cancelAnimationFrame(raf); raf = 0; } };
-  kok.classList.add('uc'); kur(); { const s = still; still = true; odalar.forEach((o) => o.li.classList.contains('yandi') && oda(o, true)); still = s; } new IntersectionObserver(([e]) => { gorunuyor = e.isIntersecting; isle(); }).observe(kok); document.addEventListener('visibilitychange', isle);
+  kok.classList.add('uc'); kur(); { const s = still; still = true; odalar.forEach((o) => o.li.classList.contains('yandi') && oda(o, true)); still = s; } new IntersectionObserver((es) => { gorunuyor = es.at(-1).isIntersecting; isle(); }).observe(kok); document.addEventListener('visibilitychange', isle);
   let en = 0, boy = 0; new ResizeObserver(() => { const r = kok.getBoundingClientRect(); if (Math.abs(r.width - en) > .5 || Math.abs(r.height - boy) > .5) { en = r.width; boy = r.height; kur(); } }).observe(kok); document.fonts.ready.then(kur);
   return {
     setMotion(on) { still = !on; if (still) { gsap.killTweensOf(kd); up.forEach((p) => { p.o = 0; }); ucan.visible = false; odalar.forEach((o) => { gsap.killTweensOf(o); Object.assign(o, { L: +o.uyandi, el: +o.uyandi, zip: 0, salla: 0, one: 0 }); if (o.yuzM) o.yuzM.map = o.uyandi ? o.yuz.uyanik : o.yuz.uyku; }); kd.a = kd.o = +bitti; } boya(); },

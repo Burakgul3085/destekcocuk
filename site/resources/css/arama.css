@@ -47,5 +47,5 @@
 .aralist>:not(.kesik){width:100%;max-width:1100px;margin-inline:auto;position:relative;z-index:3}
 .aragrup{background:#fff;border-radius:24px;padding:.6rem 1rem 1rem;box-shadow:0 2px 0 #0c173312,0 20px 40px -26px #0c173377;scroll-margin-top:calc(var(--ust) + 1rem)}
 .aragrup h2{font-size:.85rem}.arasonuclar{grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:.2rem 1rem}
-.arabos{display:grid;justify-items:center;text-align:center;gap:.6rem;padding:1rem 0 2rem}.arabos>img{width:min(200px,45vw);animation:sallan 4s ease-in-out infinite alternate}.arabos>p:first-of-type{font:800 clamp(1.3rem,2.2vw,1.7rem)/1.3 var(--baslik);max-width:30ch}.arabos .aramacip{justify-content:center}
+.arabos{display:grid;justify-items:center;text-align:center;gap:.6rem;padding:1rem 0 2rem}.arabos>img{width:min(200px,45vw);animation:sallan 4s ease-in-out infinite alternate}@keyframes sallan{from{transform:translateY(-8px) rotate(-5deg)}to{transform:translateY(10px) rotate(3deg)}}.arabos>p:first-of-type{font:800 clamp(1.3rem,2.2vw,1.7rem)/1.3 var(--baslik);max-width:30ch}.arabos .aramacip{justify-content:center}
 @media (max-width:800px){.araust{grid-template-columns:minmax(0,1fr)}.arasahne{display:none}.arakutu .dugme{display:none}}

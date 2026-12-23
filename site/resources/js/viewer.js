@@ -137,7 +137,7 @@ export function createViewer(canvas, { motion = true, small = false, onChange = 
     layout(); frameCam(); spin.rotation.set((rot.x + (idle ? Math.sin(t * .9) * .015 : 0)) * k, (rot.y + (idle ? Math.sin(t * .7) * .06 : 0)) * k, 0, 'XYZ'); if (idle) spin.position.y += Math.sin(t * 1.1) * .03 * k;
     renderer.render(scene, cam);
   }
-  new IntersectionObserver(([e]) => { visible = e.isIntersecting; dirty = true; }).observe(canvas); new ResizeObserver(resize).observe(canvas.parentElement); resize(); requestAnimationFrame(frame);
+  new IntersectionObserver((es) => { visible = es.at(-1).isIntersecting; dirty = true; }).observe(canvas); new ResizeObserver(resize).observe(canvas.parentElement); resize(); requestAnimationFrame(frame);
   return {
     build, turn, setOpen,
     /** Kitabı düz kapağın yerine oturtup hemen çizer; dönen işlev kitabı kendi duruşuna getirir */

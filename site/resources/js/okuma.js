@@ -153,7 +153,7 @@ export async function createOkuma(kok, { motion = true } = {}) {
     renderer.shadowMap.needsUpdate = still || kare % 2 === 0; renderer.render(scene, camera);
   }
   const isle = () => { const calis = etkin && gorunuyor && !document.hidden && !document.body.classList.contains('buyuk'); if (calis && !raf) { son = 0; fps.length = 0; boya(); raf = requestAnimationFrame(adim); } else if (!calis && raf) { cancelAnimationFrame(raf); raf = 0; } };
-  new IntersectionObserver(([e]) => { gorunuyor = e.isIntersecting; isle(); }).observe(kok); document.addEventListener('visibilitychange', isle); new ResizeObserver(boyut).observe(kok); document.fonts.ready.then(boyut);
+  new IntersectionObserver((es) => { gorunuyor = es.at(-1).isIntersecting; isle(); }).observe(kok); document.addEventListener('visibilitychange', isle); new ResizeObserver(boyut).observe(kok); document.fonts.ready.then(boyut);
   etkin = true; boyut(); isik(); kitap(); fenerD.hidden = ordekD.hidden = false; kok.classList.add('kuruldu'); renderer.compile(scene, camera); isle();
   return {
     setMotion(on) { still = !on; if (still) { kp.forEach((p) => { p.o = 0; }); konfeti.visible = false; } boya(); },

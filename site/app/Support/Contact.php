@@ -31,7 +31,7 @@ class Contact
             ])->values()->all(),
             'telefonlar' => collect(Settings::get('contact.phones'))->filter(fn ($p) => filled($p['no'] ?? null))->map(fn ($p) => ['ad' => $name($p), 'no' => $p['no'], 'adres' => 'tel:'.self::dial($p['no'])])->values()->all(),
             'epostalar' => collect(Settings::get('contact.emails'))->filter(fn ($e) => filled($e['adres'] ?? null))->map(fn ($e) => ['ad' => $name($e), 'adres' => $e['adres']])->values()->all(),
-            'saatler' => Settings::text('contact.hours'),
+            'saatler' => Hours::text() ?: Settings::text('contact.hours'),
             'whatsapp' => ($no = self::dial((string) Settings::get('contact.whatsapp'))) ? 'https://wa.me/'.ltrim($no, '+') : null,
         ];
     }

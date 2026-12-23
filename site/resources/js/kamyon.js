@@ -139,7 +139,7 @@ export async function createKamyon(kok) {
     renderer.shadowMap.needsUpdate = kare % 2 === 0 || kirli > 0; renderer.render(scene, camera);
   }
   const isle = () => { const calis = acik && gorunuyor && !document.hidden; if (calis && !raf) { son = 0; fps.length = 0; boya(); raf = requestAnimationFrame(adimla); } else if (!calis && raf) { cancelAnimationFrame(raf); raf = 0; } };
-  boyut(); new IntersectionObserver(([e]) => { gorunuyor = e.isIntersecting; isle(); }).observe(kok); document.addEventListener('visibilitychange', isle); new ResizeObserver(boyut).observe(kok); document.fonts.ready.then(boyut);
+  boyut(); new IntersectionObserver((es) => { gorunuyor = es.at(-1).isIntersecting; isle(); }).observe(kok); document.addEventListener('visibilitychange', isle); new ResizeObserver(boyut).observe(kok); document.fonts.ready.then(boyut);
   let gorundu = false; new IntersectionObserver((e, io) => { if (e.some((q) => q.isIntersecting)) { io.disconnect(); gorundu = true; basla(); } }, { rootMargin: `0px 0px ${W > 1000 ? 220 : 0}px 0px`, threshold: .04 }).observe($('.yolda', kok)); renderer.compile(scene, camera);
   return {
     kitap, gonder, geri, yuk: () => sek(.45), ac(on) { if (acik === on) return; acik = on; if (on) { boyut(); if (gorundu) basla(); } isle(); },

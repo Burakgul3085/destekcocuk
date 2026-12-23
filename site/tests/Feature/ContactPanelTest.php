@@ -23,6 +23,7 @@ use App\Models\MailAccount;
 use App\Models\Newsletter;
 use App\Models\Subscriber;
 use App\Support\Health;
+use App\Support\Hours;
 use App\Support\Settings;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
@@ -187,7 +188,77 @@ class ContactPanelTest extends TestCase
 
         Livewire::test(ContactSettings::class)->set('data.contact.phones', [])->set('data.contact.emails', [])->set('data.contact.addresses', [])->set('data.contact.hours', ['tr' => null, 'en' => null])->call('save');
         Settings::save(['footer.social' => []], 'deneme');
-        $this->get('/iletisim')->assertOk()->assertDontSee('ikartlar')->assertDontSee('Bizi takip edin')->assertDontSee('Bizi ziyaret edin');
+        $this->get('/iletisim')->assertOk()->assertDontSee('class="pul"', false)->assertDontSee('Bizi takip edin')->assertDontSee('Bizi ziyaret edin');
+    }
+
+    public function test_opening_hours_come_from_the_panel_day_by_day(): void
+    {
+        $this->asAdmin();
+        $open = ['acik' => true, 'ac' => '09:00', 'kapa' => '18:00'];
+        $week = collect(range(1, 7))->mapWithKeys(fn ($d) => [$d => $d < 6 ? $open : ['acik' => false]])->all();
+        $page = fn (string $path = '/iletisim') => html_entity_decode($this->get($path)->assertOk()->getContent());
+        $this->travelTo('2026-12-23 12:00');
+
+        // gün girilmediyse elle yazılan saat görünür, ışık yok
+        Settings::save(['contact.hours' => ['tr' => 'Randevuyla', 'en' => null]], 'deneme');
+        $this->assertStringContainsString('Randevuyla', $page());
+        $this->assertStringNotContainsString('data-saat', $page());
+
+        Livewire::test(ContactSettings::class)->assertOk()->set('data.contact.week', $week)->set('data.contact.closed', [
+            ['tarih' => '2026-10-29', 'bitis' => null, 'ad' => ['tr' => 'Geçmiş tatil', 'en' => null]],
+            ['tarih' => '2026-12-31', 'bitis' => '2027-01-01', 'ad' => ['tr' => 'Yılbaşı <b>', 'en' => 'New Year']],
+        ])->call('save')->assertHasNoFormErrors();
+        $html = $page();
+        $this->assertStringContainsString('Hafta içi 09.00 – 18.00', $html);
+        $this->assertStringNotContainsString('Randevuyla', $html);
+        $this->assertStringContainsString('"gunler":{"1":["09:00","18:00"],', $html);
+        $this->assertStringContainsString('["2026-12-31","2027-01-01","', $html);
+        $this->assertStringNotContainsString('Geçmiş tatil', $html);
+        $this->get('/iletisim')->assertDontSee('Yılbaşı <b>', false);
+        $english = $page('/en/contact');
+        $this->assertStringContainsString('Weekdays 09:00 – 18:00', $english);
+        $this->assertStringContainsString('New Year', $english);
+
+        // farklı günler ayrı satırda; yanlış saat kaydedilmez
+        $week[6] = ['acik' => true, 'ac' => '10:00', 'kapa' => '14:15'];
+        $week[3] = ['acik' => false];
+        Livewire::test(ContactSettings::class)->set('data.contact.week', $week)->call('save')->assertHasNoFormErrors();
+        app()->setLocale('tr');
+        $this->assertSame("Pazartesi – Salı 09.00 – 18.00\nPerşembe – Cuma 09.00 – 18.00\nCumartesi 10.00 – 14.15", Hours::text());
+        Livewire::test(ContactSettings::class)->set('data.contact.week.1.kapa', '08:00')->call('save')->assertHasFormErrors(['contact.week.1.kapa']);
+        Livewire::test(ContactSettings::class)->set('data.contact.week.1.ac', null)->call('save')->assertHasFormErrors(['contact.week.1.ac']);
+        Livewire::test(ContactSettings::class)->set('data.contact.closed', [['tarih' => '2027-05-02', 'bitis' => '2027-05-01', 'ad' => ['tr' => null, 'en' => null]]])->call('save')->assertHasFormErrors();
+
+        // bozuk veri sayfayı düşürmez
+        Settings::save(['contact.week' => ['1' => ['acik' => true, 'ac' => 'x', 'kapa' => '18:00'], '9' => $open, '2' => null], 'contact.closed' => [['tarih' => null]]], 'deneme');
+        $this->assertStringContainsString('Randevuyla', $page());
+    }
+
+    public function test_topics_are_buttons_with_icons_on_the_contact_page(): void
+    {
+        $this->asAdmin();
+        $form = Form::find(Settings::get('contact.form'));
+        $icons = fn () => collect($form->fresh()->fields)->firstWhere('type', 'secim')['options'];
+        $this->assertSame(['kitap', 'blog', 'dunya', 'megafon', 'sohbet'], array_column($icons(), 'ikon'));
+        $this->get('/iletisim')->assertOk()->assertSee('class="konular"', false)->assertSee('<input type="radio" name="f_konu" value="0" required', false)->assertDontSee('<select', false);
+
+        // panelde kaydedince simgeler kaybolmaz
+        Livewire::test(EditForm::class, ['record' => $form->id])->assertOk()->call('save')->assertHasNoFormErrors();
+        $this->assertSame('kitap', $icons()[0]['ikon']);
+
+        // çok seçenek listeye döner; tanınmayan simge sayfayı bozmaz
+        $fields = $form->fields;
+        $i = array_search('secim', array_column($fields, 'type'));
+        $fields[$i]['options'] = [['tr' => 'Bir', 'ikon' => '<script>'], ['tr' => 'İki']];
+        $form->update(['fields' => $fields]);
+        $this->get('/iletisim')->assertOk()->assertSee('class="konular"', false)->assertDontSee('<script>"', false);
+        $fields[$i]['options'] = array_map(fn ($n) => ['tr' => "Seçenek {$n}"], range(1, 9));
+        $form->update(['fields' => $fields]);
+        $this->get('/iletisim')->assertOk()->assertDontSee('class="konular"', false)->assertSee('<select', false);
+
+        // form yokken sayfa ve posta kutusu yine durur
+        Settings::save(['contact.form' => null, 'contact.phones' => [['no' => '0212 111 22 33', 'ad' => ['tr' => null]]]], 'deneme');
+        $this->get('/iletisim')->assertOk()->assertSee('formsuz', false)->assertSee('data-kopya="0212 111 22 33"', false)->assertSee(t('iletisim.vakvak_formsuz'));
     }
 
     public function test_contact_settings_reach_the_site(): void
@@ -199,7 +270,7 @@ class ContactPanelTest extends TestCase
             ->set('data.contact.addresses', [['adres' => 'Deneme Sokak', 'ad' => ['tr' => 'Merkez', 'en' => null], 'harita' => null, 'media_id' => $media->id]])
             ->set('data.bulk.body', [$this->text('<p>En az elli kitap</p>')])->set('data.contact.title.tr', 'Bize ulaşın')
             ->call('save')->assertHasNoFormErrors();
-        $this->get('/iletisim')->assertSee('Bize ulaşın')->assertSee('0212 111 22 33')->assertSee('haritalar');
+        $this->get('/iletisim')->assertSee('Bize ulaşın')->assertSee('0212 111 22 33')->assertSee('class="harita"', false)->assertDontSee('kasaba-harita');
         $this->get('/toplu-alim')->assertSee('En az elli kitap')->assertSee('Nasıl işler?')->assertSee('Teklifinizi alın')->assertSee('Sorunuz mu var?')->assertSee('0212 111 22 33');
 
         Livewire::test(ContactSettings::class)->set('data.bulk.steps', [['baslik' => ['tr' => 'Tek adım', 'en' => 'One step'], 'metin' => ['tr' => null, 'en' => null]]])->call('save')->assertHasNoFormErrors();

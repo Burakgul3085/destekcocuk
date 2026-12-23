@@ -123,7 +123,7 @@ export async function createYuzen(kok) {
   }
   renderer.shadowMap.autoUpdate = false;
   const isle = () => { const calis = etkin && gorunuyor && !document.hidden; if (calis && !raf) { son = 0; fps.length = 0; raf = requestAnimationFrame(adim); } else if (!calis && raf) { cancelAnimationFrame(raf); raf = 0; } };
-  new IntersectionObserver(([e]) => { gorunuyor = e.isIntersecting; isle(); }).observe(kok); document.addEventListener('visibilitychange', isle);
+  new IntersectionObserver((es) => { gorunuyor = es.at(-1).isIntersecting; isle(); }).observe(kok); document.addEventListener('visibilitychange', isle);
   new IntersectionObserver((e, io) => { if (e.some((q) => q.isIntersecting) && etkin) { io.disconnect(); basla(); } }, { threshold: .35 }).observe(liste);
   kok.classList.add('uc'); boyut(); new ResizeObserver(boyut).observe(kok); document.fonts.ready.then(boyut); renderer.compile(scene, camera);
   return {

@@ -105,7 +105,7 @@ export async function createSise(kok) {
     if (ord.visible) { ordek.look(Math.sin(t * .7) * .3, .04); if (t > kirp) { ordek.blink(); kirp = t + 2 + Math.random() * 3; } } ciz(); renderer.shadowMap.needsUpdate = kare % 2 === 0 || kirli > 0; renderer.render(scene, camera);
   }
   const isle = () => { const calis = acik && gorunuyor && !document.hidden; if (calis && !raf) { son = 0; fps.length = 0; boya(); raf = requestAnimationFrame(adimla); } else if (!calis && raf) { cancelAnimationFrame(raf); raf = 0; } };
-  boyut(); new IntersectionObserver(([e]) => { gorunuyor = e.isIntersecting; isle(); }).observe(kok); document.addEventListener('visibilitychange', isle); new ResizeObserver(boyut).observe(kok); document.fonts.ready.then(boyut); renderer.compile(scene, camera);
+  boyut(); new IntersectionObserver((es) => { gorunuyor = es.at(-1).isIntersecting; isle(); }).observe(kok); document.addEventListener('visibilitychange', isle); new ResizeObserver(boyut).observe(kok); document.fonts.ready.then(boyut); renderer.compile(scene, camera);
   return {
     yaz, mektup, gonder, birak: () => { mek.visible = false; ucus(false); },
     ac(on) { if (acik === on) return; acik = on; if (on) boyut(); else akis?.progress(1); isle(); },

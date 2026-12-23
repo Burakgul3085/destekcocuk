@@ -4,7 +4,7 @@ import { $, $$, motionOn } from './ortak.js';
 const alt = $('.altbilgi'), dip = alt && $('.dip', alt);
 if (dip) {
   // Görünmezken hiçbir şey oynamaz
-  let gorunur = false; new IntersectionObserver(([e]) => { gorunur = e.isIntersecting; alt.classList.toggle('gorunur', gorunur); if (gorunur) kay(); }, { rootMargin: '80px' }).observe(alt);
+  let gorunur = false; new IntersectionObserver((es) => { gorunur = es.at(-1).isIntersecting; alt.classList.toggle('gorunur', gorunur); if (gorunur) kay(); }, { rootMargin: '80px' }).observe(alt);
   // Katmanlar sayfa kayarken farklı hızda gider: derinlik
   let sira = 0; const kay = () => { sira = 0; if (!gorunur || !motionOn()) return; const r = alt.getBoundingClientRect(); dip.style.setProperty('--kay', Math.max(-1, Math.min(1, (r.top + r.height / 2 - innerHeight / 2) / innerHeight)).toFixed(3)); };
   addEventListener('scroll', () => { if (gorunur && !sira) sira = requestAnimationFrame(kay); }, { passive: true });

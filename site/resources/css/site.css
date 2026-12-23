@@ -161,4 +161,4 @@ html:not(.js) .hareket{display:none!important}.oyna{display:none}.hareketsiz .oy
   .soz{padding-bottom:8.5rem}.b2{display:none}
 }
 @media (max-height:560px){.b2{display:none}.isik{width:96px;right:5%}.b1{width:120px}}
-@media (max-width:380px){.ust{gap:.5rem;padding-inline:1rem}.arac{gap:0}.arac>*{width:40px}.logo img{width:44px;height:auto}.postane .kus{display:none}}
+@media (max-width:380px){.ust{gap:.5rem;padding-inline:1rem}.arac{gap:0}.arac>*{width:40px}.logo img{width:44px;height:auto}}

@@ -6,6 +6,7 @@ use App\Filament\Resources\Submissions\SubmissionResource;
 use App\Jobs\SendFormMail;
 use App\Models\Form;
 use App\Support\FormFields;
+use App\Support\Icons;
 use App\Support\Postman;
 use App\Support\Settings;
 use App\Support\Translation\Translator;
@@ -73,8 +74,9 @@ class FormResource extends Resource
                         TextInput::make('label.tr')->label('Soru')->required()->maxLength(300)->live(onBlur: true), TextInput::make('label.en')->label('Soru (İngilizce)')->maxLength(Translator::limit(300)),
                         Select::make('type')->label('Cevap türü')->options(FormFields::TYPES)->default('metin')->required()->live()->selectablePlaceholder(false),
                         Grid::make(2)->columnSpan(1)->schema([Toggle::make('required')->label('Zorunlu')->inline(false), Toggle::make('half')->label('Yarım genişlik')->inline(false)]),
-                        Repeater::make('options')->label('Seçenekler')->visible($choice)->required($choice)->minItems(1)->maxItems(60)->defaultItems(2)->addActionLabel('Seçenek ekle')->columnSpanFull()->compact()->table([TableColumn::make('Seçenek'), TableColumn::make('İngilizcesi')])->schema([
+                        Repeater::make('options')->label('Seçenekler')->visible($choice)->required($choice)->minItems(1)->maxItems(60)->defaultItems(2)->addActionLabel('Seçenek ekle')->columnSpanFull()->compact()->table([TableColumn::make('Seçenek'), TableColumn::make('İngilizcesi'), TableColumn::make('Simge')->width('11rem')])->schema([
                             TextInput::make('tr')->label('Seçenek')->required()->maxLength(160), TextInput::make('en')->label('İngilizcesi')->maxLength(160),
+                            Select::make('ikon')->label('Simge')->options(collect(FormFields::ICONS)->map(fn ($name, $key) => Icons::label($key, $name))->all())->allowHtml()->native(false)->placeholder('Konuşma'),
                         ]),
                         TextInput::make('help.tr')->label('Altındaki açıklama')->maxLength(300), TextInput::make('help.en')->label('Altındaki açıklama (İngilizce)')->maxLength(Translator::limit(300)),
                     ]),

@@ -57,7 +57,7 @@ for (const raf of $$('.raf')) {
 
 /* ---- sayfaları çevrilen kitap yaklaşınca yüklenir ---- */
 const ic = $('.icine');
-if (ic) { const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { io.disconnect(); import('./kitap.js').catch(console.error); orman(); } }, { rootMargin: '900px' }); io.observe(ic); }
+if (ic) { const io = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { io.disconnect(); import('./kitap.js').catch(console.error); orman(); } }, { rootMargin: '900px' }); io.observe(ic); }
 // Kitabın çevresindeki orman ayrı yüklenir; kurulamazsa kitap yine çalışır
 async function orman() {
   const kok = $('.okuma', ic); if (!kok || !gl) return;
@@ -78,7 +78,7 @@ for (const kok of $$('[data-yuzen]')) {
     if (sahne) return sahne.ac(motionOn()); if (yolda || !yakin || !gl || !motionOn()) return; yolda = true;
     try { await document.fonts.load(`800 40px ${getComputedStyle(document.documentElement).getPropertyValue('--baslik')}`, 'A').catch(() => {}); const { createYuzen } = await import('./yuzen.js'); sahne = await createYuzen(kok); kok.sahne = sahne; sahne.ac(motionOn()); } catch (h) { console.error(h); kok.classList.remove('uc'); }
   };
-  new IntersectionObserver(([e], io) => { if (e.isIntersecting) { io.disconnect(); yakin = true; kur(); } }, { rootMargin: '1000px' }).observe(kok); addEventListener('hareket', kur);
+  new IntersectionObserver((es, io) => { if (es.some((e) => e.isIntersecting)) { io.disconnect(); yakin = true; kur(); } }, { rootMargin: '1000px' }).observe(kok); addEventListener('hareket', kur);
 }
 
 /* ---- hediye kutuları: 3D sahne yaklaşınca yüklenir; hareket kapalıysa kutular açık ve sabit durur ---- */
@@ -138,7 +138,7 @@ for (const kok of $$('[data-kamyon]')) {
     const on = gl && motionOn(); kok.classList.toggle('canli', on); if (!on) basa(); sahne?.ac(on); guncelle(); if (sahne || yukleniyor || !yakin || !on) return; yukleniyor = true;
     try { await document.fonts.load(`800 40px ${getComputedStyle(document.documentElement).getPropertyValue('--baslik')}`, 'A').catch(() => {}); const { createKamyon } = await import('./kamyon.js'); sahne = await createKamyon(kok); kok.sahne = sahne; secili().forEach((k) => sahne.kitap(k, true)); sahne.ac(motionOn()); guncelle(); } catch (h) { console.error(h); sahne = null; kok.classList.remove('canli'); guncelle(); }
   };
-  kur(); addEventListener('hareket', kur); new IntersectionObserver(([e], io) => { if (e.isIntersecting) { io.disconnect(); yakin = true; kur(); } }, { rootMargin: '1000px' }).observe(kok);
+  kur(); addEventListener('hareket', kur); new IntersectionObserver((es, io) => { if (es.some((e) => e.isIntersecting)) { io.disconnect(); yakin = true; kur(); } }, { rootMargin: '1000px' }).observe(kok);
 }
 
 /* ---- şişedeki mektup: mektup ve form 3D olmadan da çalışır; kaydı site.js gönderir, şişe yalnız kayıt gerçekten alınınca yola çıkar ---- */
@@ -157,5 +157,5 @@ for (const kok of $$('[data-sise]')) {
     const on = gl && motionOn(); kok.classList.toggle('canli', on); sahne?.ac(on); if (sahne || yukleniyor || !yakin || !on) return; yukleniyor = true;
     try { const { createSise } = await import('./sise.js'); sahne = await createSise(kok); kok.sahne = sahne; sahne.yaz(posta.value.length / 20); sahne.ac(motionOn()); } catch (h) { console.error(h); sahne = null; kok.classList.remove('canli'); }
   };
-  kur(); addEventListener('hareket', kur); new IntersectionObserver(([e], io) => { if (e.isIntersecting) { io.disconnect(); yakin = true; kur(); } }, { rootMargin: '1000px' }).observe(kok);
+  kur(); addEventListener('hareket', kur); new IntersectionObserver((es, io) => { if (es.some((e) => e.isIntersecting)) { io.disconnect(); yakin = true; kur(); } }, { rootMargin: '1000px' }).observe(kok);
 }

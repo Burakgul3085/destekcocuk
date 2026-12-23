@@ -29,6 +29,8 @@ return [
     'contact.phones' => ['label' => 'Telefonlar', 'default' => []],
     'contact.emails' => ['label' => 'E-posta adresleri', 'default' => []],
     'contact.hours' => ['label' => 'Çalışma saatleri', 'default' => ['tr' => null, 'en' => null]],
+    'contact.week' => ['label' => 'Çalışma günleri ve saatleri', 'default' => []],
+    'contact.closed' => ['label' => 'Kapalı günler', 'default' => []],
     'contact.map' => ['label' => 'İletişim sayfasında harita', 'default' => true],
     'contact.whatsapp' => ['label' => 'WhatsApp numarası', 'default' => null],
     'contact.privacy' => ['label' => 'Aydınlatma metni sayfası', 'default' => null, 'model' => Page::class],

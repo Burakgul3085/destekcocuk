@@ -239,7 +239,7 @@ export async function createStage(canvas, { veri, motion = true, small = false, 
     placeCam(); kare++; renderer.shadowMap.needsUpdate = still || busy || kare % 3 === 0; renderer.render(scene, camera);
     if (busy || cur < 0) fps.length = 0; else if (kare % 60 === 0 && fps.length >= 110) { const a = [...fps].sort((p, q) => p - q)[fps.length >> 1]; if (!oran && a > 24 && kalite > .75) { kalite -= .1; fps.length = 0; resize(); } }
   }
-  renderer.shadowMap.autoUpdate = false; const io = new IntersectionObserver(([e]) => { visible = e.isIntersecting; dirty = true; }); io.observe(canvas); const ro = new ResizeObserver(resize); ro.observe(canvas.parentElement); resize(); placeCam(); renderer.compile(scene, camera); raf = requestAnimationFrame(frame);
+  renderer.shadowMap.autoUpdate = false; const io = new IntersectionObserver((es) => { visible = es.at(-1).isIntersecting; dirty = true; }); io.observe(canvas); const ro = new ResizeObserver(resize); ro.observe(canvas.parentElement); resize(); placeCam(); renderer.compile(scene, camera); raf = requestAnimationFrame(frame);
   return {
     open, goTo(i) { target = Math.max(0, Math.min(last, i)); if (cur >= 0) run(); }, get spread() { return cur; },
     setMotion(on) { still = !on; if (still && cur >= 0 && !busy) { groups[cur].userData.layers.forEach((o) => { gsap.killTweensOf(o.fold); setFold(o, 0); }); moveDuck(cur); } dirty = true; },

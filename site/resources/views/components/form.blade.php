@@ -1,8 +1,9 @@
 {{-- Panelde hazırlanan form. JavaScript kapalıyken de çalışır: sonuç adresteki ?form=... ile gösterilir --}}
-@props(['form', 'heading' => 'h2'])
+@props(['form', 'heading' => 'h2', 'buttons' => false])
 @php
     use App\Support\Contact;
     use App\Support\FormFields;
+    use App\Support\Icons;
     $state = match (request()->query('form')) { "alindi-{$form->id}" => 'alindi', "hata-{$form->id}" => 'hata', default => null };
     $errors = $state === 'hata' ? (array) session('form_hatalar', []) : [];
     $old = fn (string $name) => $state === 'hata' ? old($name) : null;
@@ -35,6 +36,15 @@
                 <div @class(['alan', 'yarim' => $f['half'] ?? false, "tur-{$type}"])>
                     @if ($type === 'kutu')
                         <label class="onay"><input type="checkbox" value="1" {!! $common !!} @checked($was)><span>{{ $label }}</span></label>
+                    @elseif ($buttons && $type === 'secim' && count($options) <= FormFields::MAX_BUTTONS)
+                        <fieldset aria-describedby="{{ $says }}" @if ($error) aria-invalid="true" @endif>
+                            <legend>{{ $label }}@if (! $need) <i>({{ t('form.zorunlu') }})</i>@endif</legend>
+                            <div class="konular">
+                                @foreach ($options as $i => $option)
+                                    <label class="konu"><input type="radio" name="{{ $name }}" value="{{ $i }}" @required($need) @checked((string) $was === (string) $i && $was !== null)>{!! Icons::svg(isset(FormFields::ICONS[$f['options'][$i]['ikon'] ?? '']) ? $f['options'][$i]['ikon'] : 'sohbet') !!}<span>{{ $option }}</span></label>
+                                @endforeach
+                            </div>
+                        </fieldset>
                     @elseif (in_array($type, ['coklu', 'kitap'], true))
                         <fieldset aria-describedby="{{ $says }}" @if ($error) aria-invalid="true" @endif>
                             <legend>{{ $label }}@if (! $need) <i>({{ t('form.zorunlu') }})</i>@endif</legend>
