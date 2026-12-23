@@ -71,12 +71,6 @@ let cizim = false;
 function ilerle() { cizim = false; for (const e of $$('[data-ilerle]')) { const r = e.getBoundingClientRect(); e.style.setProperty('--p', motionOn() ? Math.min(1, Math.max(0, (innerHeight * 1.02 - r.top) / (innerHeight * .3 + r.height * .5))).toFixed(3) : 1); } }
 const iste = () => { if (!cizim) { cizim = true; requestAnimationFrame(ilerle); } }; addEventListener('scroll', iste, { passive: true }); addEventListener('resize', iste); ilerle();
 
-/* ---- yazarların evi: pencere ekrana gelince perde açılır ---- */
-const pencereler = $$('.apartman li');
-// Sınıf ilk kareden önce eklenirse tarayıcı perdeyi oynatmadan açıyor; kısa bekleme bunun için
-const ac = (e) => setTimeout(() => e.classList.add('gor'), 250);
-if (pencereler.length) { const io = new IntersectionObserver((l) => l.forEach((e) => { if (e.isIntersecting) { ac(e.target); io.unobserve(e.target); } }), { threshold: .35 }); pencereler.forEach((p) => io.observe(p)); }
-
 /* ---- iletişim haritası: Google haritası yalnız ziyaretçi isteyince yüklenir; bir kez isteyen sonra hep görür ---- */
 const HARITA = 'harita-izni', haritalar = $$('[data-harita]');
 if (haritalar.length) {

@@ -150,7 +150,7 @@ class ContentPanelTest extends TestCase
         $this->book()->authors()->attach($person);
         Livewire::test(ManagePeople::class)->callAction(TestAction::make('edit')->table($person), ['bio' => ['tr' => 'Gölette büyüdü.', 'en' => null], 'photo_id' => $this->cover()->id])->assertHasNoFormErrors()
             ->assertTableActionVisible('delete', $person);
-        $this->get('/yazarlar-cizerler/elif-ornek')->assertSee('Gölette büyüdü.')->assertSee('class="pencere foto"', false);
+        $this->get('/yazarlar-cizerler/elif-ornek')->assertSee('Gölette büyüdü.')->assertSee('class="odaresim foto"', false);
     }
 
     public function test_categories_and_footer(): void
