@@ -76,7 +76,7 @@ class SceneEditor extends Page
 
         return [
             'veri' => $data, 'surum' => Scene::current()?->id, 'gorseller' => $pictures->union($media->mapWithKeys(fn (Media $m) => ["medya:{$m->id}" => self::describe($m)])->filter())->all(),
-            'hedefler' => Links::options(['yas-sira']), 'yaslar' => array_values(Catalog::options()['yas']), 'enCok' => ['sayfa' => Scene::MAX_PAGES, 'parca' => Scene::MAX_PIECES],
+            'hedefler' => Links::options(['yas-sira']), 'yaslar' => array_values(Catalog::options()['yas']), 'simgeler' => Scene::ICONS, 'enCok' => ['sayfa' => Scene::MAX_PAGES, 'parca' => Scene::MAX_PIECES],
             'renkler' => [...array_map(fn ($p, $name) => ['ad' => $name] + array_intersect_key($p, ['gece' => 0, 'koyu' => 0, 'renk' => 0]), $default['sayfalar'], ['Yeşil vadi', 'Sonbahar', 'Gece denizi']), ...json_decode(file_get_contents(resource_path('sahne/renkler.json')), true)],
         ];
     }

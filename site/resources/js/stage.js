@@ -12,11 +12,11 @@ const PW = 3.5, PD = 4.5, Y0 = 0.22, GUT = 0.5, GLEN = 0.06, topY = Y0 - 0.1;
 const tw = (t, v) => gsap.to(t, v), wait = (t) => new Promise((r) => gsap.delayedCall(t, r)), lerp = THREE.MathUtils.lerp;
 const rnd = (s) => () => { s = s * 16807 % 2147483647; return (s - 1) / 2147483646; };
 
-export async function createStage(canvas, { veri, motion = true, small = false, onLink = () => {}, duzen = null, oran = 0 } = {}) {
+export async function createStage(canvas, { veri, motion = true, small = false, onLink = () => {}, duzen = null, oran = 0, engel = null } = {}) {
   const spreads = veri.sayfalar.map((s) => ({ ...s })), baslik = getComputedStyle(document.documentElement).getPropertyValue('--baslik') || 'sans-serif';
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap;
-  const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(30, 1, 0.5, 80); scene.add(camera);
+  const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(30, 1, 0.5, 160); scene.add(camera);
   const pm = new THREE.PMREMGenerator(renderer), env = pm.fromScene(new RoomEnvironment(), 0.04).texture;
 
   /* ---- resimler ---- */
@@ -147,10 +147,23 @@ export async function createStage(canvas, { veri, motion = true, small = false, 
     renderer.setPixelRatio(oran || Math.min(devicePixelRatio || 1, small ? 1.6 : 1.5) * kalite); renderer.setSize(r.width, r.height, false); camera.aspect = r.width / r.height;
     const tan = Math.tan(camera.fov * Math.PI / 360), d = 2.2, hh = d * tan, hw = hh * camera.aspect, s = Math.min(.72, hw * (size.port ? 1.0 : .5)), off = size.h * (size.port ? .16 : .15); dallar.forEach((g) => g.children.forEach((m) => { m.scale.set(-m.userData.sx * s, s, 1); m.userData.p = [m.userData.sx * (hw - s * .24), -hh * (1 - 2 * off / size.h) + s * .2, -d]; }));
     camera.setViewOffset(size.w, size.h, 0, -off, size.w, size.h); dirty = true;
+    if (cur >= 0 && !busy) sigdir(cur);
   }
-  function placeCam() {
-    const asp = camera.aspect, tan = Math.tan(camera.fov * Math.PI / 360), needW = size.port ? 6.2 : 9.2, needH = size.port ? 7.6 : 6.1, dist = Math.max(needW / (2 * tan * asp), needH / (2 * tan)) * cam.zoom, p = cam.pitch + (size.port ? .1 : 0) + look.y * -.03, y = cam.yaw + look.x * .1;
-    const ty = cam.ty; camera.position.set(Math.sin(y) * Math.cos(p) * dist, ty + Math.sin(p) * dist, Math.cos(y) * Math.cos(p) * dist); camera.lookAt(0, ty, 0); camera.updateProjectionMatrix(); scene.fog.near = dist + 2; scene.fog.far = dist + 25;
+  function kur(k, zoom, p, y, geri) { // geri: kitabın alt kenarı yerinde kalarak sahne küçülür
+    const tan = Math.tan(k.fov * Math.PI / 360), needW = size.port ? 6.2 : 9.2, needH = size.port ? 7.6 : 6.1, d0 = Math.max(needW / (2 * tan * k.aspect), needH / (2 * tan)), dist = d0 * zoom * geri, ty = cam.ty + .33 * 2 * tan * d0 * (geri - 1);
+    k.position.set(Math.sin(y) * Math.cos(p) * dist, ty + Math.sin(p) * dist, Math.cos(y) * Math.cos(p) * dist); k.lookAt(0, ty, 0); k.updateProjectionMatrix(); return dist;
+  }
+  function placeCam() { const dist = kur(camera, cam.zoom, cam.pitch + (size.port ? .1 : 0) + look.y * -.03, cam.yaw + look.x * .1, yer1.geri); scene.fog.near = dist + 2; scene.fog.far = dist + 25; }
+  /* Yazı ve düğmelerin altında kalan parça olmasın: üst üste gelen varsa sahne o kadar geri çekilir */
+  const yer1 = { geri: 1 };
+  function sigdir(i, sure = 0) {
+    const e = engel?.(i), k = new THREE.PerspectiveCamera(camera.fov, camera.aspect, camera.near, camera.far), v = new THREE.Vector3(); let geri = 1; k.view = { ...camera.view };
+    if (e) for (; geri < 1.36; geri += .02) {
+      kur(k, 1, .19 + (size.port ? .1 : 0), 0, geri); k.updateMatrixWorld();
+      const carpan = spreads[i].parcalar.some((L) => { const ust = Y0 + (L.y || 0) + L.w * L.r * (L.hs || 1); v.set(L.x - L.w / 2, ust, L.z).project(k); const x0 = (v.x + 1) / 2 * size.w, y = (1 - v.y) / 2 * size.h; v.set(L.x + L.w / 2, ust, L.z).project(k); return y < e.alt + 8 && x0 < e.sag + 6 && (v.x + 1) / 2 * size.w > e.sol - 6; });
+      if (!carpan) break;
+    }
+    gsap.killTweensOf(yer1); if (still || !sure) yer1.geri = geri; else tw(yer1, { geri, duration: sure, ease: 'power2.inOut' }); dirty = true;
   }
 
   /* ---- akış ---- */
@@ -179,20 +192,20 @@ export async function createStage(canvas, { veri, motion = true, small = false, 
     while (cur !== target && !dead) {
       const from = cur, dir = Math.sign(target - cur), next = cur + dir, more = next !== target; await ready[next]; if (!groups[next]) { await later; }
       if (!still) { gsap.killTweensOf(cam); tw(cam, { zoom: 1.14, pitch: .5, duration: .8, ease: 'power2.inOut' }); }
-      await fold(from); moveDuck(next, 1.05); const c = { t: 0 }, dur = more ? .5 : 1.0; if (still) paint(next, next, 0); else tw(c, { t: 1, duration: dur + .35, ease: 'sine.inOut', onUpdate: () => paint(from, next, c.t) });
+      await fold(from); sigdir(next, 1.4); moveDuck(next, 1.05); const c = { t: 0 }, dur = more ? .5 : 1.0; if (still) paint(next, next, 0); else tw(c, { t: 1, duration: dur + .35, ease: 'sine.inOut', onUpdate: () => paint(from, next, c.t) });
       const si = dir > 0 ? from : next; if (still) setSheet(si, dir > 0 ? 1 : 0); else await new Promise((r) => { const p = { t: sheets[si].t }; tw(p, { t: dir > 0 ? 1 : 0, duration: more ? 0.5 : 0.9, ease: 'power1.inOut', onUpdate: () => setSheet(si, p.t, dir), onComplete: r }); });
       cur = next; pop(cur, more); if (!more && !still) { gsap.killTweensOf(cam); tw(cam, { zoom: 1, pitch: .19, duration: 2.2, ease: 'power3.out' }); } if (more) await wait(0.12); dirty = true;
     } busy = false;
   }
   async function open() {
     busy = true; cam.pitch = .19;
-    if (still) { cur = 0; moveDuck(0); pop(0); } else {
+    if (still) { cur = 0; sigdir(0); moveDuck(0); pop(0); } else {
       hinge.rotation.z = -Math.PI; spineH.rotation.z = -Math.PI / 2; spine.position.y = -0.02; book.position.set(-PW / 2 * .78, 1.4, 0); book.rotation.x = 0.85; book.scale.setScalar(0.75); cam.pitch = .3; cam.zoom = 1.04;
       halkalar.forEach((m) => { m.position.y = -1.6; }); tepeler.forEach((m) => { m.position.y = -8; }); await wait(0.5);
       tw(book.rotation, { x: 0, duration: 1.15, ease: 'power3.inOut' }); tw(book.position, { x: 0, y: 0, duration: 1.15, ease: 'power3.inOut' }); tw(book.scale, { x: 1, y: 1, z: 1, duration: 1.15 }); tw(cam, { pitch: .46, zoom: 1.12, duration: 1.2, ease: 'power2.inOut' });
       tw(hinge.rotation, { z: 0, duration: 1.25, delay: 0.35, ease: 'power2.inOut' }); tw(spineH.rotation, { z: 0, duration: 1.25, delay: 0.35, ease: 'power2.inOut' }); tw(spine.position, { y: -Y0 + 0.024, duration: 1.25, delay: 0.35, ease: 'power2.inOut' });
       halkalar.forEach((m, i) => tw(m.position, { y: m.userData.y, duration: 1.1, delay: .8 + i * .09, ease: 'back.out(1.4)' })); tepeler.forEach((m, i) => tw(m.position, { y: m.userData.y, duration: 1.4, delay: 1.0 + i * .13, ease: 'power3.out' }));
-      await wait(1.4); cur = 0; pop(0); tw(cam, { pitch: .19, zoom: 1, duration: 2.6, ease: 'power3.inOut' }); if (!ordekVar(0)) { busy = false; dirty = true; run(); return; } const p = placeDuck(0), d = spreads[0].ordek; dk.visible = true; dk.scale.setScalar(d.s); dk.rotation.y = -d.don - 3; dk.position.set(p.x, Y0 + 4.4, p.z);
+      await wait(1.4); cur = 0; sigdir(0, 1.4); pop(0); tw(cam, { pitch: .19, zoom: 1, duration: 2.6, ease: 'power3.inOut' }); if (!ordekVar(0)) { busy = false; dirty = true; run(); return; } const p = placeDuck(0), d = spreads[0].ordek; dk.visible = true; dk.scale.setScalar(d.s); dk.rotation.y = -d.don - 3; dk.position.set(p.x, Y0 + 4.4, p.z);
       tw(dk.rotation, { y: -d.don, duration: .9, delay: .3 }); await new Promise((r) => tw(dk.position, { y: p.y, duration: 0.75, delay: 0.45, ease: 'power2.in', onComplete: r })); splash(); duck.hop(0.16);
     } busy = false; dirty = true; run();
   }

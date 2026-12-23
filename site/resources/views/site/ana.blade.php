@@ -1,4 +1,5 @@
 @php
+    use App\Support\Icons;
     use App\Support\Settings;
     use App\Support\Theme;
     $last = $sections->last()['renk'] ?? ($scene ? end($scene['sayfalar'])['renk']['yer'] : '#ffffff');
@@ -18,14 +19,16 @@
                         <div @class(['yazi', 'acik' => $i === 0])>
                             <{{ $i ? 'h2' : 'h1' }}>{{ $page['baslik'] }}</{{ $i ? 'h2' : 'h1' }}>
                             @if ($page['metin'])<p>{{ $page['metin'] }}</p>@endif
-                            @if ($page['dugmeler'] || $page['yaslar'])
+                            @if ($page['dugmeler'])
                                 <p class="dugmeler">
                                     @foreach ($page['dugmeler'] as $button)
-                                        @if (isset($button['git']))<button type="button" @class(['dugme', 'bos' => $button['stil'] === 'acik']) data-git="{{ $button['git'] }}">{{ $button['yazi'] }}</button>
-                                        @else<a @class(['dugme', 'bos' => $button['stil'] === 'acik']) href="{{ $button['adres'] }}" @if ($button['dis']) target="_blank" rel="noopener" @endif>{{ $button['yazi'] }}</a>@endif
+                                        @if (isset($button['git']))<button type="button" @class(['sdugme', 'ikinci' => $button['stil'] === 'acik']) data-git="{{ $button['git'] }}">{!! Icons::svg($button['ikon']) !!}<span>{{ $button['yazi'] }}</span>@if ($button['stil'] !== 'acik')<i>{!! Icons::svg('ok') !!}</i>@endif</button>
+                                        @else<a @class(['sdugme', 'ikinci' => $button['stil'] === 'acik']) href="{{ $button['adres'] }}" @if ($button['dis']) target="_blank" rel="noopener" @endif>{!! Icons::svg($button['ikon']) !!}<span>{{ $button['yazi'] }}</span>@if ($button['stil'] !== 'acik')<i>{!! Icons::svg('ok') !!}</i>@endif</a>@endif
                                     @endforeach
-                                    @foreach ($page['yaslar'] as $age)<a class="dugme" href="{{ $age['adres'] }}">{{ $age['ad'] }}</a>@endforeach
                                 </p>
+                            @endif
+                            @if ($page['yaslar'])
+                                <ul class="yaskartlar">@foreach ($page['yaslar'] as $age)<li><a href="{{ $age['adres'] }}"><i><img src="{{ $age['agac'] }}" alt="" width="46" decoding="async"></i><span>{{ $age['ad'] }}</span></a></li>@endforeach</ul>
                             @endif
                             {{-- Sahnede tıklanan parçaların klavye ve ekran okuyucu için karşılığı --}}
                             @foreach (collect([...$page['parcalar'], ...$page['cevre']])->filter(fn ($p) => isset($p['href']))->unique('href')->reject(fn ($p) => in_array($p['href'], array_column($page['yaslar'], 'adres'), true)) as $piece)<a class="atlalink" href="{{ $piece['href'] }}">{{ $piece['ad'] }}</a>@endforeach
@@ -33,11 +36,11 @@
                     @endforeach
                 </div>
                 @if (count($scene['sayfalar']) > 1)
-                    <nav class="ayrac jsli" aria-label="{{ t('ana.sayfalar') }}">@foreach ($scene['sayfalar'] as $i => $page)<button type="button" data-git="{{ $i }}" @if ($i === 0) aria-current="true" @endif>{{ $page['ad'] }}</button>@endforeach</nav>
+                    <nav class="ayrac jsli" aria-label="{{ t('ana.sayfalar') }}">@foreach ($scene['sayfalar'] as $i => $page)<button type="button" data-git="{{ $i }}" @if ($i === 0) aria-current="true" @endif><span>{{ $page['ad'] }}</span>{!! Icons::svg($page['simge']) !!}</button>@endforeach</nav>
                 @endif
             </div>
         </section>
-        <script type="application/json" id="sahne-veri">{!! Js::encode(['kapak' => $scene['kapak'], 'ordek' => $scene['ordek'], 'toz' => $scene['toz'], 'sayfalar' => array_map(fn ($p) => array_diff_key($p, ['baslik' => 0, 'metin' => 0, 'dugmeler' => 0, 'yaslar' => 0]), $scene['sayfalar'])]) !!}</script>
+        <script type="application/json" id="sahne-veri">{!! Js::encode(['kapak' => $scene['kapak'], 'ordek' => $scene['ordek'], 'toz' => $scene['toz'], 'sayfalar' => array_map(fn ($p) => array_diff_key($p, ['baslik' => 0, 'metin' => 0, 'dugmeler' => 0, 'yaslar' => 0, 'simge' => 0]), $scene['sayfalar'])]) !!}</script>
     @else
         <h1 class="gizli">{{ Settings::get('site.name') }} – {{ Settings::text('site.slogan') }}</h1>
     @endif

@@ -9,6 +9,7 @@ use App\Models\HomeSection;
 use App\Models\Person;
 use App\Models\SceneVersion;
 use App\Support\Home;
+use App\Support\Icons;
 use App\Support\PageStore;
 use App\Support\Scene;
 use Illuminate\Http\UploadedFile;
@@ -55,7 +56,43 @@ class HomeTest extends TestCase
         cache()->flush();
         $trees = array_values(array_filter($this->scene()['sayfalar'][1]['parcalar'], fn ($p) => isset($p['tabela'])));
         $this->assertSame([['0-3 yaş', '/kitaplar?yas=0-3-yas'], ['3-5 yaş', '/kitaplar?yas=3-5-yas']], array_map(fn ($p) => [$p['yazi'], $p['href']], $trees));
-        $this->get('/')->assertSee('href="/kitaplar?yas=3-5-yas">3-5 yaş</a>', false);
+        $this->get('/')->assertSee('<a href="/kitaplar?yas=3-5-yas"><i><img src="/gorsel/sahne/yas2.webp" alt="" width="46" decoding="async"></i><span>3-5 yaş</span></a>', false);
+    }
+
+    public function test_opening_buttons_carry_icons_chosen_in_the_panel(): void
+    {
+        $icon = fn (string $name) => preg_quote(Icons::svg($name), '~');
+        $html = $this->get('/')->assertOk()->getContent();
+        $this->assertMatchesRegularExpression('~<a class="sdugme" href="/kitaplar"\s*>'.$icon('kitap').'<span>Kitapları keşfet</span><i>~u', $html);
+        $this->assertMatchesRegularExpression('~<button type="button" class="sdugme ikinci" data-git="1">'.$icon('yas').'<span>Yaşa göre seç</span></button>~u', $html);
+        foreach (['Gölet' => 'ordek', 'Orman' => 'agac', 'Deniz' => 'dalga'] as $name => $default) {
+            $this->assertMatchesRegularExpression('~<span>'.$name.'</span>'.$icon($default).'</button>~u', $html);
+        }
+
+        // panelden seçilen simge siteye geçer, tanınmayan değer yok sayılır
+        $data = Scene::data();
+        $data['sayfalar'][0]['simge'] = 'kalp';
+        $data['sayfalar'][1]['simge'] = '"><script>';
+        $data['sayfalar'][2]['simge'] = ['dalga'];
+        Scene::save($data, $this->posters());
+        $this->assertSame(['kalp', null, null], array_column(Scene::data()['sayfalar'], 'simge'));
+        $html = $this->get('/en')->assertOk()->getContent();
+        $this->assertMatchesRegularExpression('~<span>Pond</span>'.$icon('kalp').'</button>~u', $html);
+        $this->assertMatchesRegularExpression('~<span>Forest</span>'.$icon('agac').'</button>~u', $html);
+        foreach (array_keys(Scene::ICONS) as $name) {
+            $this->assertStringContainsString('<path', Icons::svg($name), $name);
+        }
+    }
+
+    public function test_every_age_group_gets_a_card_with_a_tree(): void
+    {
+        foreach (range(1, 6) as $i) {
+            $this->book()->ageGroups()->attach(AgeGroup::create(['name' => ['tr' => "Yaş {$i}", 'en' => null]]));
+        }
+        cache()->flush();
+        $html = $this->get('/')->assertOk()->getContent();
+        preg_match_all('~<li><a href="/kitaplar\?yas=yas-\d"><i><img src="/gorsel/sahne/(yas\d)\.webp"~', $html, $m);
+        $this->assertSame(['yas1', 'yas2', 'yas3', 'yas4', 'yas1', 'yas2'], $m[1]);
     }
 
     public function test_old_opening_page_stays_when_nothing_is_shown(): void

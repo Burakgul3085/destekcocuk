@@ -55,6 +55,26 @@ class Links
         });
     }
 
+    /** Hedefi anlatan simgenin adı (Icons) */
+    public static function icon(string $target): string
+    {
+        [$type, $key] = explode(':', $target, 2) + [1 => ''];
+
+        return match ($type === 'sayfa' ? $key : $type) {
+            'books.index', 'kitap', 'bulk' => 'kitap',
+            'series.index', 'seri' => 'seri',
+            'sets.index', 'set' => 'set',
+            'people.index', 'kisi' => 'kisi',
+            'posts.index', 'kategori', 'yazi' => 'blog',
+            'contact', 'newsletter' => 'eposta',
+            'yas', 'yas-sira' => 'yas',
+            'tur' => 'tur',
+            'home' => 'ordek',
+            'adres' => 'disari',
+            default => 'sayfa',
+        };
+    }
+
     /** Panelde görünen adı; yayında olması gerekmez, kayıt silinmişse null */
     public static function name(string $target, ?string $url = null): ?string
     {

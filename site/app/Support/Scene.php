@@ -19,6 +19,9 @@ class Scene
 
     public const MAX_PIECES = 45;
 
+    /** Yandaki sahne düğmelerinde seçilebilen simgeler */
+    public const ICONS = ['ordek' => 'Ördek', 'agac' => 'Ağaç', 'dalga' => 'Dalga', 'kitap' => 'Kitap', 'yildiz' => 'Yıldız', 'ay' => 'Ay', 'gunes' => 'Güneş', 'kalp' => 'Kalp'];
+
     private const KEEP = 20;
 
     /** Ekran oranına göre üç kadraj, kitabın kapalı ve açık hâli */
@@ -64,22 +67,44 @@ class Scene
     {
         $numbers = array_flip(array_column($pages, 'id'));
 
-        return array_map(function (array $page) use ($numbers) {
-            $buttons = array_map(function (array $b) use ($numbers) {
+        return array_map(function (array $page) use ($numbers, $pages) {
+            $buttons = array_map(function (array $b) use ($numbers, $pages) {
                 [$type, $id] = explode(':', (string) $b['hedef'], 2) + [1 => ''];
                 $link = $type === 'sahne' ? (isset($numbers[$id]) ? ['git' => $numbers[$id], 'ad' => ''] : null) : Links::resolve($b['hedef'], $b['adres'] ?? null);
 
-                return $link ? $link + ['stil' => $b['stil'] ?? 'ana', 'yazi' => self::text($b['yazi']) ?: $link['ad']] : null;
+                $icon = isset($link['git']) ? ($pages[$link['git']]['yaslar'] ? 'yas' : self::icon($pages[$link['git']])) : Links::icon($b['hedef']);
+
+                return $link ? $link + ['stil' => $b['stil'] ?? 'ana', 'yazi' => self::text($b['yazi']) ?: $link['ad'], 'ikon' => $icon] : null;
             }, $page['dugmeler']);
+            $pieces = self::pieces($page['parcalar']);
 
             return [
-                'id' => $page['id'], 'ad' => self::text($page['ad']), 'baslik' => self::text($page['baslik']), 'metin' => self::text($page['metin']), 'dugmeler' => array_values(array_filter($buttons, fn ($b) => $b && filled($b['yazi']))),
-                'yaslar' => $page['yaslar'] ? array_map(fn ($slug, $label) => ['ad' => $label, 'adres' => route(app()->getLocale().'.books.index', ['yas' => $slug], false)], array_keys(Catalog::options()['yas']), Catalog::options()['yas']) : [],
+                'id' => $page['id'], 'ad' => self::text($page['ad']), 'simge' => self::icon($page), 'baslik' => self::text($page['baslik']), 'metin' => self::text($page['metin']), 'dugmeler' => array_values(array_filter($buttons, fn ($b) => $b && filled($b['yazi']))),
+                'yaslar' => $page['yaslar'] ? self::ages($pieces) : [],
                 'gece' => $page['gece'], 'koyu' => $page['koyu'], 'renk' => $page['renk'], 'ordek' => $page['ordek'],
                 'baski' => self::picture($page['baski'])['u'] ?? null, 'dal' => self::picture($page['dal'])['u'] ?? null,
-                'parcalar' => self::pieces($page['parcalar']), 'cevre' => self::pieces($page['cevre']),
+                'parcalar' => $pieces, 'cevre' => self::pieces($page['cevre']),
             ];
         }, $pages);
+    }
+
+    /** Yaş kartları: sahnede o yaşa giden ağaç varsa kartta da aynısı durur, yoksa hazır ağaçlar sırayla */
+    private static function ages(array $pieces): array
+    {
+        $trees = array_column(array_filter($pieces, fn ($p) => isset($p['href'], $p['tabela'])), 'u', 'href');
+        $ages = Catalog::options()['yas'];
+
+        return array_map(function ($slug, $label, $i) use ($trees) {
+            $url = route(app()->getLocale().'.books.index', ['yas' => $slug], false);
+
+            return ['ad' => $label, 'adres' => $url, 'agac' => $trees[$url] ?? '/gorsel/sahne/yas'.($i % 4 + 1).'.webp'];
+        }, array_keys($ages), $ages, array_keys(array_values($ages)));
+    }
+
+    /** Sahne sayfasının simgesi: panelde seçilen, seçilmediyse zemine uyan */
+    private static function icon(array $page): string
+    {
+        return $page['simge'] ?? ['hazir:zemin-golet' => 'ordek', 'hazir:zemin-orman' => 'agac', 'hazir:zemin-deniz' => 'dalga'][$page['baski']] ?? 'kitap';
     }
 
     private static function pieces(array $pieces): array
@@ -230,7 +255,7 @@ class Scene
         $duck = (array) ($p['ordek'] ?? []);
 
         return [
-            'id' => (int) $p['id'], 'gizli' => ! empty($p['gizli']), 'ad' => $name, 'baslik' => $title, 'metin' => self::locales($p['metin'] ?? null, 240, "{$where}: açıklama"),
+            'id' => (int) $p['id'], 'gizli' => ! empty($p['gizli']), 'ad' => $name, 'simge' => is_string($p['simge'] ?? null) && isset(self::ICONS[$p['simge']]) ? $p['simge'] : null, 'baslik' => $title, 'metin' => self::locales($p['metin'] ?? null, 240, "{$where}: açıklama"),
             'dugmeler' => array_map(function ($b) use ($where, $ids) {
                 $target = (string) ($b['hedef'] ?? '');
                 $ok = str_starts_with($target, 'sahne:') ? in_array((int) substr($target, 6), $ids, true) : true;

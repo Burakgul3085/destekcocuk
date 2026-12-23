@@ -29,11 +29,16 @@ if (sc) {
     e.preventDefault(); adim = simdi; scrollTo({ top: hedef(j), behavior: behavior() });
   }, { passive: false });
   addEventListener('hareket', (e) => stage?.setMotion(e.detail));
+  // yazıların ekranda kapladığı yer: sahne parçaları bunun altına sığdırılır
+  const engel = (i) => {
+    const y = $$('.yazi', sc)[i], k = $$(':scope > p, :scope > ul', y); if (!k.length) return null; const r = k.map((e) => e.getBoundingClientRect());
+    return { sol: Math.min(...r.map((q) => q.left)), sag: Math.max(...r.map((q) => q.right)), alt: Math.max(...r.map((q) => q.bottom)) - y.getBoundingClientRect().top + y.parentElement.offsetTop };
+  };
   const git = (o) => { if (o.dis) open(o.href, '_blank', 'noopener'); else location.href = o.href; };
   (async () => {
     try {
       if (!gl) throw new Error('3D desteklenmiyor'); const { createStage } = await import('./stage.js'); await document.fonts.load(`800 40px ${getComputedStyle(document.documentElement).getPropertyValue('--baslik')}`, 'A').catch(() => {});
-      stage = await createStage($('canvas', sabit), { veri, motion: motionOn(), small: innerWidth < 760, onLink: git }); sabit.classList.add('hazir'); stage.open(); onScroll(); window.__stage = stage;
+      stage = await createStage($('canvas', sabit), { veri, motion: motionOn(), small: innerWidth < 760, onLink: git, engel }); sabit.classList.add('hazir'); stage.open(); onScroll(); window.__stage = stage;
     } catch (h) { if (gl) console.error(h); $$('.ilk source, .ilk img').forEach((e) => { const k = e.matches('img') ? 'src' : 'srcset'; e[k] = e[k].replace('-kapali.', '-acik.'); }); document.body.classList.add('sahnesiz'); show(0); } // 3D yoksa açık kitabın resmi durur
   })();
 }
