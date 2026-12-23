@@ -87,7 +87,13 @@ class Home
     {
         $series = Series::published()->with(['books' => fn ($q) => $q->published()->with(Book::CARD)])->when($s->data['series_id'] ?? null, fn ($q, $id) => $q->whereKey($id))->orderBy('sort')->orderBy('id')->first();
 
-        return $series ? ['series' => $series, 'ton' => Theme::tones($series->color ?: $series->books->first()->tones()[2])[4]] : null;
+        if (! $series) {
+            return null;
+        }
+        $tones = Theme::tones($series->color ?: $series->books->first()->tones()[2]);
+        $chosen = $s->data['renk'] ?? null; // bölüme ayrı renk seçildiyse deniz de o renkten kurulur
+
+        return ['series' => $series, 'ton' => $tones[4], 'tonlar' => is_string($chosen) && preg_match('/^#[0-9a-f]{6}$/i', $chosen) ? Theme::tones($chosen) : $tones];
     }
 
     private static function preview(HomeSection $s): ?array

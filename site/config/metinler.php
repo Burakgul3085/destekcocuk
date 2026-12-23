@@ -272,6 +272,9 @@ return [
     'posta.onay_not' => $m('E-postalar', 'Bülten onayı, alt not', 'Bunu siz istemediyseniz bir şey yapmanız gerekmez, size bülten gelmez.', 'If this was not you, there is nothing to do: you will not receive the newsletter.'),
 
     'seri.kacinci' => $m('Seriler ve setler', 'Serideki sıra (:no yerine sayı gelir)', ':no. kitap', 'Book :no'),
+    'seri.etiket' => $m('Seriler ve setler', 'Ana sayfadaki seri etiketi (:sayi yerine sayı gelir)', ':sayi kitaplık seri', 'A series of :sayi books'),
+    'seri.etiket_bir' => $m('Seriler ve setler', 'Ana sayfadaki seri etiketi, tek kitap (:sayi yerine sayı gelir)', 'Yeni seri, :sayi kitap', 'New series, :sayi book'),
+    'seri.ordek' => $m('Seriler ve setler', 'Ana sayfadaki seride ördeğe tıklama (ekran okuyucu için)', 'Ördeğe takla attır', 'Make the duck do a flip'),
     'seri.incele' => $m('Seriler ve setler', 'Seri düğmesi (:sayi yerine sayı gelir)', ':sayi kitabı gör', 'See :sayi books'),
     'seri.bir' => $m('Seriler ve setler', 'Seri düğmesi, tek kitap (:sayi yerine sayı gelir)', ':sayi kitabı gör', 'See :sayi book'),
     'seri.kitaplar' => $m('Seriler ve setler', 'Serinin kitapları başlığı', 'Serinin kitapları', 'Books in this series'),

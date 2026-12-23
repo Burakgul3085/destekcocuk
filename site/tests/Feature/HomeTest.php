@@ -8,6 +8,7 @@ use App\Models\AgeGroup;
 use App\Models\HomeSection;
 use App\Models\Person;
 use App\Models\SceneVersion;
+use App\Models\Series;
 use App\Support\Home;
 use App\Support\Icons;
 use App\Support\PageStore;
@@ -124,6 +125,35 @@ class HomeTest extends TestCase
         $this->get('/')->assertDontSee('Elif Örnek</strong>', false)->assertSeeInOrder(['Yazı &lt;i&gt;', 'Seçilenler'], false);
         $made['raf']->update(['data' => ['baslik' => ['tr' => 'Yaşa göre'], 'kaynak' => 'yas', 'grup_id' => $age->id]]);
         $this->get('/')->assertSee('Aaa Kitabı')->assertDontSee('Bbb Kitabı');
+    }
+
+    public function test_series_section_lists_its_books_for_the_floating_scene(): void
+    {
+        $this->withoutScene();
+        $series = Series::create(['name' => 'Vakvak <b>Serisi</b>', 'color' => '#3DA5B8']);
+        $age = AgeGroup::create(['name' => ['tr' => '3-5 yaş', 'en' => 'Ages 3-5']]);
+        $second = $this->book(['title' => 'Vakvak İki', 'series_id' => $series->id, 'series_no' => 2]);
+        $first = $this->book(['title' => 'Vakvak "Bir"', 'title_en' => 'Quackers One', 'series_id' => $series->id, 'series_no' => 1], ['front_id' => $this->cover()->id]);
+        $first->ageGroups()->attach($age);
+        $this->book(['title' => 'Vakvak Taslak', 'series_id' => $series->id, 'series_no' => 3, 'is_published' => false]);
+        $section = $this->section('seri');
+
+        $this->get('/')->assertOk()->assertDontSee('Vakvak Taslak')->assertDontSee('<b>Serisi</b>', false)
+            ->assertSeeInOrder(['data-yuzen', '--t2:#3DA5B8', '2 kitaplık seri', 'Vakvak &lt;b&gt;Serisi', '2 kitabı gör', 'data-no="1" data-ad="Vakvak &quot;Bir&quot;"', '3-5 yaş', 'data-no="2"', 'class="kapaksiz">Vakvak İki', 'Ördeğe takla attır'], false)
+            ->assertSee('href="'.lroute('books.show', $second->slug).'"', false);
+        $this->get('/en')->assertSeeInOrder(['A series of 2 books', 'See 2 books', 'Quackers One', 'Ages 3-5']);
+
+        // bölüme seçilen renk denizi de değiştirir; bozuk sıra numaraları 1'den yeniden sayılır
+        $section->update(['data' => ['renk' => '#CC4466', 'baslik' => ['tr' => 'Denizde macera']]]);
+        $second->update(['series_no' => 1]);
+        $this->get('/')->assertSeeInOrder(['--r:#CC4466', '--t2:#CC4466', 'Denizde macera', 'data-no="1"', 'data-no="2"'], false);
+
+        // uzun seride sahneye en çok 12 kitap girer, düğme hepsini söyler
+        foreach (range(3, 14) as $no) {
+            $this->book(['title' => "Vakvak {$no}", 'series_id' => $series->id, 'series_no' => $no]);
+        }
+        $html = $this->get('/')->assertSee('14 kitabı gör')->getContent();
+        $this->assertSame(12, substr_count($html, 'class="yuzenkapak"'));
     }
 
     public function test_scene_is_saved_with_posters_and_can_be_restored(): void

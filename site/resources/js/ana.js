@@ -58,3 +58,16 @@ for (const raf of $$('.raf')) {
 /* ---- sayfaları çevrilen kitap yaklaşınca yüklenir ---- */
 const ic = $('.icine');
 if (ic) { const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { io.disconnect(); import('./kitap.js').catch(console.error); } }, { rootMargin: '900px' }); io.observe(ic); }
+
+/* ---- yüzen kitaplar: 3D sahne yaklaşınca yüklenir; hareket kapalıysa ya da 3D yoksa sabit liste kalır ---- */
+for (const kok of $$('[data-yuzen]')) {
+  let sahne = null, yolda = false, yakin = false;
+  // sığmayan seri oklarla da gezilir (parmakla ve klavyeyle zaten kayar)
+  const liste = $('.yuzenler', kok), ok = $('.yuzenok', kok), oklar = () => { const max = liste.scrollWidth - liste.clientWidth, [geri, ileri] = $$('button', ok); ok.hidden = max < 8; geri.disabled = liste.scrollLeft < 8; ileri.disabled = liste.scrollLeft > max - 8; };
+  ok.addEventListener('click', (e) => { const d = e.target.closest('[data-ray]'); if (d) liste.scrollBy({ left: +d.dataset.ray * liste.clientWidth * .6, behavior: behavior() }); }); liste.addEventListener('scroll', oklar, { passive: true }); addEventListener('resize', oklar); oklar();
+  const kur = async () => {
+    if (sahne) return sahne.ac(motionOn()); if (yolda || !yakin || !gl || !motionOn()) return; yolda = true;
+    try { await document.fonts.load(`800 40px ${getComputedStyle(document.documentElement).getPropertyValue('--baslik')}`, 'A').catch(() => {}); const { createYuzen } = await import('./yuzen.js'); sahne = await createYuzen(kok); kok.sahne = sahne; sahne.ac(motionOn()); } catch (h) { console.error(h); kok.classList.remove('uc'); }
+  };
+  new IntersectionObserver(([e], io) => { if (e.isIntersecting) { io.disconnect(); yakin = true; kur(); } }, { rootMargin: '1000px' }).observe(kok); addEventListener('hareket', kur);
+}
