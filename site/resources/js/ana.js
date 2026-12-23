@@ -64,15 +64,28 @@ async function orman() {
   try { const { createOkuma } = await import('./okuma.js'), o = await createOkuma(kok, { motion: motionOn() }); kok.sahne = o; addEventListener('hareket', (e) => o.setMotion(e.detail)); } catch (h) { console.error(h); }
 }
 
+/* ---- sığmayan liste oklarla da gezilir (parmakla ve klavyeyle zaten kayar) ---- */
+function kayan(liste, ok) {
+  const [geri, ileri] = $$('button', ok), oklar = () => { const max = liste.scrollWidth - liste.clientWidth; ok.hidden = max < 8; geri.disabled = liste.scrollLeft < 8; ileri.disabled = liste.scrollLeft > max - 8; };
+  ok.addEventListener('click', (e) => { const d = e.target.closest('[data-ray]'); if (d) liste.scrollBy({ left: +d.dataset.ray * liste.clientWidth * .6, behavior: behavior() }); }); liste.addEventListener('scroll', oklar, { passive: true }); addEventListener('resize', oklar); oklar();
+}
+
 /* ---- yüzen kitaplar: 3D sahne yaklaşınca yüklenir; hareket kapalıysa ya da 3D yoksa sabit liste kalır ---- */
 for (const kok of $$('[data-yuzen]')) {
   let sahne = null, yolda = false, yakin = false;
-  // sığmayan seri oklarla da gezilir (parmakla ve klavyeyle zaten kayar)
-  const liste = $('.yuzenler', kok), ok = $('.yuzenok', kok), oklar = () => { const max = liste.scrollWidth - liste.clientWidth, [geri, ileri] = $$('button', ok); ok.hidden = max < 8; geri.disabled = liste.scrollLeft < 8; ileri.disabled = liste.scrollLeft > max - 8; };
-  ok.addEventListener('click', (e) => { const d = e.target.closest('[data-ray]'); if (d) liste.scrollBy({ left: +d.dataset.ray * liste.clientWidth * .6, behavior: behavior() }); }); liste.addEventListener('scroll', oklar, { passive: true }); addEventListener('resize', oklar); oklar();
+  kayan($('.yuzenler', kok), $('.yuzenok', kok));
   const kur = async () => {
     if (sahne) return sahne.ac(motionOn()); if (yolda || !yakin || !gl || !motionOn()) return; yolda = true;
     try { await document.fonts.load(`800 40px ${getComputedStyle(document.documentElement).getPropertyValue('--baslik')}`, 'A').catch(() => {}); const { createYuzen } = await import('./yuzen.js'); sahne = await createYuzen(kok); kok.sahne = sahne; sahne.ac(motionOn()); } catch (h) { console.error(h); kok.classList.remove('uc'); }
   };
   new IntersectionObserver(([e], io) => { if (e.isIntersecting) { io.disconnect(); yakin = true; kur(); } }, { rootMargin: '1000px' }).observe(kok); addEventListener('hareket', kur);
+}
+
+/* ---- hediye kutuları: 3D sahne yaklaşınca yüklenir; hareket kapalıysa kutular açık ve sabit durur ---- */
+for (const kok of $$('[data-hediye]')) {
+  kayan($('.hediyeler', kok), $('.oklar', kok)); if (!gl) continue;
+  new IntersectionObserver(async ([e], io) => {
+    if (!e.isIntersecting) return; io.disconnect();
+    try { await document.fonts.load(`800 40px ${getComputedStyle(document.documentElement).getPropertyValue('--baslik')}`, 'A').catch(() => {}); const { createHediye } = await import('./hediye.js'), o = await createHediye(kok, { motion: motionOn() }); kok.sahne = o; addEventListener('hareket', (x) => o.setMotion(x.detail)); } catch (h) { console.error(h); kok.classList.remove('uc'); }
+  }, { rootMargin: '1000px' }).observe(kok);
 }

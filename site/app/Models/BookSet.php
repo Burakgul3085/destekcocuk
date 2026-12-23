@@ -67,6 +67,18 @@ class BookSet extends Model
         return Theme::tones($this->color ?: $this->cover?->color ?: $this->books->first()?->edition()?->front?->color);
     }
 
+    /** Kitapları tek tek almaya göre kazanç; bir kitabın bile fiyatı bilinmiyorsa hesaplanmaz */
+    public function gain(): ?float
+    {
+        $prices = $this->books->map(fn (Book $book) => $book->edition('tr')?->price);
+        if ($this->price === null || $prices->isEmpty() || $prices->contains(null)) {
+            return null;
+        }
+        $saving = round($prices->sum(fn ($price) => (float) $price) - (float) $this->price, 2);
+
+        return $saving > 0 ? $saving : null;
+    }
+
     public static function shopType(): string
     {
         return 'set';

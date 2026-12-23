@@ -292,6 +292,12 @@ return [
     'seri.bos' => $m('Seriler ve setler', 'Hiç seri yokken', 'Seriler yakında burada.', 'Series are coming soon.'),
     'set.sayi' => $m('Seriler ve setler', 'Setteki kitap sayısı (:sayi yerine sayı gelir)', ':sayi kitaplık set', 'Set of :sayi books'),
     'set.kitaplar' => $m('Seriler ve setler', 'Setin kitapları başlığı', 'Bu setteki kitaplar', 'Books in this set'),
+    'set.kutu_ac' => $m('Seriler ve setler', 'Ana sayfada kapalı hediye kutusu (ekran okuyucu için, :ad yerine set adı gelir)', ':ad kutusunu aç', 'Open the box of :ad'),
+    'set.kutu_kapat' => $m('Seriler ve setler', 'Ana sayfada açık hediye kutusu (ekran okuyucu için, :ad yerine set adı gelir)', ':ad kutusunu kapat', 'Close the box of :ad'),
+    'set.dokun' => $m('Seriler ve setler', 'Hediye kutusundaki davet', 'Dokun, aç!', 'Tap to open!'),
+    'set.kazanc' => $m('Seriler ve setler', 'Kazanç rozeti (tutarın yanındaki kelime)', 'kazanç', 'saved'),
+    'set.kazanc_not' => $m('Seriler ve setler', 'Kazanç rozetinin açıklaması', 'kitapları tek tek almaya göre', 'compared to buying the books one by one'),
+    'set.incele' => $m('Seriler ve setler', 'Ana sayfadaki set düğmesi', 'Seti incele', 'See the set'),
     'set.aciklama' => $m('Seriler ve setler', 'Setler sayfası arama motoru açıklaması', 'Destek Çocuk kitap setleri.', 'Destek Çocuk book sets.'),
     'set.bos' => $m('Seriler ve setler', 'Hiç set yokken', 'Setler yakında burada.', 'Sets are coming soon.'),
 ];

@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Filament\Pages\SceneEditor;
 use App\Models\ActivityLog;
 use App\Models\AgeGroup;
+use App\Models\BookSet;
 use App\Models\HomeSection;
 use App\Models\Person;
 use App\Models\SceneVersion;
@@ -154,6 +155,39 @@ class HomeTest extends TestCase
         }
         $html = $this->get('/')->assertSee('14 kitabı gör')->getContent();
         $this->assertSame(12, substr_count($html, 'class="yuzenkapak"'));
+    }
+
+    public function test_sets_open_as_gift_boxes_and_show_only_a_real_saving(): void
+    {
+        $this->withoutScene();
+        $first = $this->book(['title' => 'Vakvak Bir'], ['price' => 180]);
+        $second = $this->book(['title' => 'Vakvak İki'], ['price' => 195.5]);
+        $draft = $this->book(['title' => 'Vakvak Taslak', 'is_published' => false], ['price' => 500]);
+        $set = BookSet::create(['name' => 'Vakvak <b>Seti</b>', 'name_en' => 'Quackers Set', 'price' => 300, 'list_price' => 400, 'color' => '#3DA5B8', 'is_published' => true]);
+        $set->books()->attach([$first->id, $second->id, $draft->id]);
+        $this->section('setler');
+
+        // taslak kitap kutuya girmez, kazanca da sayılmaz: 180 + 195,50 - 300
+        $this->get('/')->assertOk()->assertDontSee('Vakvak Taslak')->assertDontSee('<b>Seti</b>', false)
+            ->assertSeeInOrder(['data-hediye', '--t2:#3DA5B8', 'data-ad="Vakvak Bir"', 'data-ad="Vakvak İki"', 'aria-expanded="false"', 'Seti&lt;/b&gt; kutusunu aç', '<b>75,50 TL</b> kazanç', '2 kitaplık set', '300 TL', 'Seti incele'], false)
+            ->assertSee('href="'.lroute('sets.show', $set->slug).'"', false);
+        $this->get('/en')->assertSeeInOrder(['Open the box of Quackers Set', '75.50 TL', 'saved', 'Set of 2 books', 'See the set']);
+
+        // kazanç yoksa, setin ya da bir kitabın fiyatı bilinmiyorsa rozet çıkmaz
+        $set->update(['price' => 375.5]);
+        $this->get('/')->assertSee('375,50 TL')->assertDontSee('class="hkazanc"', false);
+        $set->update(['price' => null]);
+        $this->get('/')->assertSee('data-hediye', false)->assertDontSee('class="hkazanc"', false);
+        $set->update(['price' => 100]);
+        $second->editions()->first()->update(['price' => null]);
+        $this->get('/')->assertSee('100 TL')->assertDontSee('class="hkazanc"', false);
+
+        // görseli olan setin kutusundan kitaplar yerine o görsel çıkar; kitapsız set de açılır
+        $set->update(['cover_id' => $this->cover()->id]);
+        $this->get('/')->assertSee('class="hkitap gorsel"', false)->assertDontSee('data-ad="Vakvak Bir"', false);
+        $set->update(['cover_id' => null]);
+        $set->books()->detach();
+        $this->get('/')->assertOk()->assertSee('data-hediye', false)->assertDontSee('kitaplık set');
     }
 
     public function test_reading_corner_follows_the_theme_and_game_chosen_in_the_panel(): void
