@@ -6,17 +6,20 @@ use App\Filament\Resources\Books\BookResource;
 use App\Filament\Support\BodyBuilder;
 use App\Filament\Support\SeoFields;
 use App\Models\Page;
+use App\Support\Legal;
 use App\Support\Translation\Translator;
 use BackedEnum;
 use Filament\Actions\Action;
 use Filament\Actions\ActionGroup;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\EditAction;
+use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
 use Filament\Resources\Resource;
 use Filament\Schemas\Components\Section;
+use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
@@ -51,6 +54,12 @@ class PageResource extends Resource
                 BookResource::slug('')->prefix('/')->notIn(Page::RESERVED)->validationMessages(['not_in' => 'Bu adresi sitenin kendisi kullanıyor, başka bir adres yazın.', 'regex' => 'Yalnız küçük harf, rakam ve tire kullanın.']),
                 Toggle::make('is_published')->label('Sitede yayınla')->helperText('Yayınlayınca bağlantısını Menüler bölümünden ekleyin.')->inline(false),
                 Toggle::make('auto_translate')->label('İngilizcesi kendiliğinden hazırlansın')->helperText('Hakkımızda gibi sayfalarda açın. KVKK, çerez ve sözleşme gibi hukuki metinlerde kapalı kalsın.')->inline(false),
+            ]),
+            Section::make('Yasal sayfa görünümü')->description('KVKK, gizlilik, çerez gibi metinler için: üstte çizim, “Kısaca” kutusu, başlıklardan kendiliğinden oluşan içindekiler listesi ve yazdırma düğmesi gelir.')->columns(2)->collapsible()->collapsed(fn (?Page $record) => ! $record?->legal)->schema([
+                Select::make('legal')->label('Görünüş')->options(array_map(fn (array $look) => "Yasal sayfa: {$look[0]}", Legal::LOOKS))->placeholder('Normal sayfa')->live()->columnSpanFull()
+                    ->helperText('Metinde köşeli ayraç içindeki yerler, örneğin [Şirket unvanı], sitede renkli görünür. Doldurunca ayraçları da silin.'),
+                Textarea::make('summary.tr')->label('Kısaca')->rows(5)->maxLength(900)->visible(fn (Get $get) => filled($get('legal')))->helperText('Her satır bir madde olur, en çok 8 satır. Boşsa kutu görünmez.'),
+                Textarea::make('summary.en')->label('Kısaca (İngilizce)')->rows(5)->maxLength(Translator::limit(900))->visible(fn (Get $get) => filled($get('legal')))->helperText('Boşsa İngilizce sitede Türkçesi görünür.'),
             ]),
             BodyBuilder::make(),
             SeoFields::make(false),

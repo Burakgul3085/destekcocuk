@@ -9,6 +9,7 @@ use App\Models\Concerns\RecordsActivity;
 use App\Models\Concerns\Translates;
 use App\Models\Concerns\Trashable;
 use App\Support\Blocks;
+use App\Support\Legal;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
@@ -16,7 +17,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\URL;
 
 /** Hakkımızda, KVKK, çerez politikası gibi panelden yazılan sayfalar */
-#[Fillable(['title', 'slug', 'description', 'body', 'is_published', 'auto_translate'])]
+#[Fillable(['title', 'slug', 'description', 'body', 'legal', 'summary', 'is_published', 'auto_translate'])]
 class Page extends Model
 {
     use HasLocales, HasSeo, HasSlug, RecordsActivity, Translates, Trashable;
@@ -33,13 +34,13 @@ class Page extends Model
         });
     }
 
-    protected $casts = ['title' => 'array', 'description' => 'array', 'body' => 'array', 'is_published' => 'boolean', 'auto_translate' => 'boolean'];
+    protected $casts = ['title' => 'array', 'description' => 'array', 'body' => 'array', 'summary' => 'array', 'is_published' => 'boolean', 'auto_translate' => 'boolean'];
 
     protected $attributes = ['auto_translate' => false];
 
     public static function translatable(): array
     {
-        return ['title', 'description', 'body', 'seo'];
+        return ['title', 'description', 'summary', 'body', 'seo'];
     }
 
     /** KVKK ve çerez metni gibi hukuki yazılar programa bırakılmaz; hangi sayfanın çevrileceğini yönetici seçer */
@@ -81,12 +82,16 @@ class Page extends Model
 
     public static function activityFields(): array
     {
-        return ['seo' => 'Google görünüşü', 'title' => 'Başlık', 'description' => 'Arama motoru açıklaması', 'body' => 'İçerik', 'is_published' => 'Yayında', 'slug' => 'Adres'];
+        return ['seo' => 'Google görünüşü', 'title' => 'Başlık', 'description' => 'Arama motoru açıklaması', 'body' => 'İçerik', 'legal' => 'Görünüş', 'summary' => 'Kısaca kutusu', 'is_published' => 'Yayında', 'slug' => 'Adres'];
     }
 
     public function activityValue(string $field, mixed $value): mixed
     {
-        return $field === 'body' ? Blocks::plain((array) $value, 'tr') : $value;
+        return match ($field) {
+            'body' => Blocks::plain((array) $value, 'tr'),
+            'legal' => Legal::LOOKS[$value][0] ?? 'Normal sayfa',
+            default => $value,
+        };
     }
 
     public static function trashLabel(): string

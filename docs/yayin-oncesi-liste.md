@@ -11,7 +11,8 @@ Bunlar henüz gelmedi. Site bunlar olmadan da çalışıyor ama yerlerinde örne
 - Kitaplar: kapak, arka kapak, önizleme sayfaları (PDF), fiyat ve Destek Dükkan adresi.
 - Yazar ve çizerler: fotoğraf, kısa tanıtım; "o" yerine kadın/erkek seçimi gerekiyorsa söylenmeli.
 - Hakkımızda, iletişim bilgileri, sosyal medya adresleri.
-- KVKK aydınlatma metni, çerez politikası, bülten izni metni (avukat bakmalı). İngilizceleri elle girilmeli.
+- Yasal sayfalar: KVKK, gizlilik ve çerez metinleri taslak olarak dolu (Türkçe ve İngilizce), **avukat onaylamalı**. Sitede renkli görünen yerler panelden doldurulmalı: şirket unvanı, MERSİS numarası, tebligat adresi, KEP adresi, başvuru e-postası, sunucu sağlayıcısı ve ülkesi, e-posta sağlayıcısı ve ülkesi, sunucu kayıtlarının ve yedeklerin saklama süresi. Boş kaldıkça panelin ana ekranı uyarır.
+- Avukata ayrıca sorulacaklar: bülten için İYS kaydı, bülten izin ve çıkış kayıtlarının saklama süresi, VERBİS kaydı gerekip gerekmediği, sunucu ya da e-posta hizmeti yurt dışındaysa aktarım şartları.
 - E-posta hesabı (Ayarlar → E-posta ayarları, Süper yönetici) ve "Deneme e-postası gönder".
 - Form bildirimlerinin gideceği adresler.
 - Google Analytics ölçüm kimliği (G-…) ve Search Console doğrulama kodu (alan adı alındıktan sonra).
@@ -28,6 +29,7 @@ Bilgisayardaki deneme sitesinde örnek kitaplar, örnek kişiler (Elif Örnek, C
 - Nginx: `/storage` altındaki dosyalara `Content-Security-Policy: default-src 'none'; img-src 'self'; style-src 'unsafe-inline'; sandbox` ve `X-Content-Type-Options: nosniff` başlığı.
 - Nginx: aynı adresten çok sık gelen isteklere sınır (sorgu ekli sayfalar önbelleği atlar).
 - Cloudflare gibi bir ara katman kullanılırsa güvenilir vekil (trusted proxies) ayarı.
+- `php artisan db:seed` site yazılarını ve yasal sayfaları açar; sonradan eksik kalan yasal sayfa için `php artisan yasal:kur` (var olan yazılara dokunmaz).
 - Zamanlanmış görevler için `* * * * * php artisan schedule:run` ve kuyruk çalışanı.
 - Çeviri programının bellek kullanımı gerçek sunucuda yeniden ölçülmeli.
 - Yedek: veritabanı ve `storage/app` her gün, sunucu dışına.

@@ -1,0 +1,4 @@
+Sayfaları gezerken size çerez bırakmayız.
+Form gönderdiğinizde yaklaşık iki saatlik, zorunlu bir oturum çerezi kullanılabilir.
+Hareketleri durdurma gibi tercihleriniz yalnız kendi tarayıcınızda durur.
+Google Analytics yalnız siz izin verirseniz çalışır; izninizi istediğiniz an geri alabilirsiniz.

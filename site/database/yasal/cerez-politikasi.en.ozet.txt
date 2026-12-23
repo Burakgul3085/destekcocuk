@@ -1,0 +1,4 @@
+We leave no cookies while you browse our pages.
+When you send a form, one necessary session cookie may be used for about two hours.
+Preferences such as stopping the animations stay in your own browser.
+Google Analytics runs only if you allow it, and you can change your mind at any time.

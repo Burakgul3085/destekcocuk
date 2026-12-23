@@ -10,6 +10,7 @@ use App\Models\Page;
 use App\Models\Person;
 use App\Models\Post;
 use App\Models\PostCategory;
+use App\Support\Legal;
 use App\Support\MediaStore;
 use Illuminate\Database\Seeder;
 use RuntimeException;
@@ -68,9 +69,8 @@ class OrnekIcerik extends Seeder
             $text('<p>Bu sayfa örnektir. Gerçek tanıtım yazısı yayınevinden gelecek ve panelden buraya yazılacak.</p><h2>Ne yapıyoruz?</h2><p>0-12 yaş için resimli kitaplar, ilk okuma kitapları ve romanlar yayımlıyoruz.</p>', '<p>This is a sample page. The real text will come from the publisher.</p>'),
             ['type' => 'dugme', 'data' => ['target' => 'sayfa:books.index', 'yazi' => ['tr' => 'Kitaplara bakın', 'en' => 'See the books']]],
         ]]);
-        $legal = Page::create(['title' => ['tr' => 'KVKK aydınlatma metni', 'en' => 'Privacy notice'], 'slug' => 'kvkk', 'is_published' => true, 'body' => [$text('<p>Örnek metin. Yayınevinin hukuk birimi onaylı metni panelden buraya yapıştırılacak.</p>')]]);
+        Legal::install();
         MenuItem::create(['place' => 'alt', 'target' => "icerik:{$about->id}"]);
-        MenuItem::create(['place' => 'yasal', 'target' => "icerik:{$legal->id}"]);
 
         $book = Book::where('slug', 'goletin-en-cesur-ordegi')->first();
         $post = Post::latest('published_at')->first();

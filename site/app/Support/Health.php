@@ -30,6 +30,7 @@ class Health
     /** @return list<array{0: string, 1: string}> [başlık, açıklama] */
     public static function problems(User $user): array
     {
+        $out = [];
         if (app()->isProduction() && config('app.debug')) {
             $out[] = ['Sitede hata ayrıntıları açık', 'Bir hata olursa ziyaretçi sitenin iç bilgilerini görebilir. Siteyi kuran kişiye haber verin (APP_DEBUG=false olmalı).'];
         }
@@ -37,7 +38,6 @@ class Health
             $out[] = ['Site güvenli bağlantı (https) kullanmıyor', 'Giriş bilgileri şifresiz gidebilir. Siteyi kuran kişiye haber verin.'];
         }
         $fix = $user->isSuperAdmin() ? '“E-posta ayarları” ekranından girin.' : 'Süper yönetici “E-posta ayarları” ekranından girebilir.';
-        $out = [];
 
         if (! Postman::ready(Postman::NOTICE)) {
             $out[] = ['E-posta gönderim hesabı girilmemiş', "Form bildirimleri, otomatik cevaplar ve şifre yenileme e-postaları gönderilemiyor. {$fix}"];
@@ -61,6 +61,10 @@ class Health
             } elseif (TranslationState::where('status', TranslationStatus::Waiting)->where('updated_at', '<', now()->subMinutes(30))->whereNull('retry_at')->exists() && ! self::schedulerRuns()) {
                 $out[] = ['Çeviriler sırada bekliyor', 'Sunucudaki zamanlayıcı çalışmıyor. Siteyi kuran kişiye haber verin.'];
             }
+        }
+
+        foreach (Legal::gaps() as $title => $count) {
+            $out[] = ["“{$title}” sayfasında doldurulmamış {$count} yer var", 'Sitede renkli görünen köşeli ayraç içindeki yerleri, örneğin [Şirket unvanı], Sayfalar bölümünden doldurun. Metni yayından önce bir avukat onaylamalı.'];
         }
 
         return $out;

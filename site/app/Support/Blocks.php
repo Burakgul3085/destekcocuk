@@ -52,6 +52,12 @@ class Blocks
         })->join(' ')));
     }
 
+    /** Okuma süresi, dakika */
+    public static function minutes(?array $blocks): int
+    {
+        return max(1, (int) ceil(count(preg_split('/\s+/u', self::plain($blocks), -1, PREG_SPLIT_NO_EMPTY)) / 180));
+    }
+
     /** Yalnız yazı biçimleri kalır; kod, stil, gizli çerçeve gibi her şey atılır */
     public static function clean(string $html): string
     {

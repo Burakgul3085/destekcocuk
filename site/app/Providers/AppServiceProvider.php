@@ -69,6 +69,8 @@ class AppServiceProvider extends ServiceProvider
             URL::forceScheme('https');
         }
 
+        // Yazı düzenleyicide tablo hücresi ya da iç içe liste 20 basamaktan derindedir; varsayılan 10 ile böyle bir sayfa kaydedilemez
+        config(['livewire.payload.max_nesting_depth' => 60]);
         config(['livewire.temporary_file_upload' => [
             'rules' => ['required', 'file', 'max:'.(MediaStore::MAX_MB * 1024)],
             'middleware' => 'throttle:300,1',

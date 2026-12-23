@@ -74,7 +74,7 @@ class Post extends Model
 
     public function minutes(): int
     {
-        return max(1, (int) ceil(count(preg_split('/\s+/u', Blocks::plain($this->body ?? []), -1, PREG_SPLIT_NO_EMPTY)) / 180));
+        return Blocks::minutes($this->body);
     }
 
     public function draftUrl(): string

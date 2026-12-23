@@ -4,6 +4,7 @@ use App\Models\FormSubmission;
 use App\Models\Subscriber;
 use App\Support\BlogImport;
 use App\Support\Health;
+use App\Support\Legal;
 use App\Support\Mailing;
 use App\Support\Texts;
 use App\Support\Translation\Translator;
@@ -16,6 +17,11 @@ Artisan::command('yazilar:esitle', function () {
     Texts::sync();
     $this->info('Site yazıları eşitlendi.');
 })->purpose('Koda eklenen yeni site yazılarını panele işler (her kurulumda çalışır)');
+
+Artisan::command('yasal:kur', function () {
+    $done = Legal::install();
+    $this->info($done ? implode(PHP_EOL, $done) : 'Yasal sayfaların hepsi zaten var, hiçbir şey değişmedi.');
+})->purpose('Eksik KVKK, gizlilik ve çerez sayfalarını taslak metinleriyle açar; var olan yazılara dokunmaz');
 
 Artisan::command('cop:temizle', fn () => $this->info(Trash::prune().' kayıt kalıcı olarak silindi.'))->purpose('Süresi dolan çöp kutusu kayıtlarını siler');
 
