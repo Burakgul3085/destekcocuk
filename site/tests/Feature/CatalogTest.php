@@ -125,7 +125,7 @@ class CatalogTest extends TestCase
     {
         $book = $this->book(['title' => 'Künyeli', 'description' => ['tr' => "Birinci <b>paragraf</b>.\n\nİkinci paragraf.", 'en' => null]], ['page_count' => 48, 'width_mm' => 205, 'height_mm' => 280]);
 
-        $this->get("/kitaplar/{$book->slug}")->assertSee('48')->assertSee('20,5 × 28 cm')->assertSee('<p>İkinci paragraf.</p>', false)->assertSee('&lt;b&gt;paragraf', false)
+        $this->get("/kitaplar/{$book->slug}")->assertSee('48')->assertSee('20,5 × 28 cm')->assertSee('<div class="tek">', false)->assertSee('<p>İkinci paragraf.</p>', false)->assertSee('&lt;b&gt;paragraf', false)
             ->assertDontSee('ISBN')->assertDontSee('Özgün adı')->assertDontSee('Çeviren')->assertDontSee('class="baski"', false);
         // İngilizcesi yoksa Türkçesi görünür ve dili doğru belirtilir
         $this->get("/en/books/{$book->slug}")->assertSee('İkinci paragraf.')->assertSee('class="tanitim" lang="tr"', false);

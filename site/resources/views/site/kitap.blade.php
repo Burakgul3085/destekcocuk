@@ -52,7 +52,7 @@
                     @if ($text)
                         <div class="tanitim" lang="{{ $textLang }}">@foreach (preg_split('/\R{2,}/', trim($text)) as $part)<p>{!! nl2br(e($part)) !!}</p>@endforeach</div>
                     @endif
-                    <dl>@foreach ($rows as $key => $value)<div @class(['genis' => $key === 'isbn'])>{!! App\Support\Icons::svg($icons[$key]) !!}<dt>{{ t("kunye.{$key}") }}</dt><dd>{!! $value !!}</dd></div>@endforeach</dl>
+                    <dl>@foreach ($rows as $key => $value)<div @class(['genis' => $key === 'isbn', 'tek' => in_array($key, ['boyut', 'baski']), 'yas' => $key === 'yas'])>{!! App\Support\Icons::svg($icons[$key]) !!}<dt>{{ t("kunye.{$key}") }}</dt><dd>{!! $value !!}</dd></div>@endforeach</dl>
                     @if ($rows['boyut'] ?? null)<x-olcek :edition="$e" :title="$e->title ?: $book->label()" :size="$rows['boyut']"/>@endif
                 </div>
             @endforeach
