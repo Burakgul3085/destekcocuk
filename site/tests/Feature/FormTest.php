@@ -145,6 +145,35 @@ class FormTest extends TestCase
         $this->get('/')->assertOk()->assertDontSee('/toplu-alim');
     }
 
+    public function test_bulk_form_asks_how_many_of_each_book(): void
+    {
+        [$bear, $lake] = [$this->book(['title' => 'Ayı ile Bal']), $this->book(['title' => 'Göl Kıyısı'])];
+        $form = Form::findOrFail(Settings::get('bulk.form'));
+        $this->assertSame(['kitaplar', 'adet', 'tur', 'ad', 'kurum', 'eposta', 'telefon', 'not'], array_column($form->fields, 'id'));
+        $this->get('/toplu-alim')->assertOk()->assertSee('data-raf', false)->assertSee("n_kitaplar[{$bear->id}]", false)->assertSee('Kamyona ekle')->assertSee('KİTAP DEPOSU')->assertSee('Yük listesi');
+        $this->get('/en/bulk-orders')->assertSee('BOOK DEPOT')->assertSee('Add to truck');
+
+        $good = ['f_kitaplar' => [(string) $lake->id, (string) $bear->id], 'n_kitaplar' => [$bear->id => '25', $lake->id => '40', 999999 => '7'], 'f_adet' => '65', 'f_tur' => '0', 'f_ad' => 'Elif Yılmaz', 'f_kurum' => 'Göl Okulu', 'f_eposta' => 'elif@example.com', 'f_telefon' => '0212 111 22 33', 'yetiskin' => '1', 'sayfa' => '/toplu-alim'];
+        $this->postJson("/form/{$form->id}", $good)->assertOk();
+        $books = fn () => collect(FormSubmission::latest('id')->first()->answers)->firstWhere('id', 'kitaplar')['value'];
+        $this->assertSame("{$bear->activityTitle()}: 25 adet\n{$lake->activityTitle()}: 40 adet\nToplam: 2 çeşit, 65 adet", $books());
+        $this->assertSame('Elif Yılmaz', FormSubmission::latest('id')->first()->sender);
+
+        // Adet yazılmamış ya da sıfırsa yalnız kitabın adı; tek kitapta toplam satırı yok
+        $this->postJson("/form/{$form->id}", ['f_kitaplar' => [(string) $bear->id], 'n_kitaplar' => [$bear->id => '0']] + $good)->assertOk();
+        $this->assertSame($bear->activityTitle(), $books());
+        $this->postJson("/form/{$form->id}", ['f_kitaplar' => [(string) $bear->id], 'n_kitaplar' => 'x'] + $good)->assertOk();
+        foreach (['-3', '12a', '1234567', ['5']] as $bad) {
+            $this->postJson("/form/{$form->id}", ['n_kitaplar' => [$bear->id => $bad]] + $good)->assertUnprocessable()->assertJsonStructure(['hatalar' => ['f_kitaplar']]);
+        }
+
+        // Betik kapalıyken hatalı gönderimde seçim ve adet kutularda kalır
+        $this->from('/toplu-alim')->followingRedirects()->post("/form/{$form->id}", ['f_eposta' => 'x'] + $good)->assertSee('name="n_kitaplar['.$lake->id.']"  value="40"', false);
+
+        $form->update(['fields' => collect($form->fields)->reject(fn ($f) => $f['type'] === 'kitap')->values()->all()]);
+        $this->get('/toplu-alim')->assertOk()->assertSee('teklif yansiz', false)->assertDontSee('data-depo', false);
+    }
+
     public function test_failed_mail_is_kept_and_explained(): void
     {
         $this->account(data: ['host' => '127.0.0.1', 'port' => 1]);

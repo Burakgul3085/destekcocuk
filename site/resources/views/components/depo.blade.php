@@ -1,0 +1,2 @@
+{{-- Depo ile önündeki kamyonun sabit resmi. 3D sahne (depo.js) aynı ölçüyle bunun üstüne çizilir ; tabelanın yazısı panelden gelir --}}
+<div class="depoyer" aria-hidden="true"><img class="ddolu" src="/gorsel/sahne/depo.webp" alt="" width="940" height="730"><img class="dbos" src="/gorsel/sahne/depo-bos.webp" alt="" width="940" height="730" loading="lazy"><b class="dtabela">{{ t('toplu.tabela') }}</b></div>

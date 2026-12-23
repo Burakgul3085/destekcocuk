@@ -1,4 +1,4 @@
-import { $, $$, motionOn, setMotion, json } from './ortak.js';
+import { $, $$, motionOn, setMotion, json, duz } from './ortak.js';
 import './dip.js';
 import './yasal.js';
 
@@ -141,20 +141,11 @@ for (const f of $$('form[data-gidiyor]')) {
 }
 
 /* ---- formdaki kitap seçimi: yazdıkça süzülür, seçilenler sayılır ---- */
-const duz = (s) => s.toLocaleLowerCase('tr').normalize('NFD').replace(/\p{M}/gu, '').replaceAll('ı', 'i');
 for (const k of $$('.kitapsec')) {
   const ara = $('[data-kitap-ara]', k), li = $$('li', k), say = $('.kitapsay', k), yokk = $('.kitapyok', k);
   const sayac = () => { const n = li.filter((l) => $('input', l).checked).length; say.hidden = !n; say.textContent = k.dataset.secilen.replace(':sayi', n); };
   const suz = () => { const q = duz(ara.value.trim()); let n = 0; for (const l of li) { l.hidden = !!q && !duz(l.textContent).includes(q); n += !l.hidden; } yokk.hidden = n > 0; };
   ara.addEventListener('input', suz); ara.addEventListener('keydown', (e) => e.key === 'Enter' && e.preventDefault()); k.addEventListener('change', sayac); k.closest('form').addEventListener('temizlendi', () => { suz(); sayac(); }); sayac();
-}
-
-/* ---- ana sayfadaki kamyondan gelen seçim: kitaplar işaretli ve listenin başında, toplam sayı yazılı gelir ---- */
-const kamyondan = new URLSearchParams(location.search), gelen = (kamyondan.get('kitap') || '').split('.').filter((i) => /^\d{1,9}$/.test(i)).slice(0, 40), teklif = $('.topluksayfa .teklif form');
-if (teklif && gelen.length && !kamyondan.has('form')) {
-  const kutular = $$('.kitapsec input[type=checkbox]', teklif).filter((k) => gelen.includes(k.value)), adet = kamyondan.get('adet') || '', sayilar = $$('.tur-sayi input', teklif), yaz_ = sayilar.find((s) => s.name === 'f_adet') || (sayilar.length === 1 ? sayilar[0] : null);
-  for (const k of kutular.reverse()) { k.checked = true; const li = k.closest('li'); li.parentElement.prepend(li); k.dispatchEvent(new Event('change', { bubbles: true })); }
-  if (yaz_ && !yaz_.value && kutular.length && /^[1-9]\d{0,6}$/.test(adet)) yaz_.value = adet;
 }
 
 /* ---- kitap listesi: seçim yapınca sayfa yenilenmeden değişir; adres paylaşılabilir kalır ---- */

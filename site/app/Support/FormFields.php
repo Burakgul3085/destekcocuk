@@ -91,7 +91,7 @@ class FormFields
                     $row['value'] = self::fileName($file['file']->getClientOriginalName(), $file['ext']);
                 }
             } else {
-                [$row['value'], $problem] = self::value($f, $request->input($name));
+                [$row['value'], $problem] = self::value($f, $request->input($name), $request->input("n_{$f['id']}"));
             }
 
             $problem ??= ($f['required'] ?? false) && blank($row['value'] ?? null) ? ($f['type'] === 'kutu' ? 'kutu' : 'zorunlu') : null;
@@ -105,8 +105,8 @@ class FormFields
         return compact('answers', 'files', 'errors');
     }
 
-    /** @return array{0: string, 1: ?string} [okunur değer, sorun] */
-    private static function value(array $f, mixed $input): array
+    /** @return array{0: string, 1: ?string} [okunur değer, sorun]; $counts: kitap seçiminde kitap başına adet */
+    private static function value(array $f, mixed $input, mixed $counts = null): array
     {
         $many = in_array($f['type'], ['coklu', 'kitap'], true);
         if ($many ? ($input !== null && ! is_array($input)) : ($input !== null && ! is_scalar($input))) {
@@ -128,9 +128,36 @@ class FormFields
             'secim' => isset($options[$text]) ? [$options[$text], null] : ['', 'gecersiz'],
             'kutu' => ['Evet', null],
             'coklu' => [collect((array) $input)->filter(fn ($i) => is_scalar($i) && isset($options[$i]))->unique()->map(fn ($i) => $options[$i])->join(', '), null],
-            'kitap' => count($ids = array_unique(array_filter((array) $input, fn ($i) => is_scalar($i) && ctype_digit((string) $i)))) > self::MAX_BOOKS
-                ? ['', 'cok_kitap'] : [Book::published()->whereKey($ids)->orderBy('title')->get()->map(fn (Book $b) => $b->activityTitle())->join("\n"), null],
+            'kitap' => self::bookList((array) $input, (array) $counts),
         };
+    }
+
+    /**
+     * Seçilen kitaplar satır satır; adet yazılmışsa yanında, birden çok kitapta en altta toplam.
+     *
+     * @return array{0: string, 1: ?string}
+     */
+    private static function bookList(array $input, array $counts): array
+    {
+        $ids = array_unique(array_filter($input, fn ($i) => is_scalar($i) && ctype_digit((string) $i)));
+        if (count($ids) > self::MAX_BOOKS) {
+            return ['', 'cok_kitap'];
+        }
+        $lines = [];
+        $total = 0;
+        foreach (Book::published()->whereKey($ids)->orderBy('title')->get() as $book) {
+            $count = $counts[$book->id] ?? '';
+            if (! is_scalar($count) || ! preg_match('/^\d{0,5}$/', $count = trim((string) $count))) {
+                return ['', 'sayi'];
+            }
+            $total += (int) $count;
+            $lines[] = $book->activityTitle().((int) $count ? ': '.(int) $count.' adet' : '');
+        }
+        if ($total && count($lines) > 1) {
+            $lines[] = 'Toplam: '.count($lines)." çeşit, {$total} adet";
+        }
+
+        return [implode("\n", $lines), null];
     }
 
     /** @return array{0: array{file: UploadedFile, ext: string}|null, 1: ?string} */

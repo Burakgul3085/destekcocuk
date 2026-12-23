@@ -277,7 +277,7 @@ class ContactPanelTest extends TestCase
         $this->get('/toplu-alim')->assertSee('Tek adım')->assertDontSee('Teklifinizi alın');
         $this->get('/en/bulk-orders')->assertSee('One step')->assertSee('How it works');
         Livewire::test(ContactSettings::class)->set('data.bulk.steps', [])->set('data.contact.phones', [])->call('save')->assertHasNoFormErrors();
-        $this->get('/toplu-alim')->assertOk()->assertDontSee('Nasıl işler?')->assertDontSee('Sorunuz mu var?')->assertSee('teklif yansiz', false);
+        $this->get('/toplu-alim')->assertOk()->assertDontSee('Nasıl işler?')->assertDontSee('Sorunuz mu var?')->assertSee('data-depo', false);
         $this->assertNotEmpty($media->fresh()->usages());
 
         Livewire::test(ContactSettings::class)->set('data.contact.whatsapp', 'abc')->call('save')->assertHasFormErrors();

@@ -1,5 +1,6 @@
 {{-- Panelde hazırlanan form. JavaScript kapalıyken de çalışır: sonuç adresteki ?form=... ile gösterilir --}}
-@props(['form', 'heading' => 'h2', 'buttons' => false])
+{{-- raf: kitap sorusu büyük kapaklı rafa dönüşür, her kitabın adedi yazılır (toplu alım sayfası, resources/js/toplu.js) --}}
+@props(['form', 'heading' => 'h2', 'buttons' => false, 'raf' => false])
 @php
     use App\Support\Contact;
     use App\Support\FormFields;
@@ -50,6 +51,25 @@
                             <legend>{{ $label }}@if (! $need) <i>({{ t('form.zorunlu') }})</i>@endif</legend>
                             @if ($type === 'coklu')
                                 <div class="secenekler">@foreach ($options as $i => $option)<label class="onay"><input type="checkbox" name="{{ $name }}[]" value="{{ $i }}" @checked(in_array((string) $i, (array) $was, true))><span>{{ $option }}</span></label>@endforeach</div>
+                            @elseif ($raf)
+                                @php($counts = (array) $old("n_{$f['id']}"))
+                                <div class="kitapraf" data-raf data-daha="{{ t('toplu.daha') }}">
+                                    <div class="rafust jsli">
+                                        <input type="search" placeholder="{{ t('form.kitap_ara') }}" aria-label="{{ t('form.kitap_ara') }}" autocomplete="off" data-ara>
+                                        <div class="rafher" role="group" aria-label="{{ t('toplu.her') }}"><span>{{ t('toplu.her') }}</span><x-adet data-her value="25" :label="t('toplu.her')"/><button type="button" class="rafuygula" data-uygula hidden>{{ t('toplu.uygula') }}</button></div>
+                                    </div>
+                                    <ul>
+                                        @foreach (FormFields::books() as $book)
+                                            @php($count = $counts[$book->id] ?? '')
+                                            <li data-kitap="{{ $book->id }}" data-ad="{{ $book->label() }}" style="--ton:{{ $book->tones()[3] }}">
+                                                <label><input type="checkbox" name="{{ $name }}[]" value="{{ $book->id }}" @checked(in_array((string) $book->id, (array) $was, true))><span class="rkapak"><x-kapak :edition="$book->edition()" :title="$book->label()"/></span><span class="rad">{{ $book->label() }}</span><span class="rekle" aria-hidden="true">{{ t('toplu.ekle') }}</span></label>
+                                                <x-adet class="radet" name="n_{{ $f['id'] }}[{{ $book->id }}]" value="{{ is_scalar($count) ? $count : '' }}" :label="str_replace(':ad', $book->label(), t('toplu.adet'))"/>
+                                            </li>
+                                        @endforeach
+                                    </ul>
+                                    <p class="kitapyok" hidden>{{ t('form.kitap_yok') }}</p>
+                                    <button type="button" class="rafdaha" data-daha-ac hidden></button>
+                                </div>
                             @else
                                 <div class="kitapsec" data-secilen="{{ t('form.kitap_secilen') }}">
                                     <input type="search" class="jsli" placeholder="{{ t('form.kitap_ara') }}" aria-label="{{ t('form.kitap_ara') }}" autocomplete="off" data-kitap-ara>
