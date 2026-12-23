@@ -156,6 +156,37 @@ class HomeTest extends TestCase
         $this->assertSame(12, substr_count($html, 'class="yuzenkapak"'));
     }
 
+    public function test_reading_corner_follows_the_theme_and_game_chosen_in_the_panel(): void
+    {
+        $this->withoutScene();
+        $book = $this->book(['title' => 'Vakvak "Gölde"'], ['front_id' => $this->cover()->id]);
+        PageStore::store($book->editions()->first(), $this->picture());
+        $section = $this->section('onizleme', ['baslik' => ['tr' => 'Önce içine bakın', 'en' => null]]);
+        $data = function (): array {
+            preg_match('~id="okuma-veri">(.*?)</script>~s', $this->get('/')->assertOk()->getContent(), $m);
+
+            return json_decode($m[1], true);
+        };
+
+        // Eski kayıtta tema ve oyun yoktur: orman ve oyun açık sayılır
+        $this->assertSame(['orman', true, 'Yaşasın, bütün yıldızları buldunuz!'], [$data()['tema'], $data()['oyun'], $data()['metin']['hepsi']]);
+        $this->get('/')->assertSeeInOrder(['Önce içine bakın', 'class="kumanda simgeli"', 'class="ac sdugme"', 'Kitabı aç', 'class="kucuk arka"', 'Arkasını çevir', 'class="kucuk ses"', 'class="kucuk buyut"', 'Baştan oku', 'Vakvak &quot;Gölde&quot;: ', 'İpi çek'], false);
+        $this->get(lroute('books.show', $book->slug))->assertSee('class="ac dugme"', false)->assertDontSee('simgeli')->assertDontSee('okuma-veri');
+
+        $section->update(['data' => ['tema' => 'deniz', 'oyun' => false]]);
+        $this->assertSame(['deniz', false], [$data()['tema'], $data()['oyun']]);
+        $section->update(['data' => ['tema' => '../uzay']]);
+        $this->assertSame('orman', $data()['tema']);
+        foreach (array_keys(Home::THEMES) as $theme) { // panelde seçilen her temanın çizimleri sitede var
+            $this->assertSame(1, preg_match("~^  {$theme}: (.*)\$~m", file_get_contents(resource_path('js/okuma.js')), $m), $theme);
+            preg_match_all("~\['(\w+)'~", $m[1], $names);
+            $this->assertCount(12, $names[1]);
+            foreach ($names[1] as $name) {
+                $this->assertFileExists(public_path("gorsel/sahne/{$name}.webp"));
+            }
+        }
+    }
+
     public function test_scene_is_saved_with_posters_and_can_be_restored(): void
     {
         $this->asAdmin();

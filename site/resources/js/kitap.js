@@ -3,6 +3,8 @@ import { $, $$, motionOn, json } from './ortak.js';
 
 const { secili, baskilar, metin } = json('kitap-veri'), kutu = $('.inceleme'), tuval = $('.masa canvas'), kumanda = $('.kumanda'), stil = getComputedStyle(document.documentElement);
 let no = secili, v = null, sira = 0, acik = false, ac = null, arkada = false; const b = () => baskilar[no], kucukEkran = innerWidth < 760, govde = document.body;
+// Simgeli düğmede yazı, simgenin yanındaki etikettedir
+const etiket = (e, yazi) => { ($('span', e) ?? e).textContent = yazi; };
 const dugme = (s) => $(s, kumanda), goster = (s, x) => { const e = dugme(s); if (e) e.hidden = !x; };
 
 /* ---- sayfa sesi dosyasız üretilir, başta kapalıdır ---- */
@@ -46,8 +48,9 @@ function durum(st) {
   const s = b().sayfalar.length, o = st.open > .02, l = st.page * 2; goster('.ac', s && !o); goster('.cevir', s && o); goster('.kapat', s && o); goster('.arka', !o); goster('.ses', s > 0);
   $('.sayfa').textContent = `${[l, l + 1].filter((n) => n > 0 && n <= s).join('-') || s} / ${s}`; $('.ileri').disabled = st.page >= st.n - 1;
   if (o && arkada) { arkada = false; arkaYaz(); }
+  kutu.dispatchEvent(new CustomEvent('kitap')); // çevresindeki sahne (okuma.js) sayfayı izler
 }
-const arkaYaz = () => { dugme('.arka').textContent = arkada ? metin.on : metin.arka; };
+const arkaYaz = () => { etiket(dugme('.arka'), arkada ? metin.on : metin.arka); };
 
 async function kur() {
   if (!v) return; const n = ++sira, e = b(), c = cizimler(e); kutu.classList.add('yukleniyor');
@@ -64,7 +67,7 @@ async function kur() {
 const ip = $('.ipucu'); function ipucu() { ip.textContent = b().sayfalar.length ? metin.ipucu_ac : metin.ipucu; ip.hidden = false; }
 
 /* ---- büyütme ---- */
-const buyut = (x) => { const d = dugme('.buyut'); govde.classList.toggle('buyuk', x); d.textContent = x ? metin.kucult : metin.buyut; d.setAttribute('aria-pressed', String(x)); };
+const buyut = (x) => { const d = dugme('.buyut'); govde.classList.toggle('buyuk', x); etiket(d, x ? metin.kucult : metin.buyut); d.setAttribute('aria-pressed', String(x)); kutu.dispatchEvent(new CustomEvent('buyut')); };
 dugme('.buyut').addEventListener('click', () => buyut(!govde.classList.contains('buyuk')));
 addEventListener('keydown', (e) => {
   if (e.key === 'Escape') buyut(false);
@@ -75,7 +78,7 @@ dugme('.ac').addEventListener('click', () => { v.setOpen(true); $('.ileri').focu
 dugme('.kapat').addEventListener('click', () => { v.setOpen(false); dugme('.ac').hidden = false; dugme('.ac').focus({ preventScroll: true }); });
 $('.geri').addEventListener('click', () => v.turn(-1)); $('.ileri').addEventListener('click', () => v.turn(1));
 dugme('.arka').addEventListener('click', () => { arkada = v.showBack(); arkaYaz(); });
-dugme('.ses').addEventListener('click', (e) => { acik = !acik; if (acik) { ac ??= new AudioContext(); ac.resume(); ses('sayfa'); } e.currentTarget.textContent = acik ? metin.ses_acik : metin.ses_kapali; e.currentTarget.setAttribute('aria-pressed', String(acik)); });
+dugme('.ses').addEventListener('click', (e) => { acik = !acik; if (acik) { ac ??= new AudioContext(); ac.resume(); ses('sayfa'); } etiket(e.currentTarget, acik ? metin.ses_acik : metin.ses_kapali); e.currentTarget.setAttribute('aria-pressed', String(acik)); });
 addEventListener('hareket', (e) => v?.setMotion(e.detail));
 
 /* ---- 3D açılamayan cihazda kapak düz durur, sayfalar yana kaydırılarak okunur ---- */
@@ -89,5 +92,5 @@ function duzOku() {
 }
 
 const gl = tuval && (() => { try { return !!document.createElement('canvas').getContext('webgl2'); } catch { return false; } })();
-if (gl) import('./viewer.js').then(({ createViewer }) => { v = createViewer(tuval, { motion: motionOn(), small: kucukEkran, onChange: durum, onHint: () => ip.classList.add('gitti'), sound: ses }); window.__kitap = v; return kur(); }).catch((h) => { console.error(h); duzOku(); });
+if (gl) import('./viewer.js').then(({ createViewer }) => { v = createViewer(tuval, { motion: motionOn(), small: kucukEkran, onChange: durum, onHint: () => ip.classList.add('gitti'), sound: ses }); window.__kitap = kutu.kitap = v; return kur(); }).catch((h) => { console.error(h); duzOku(); });
 else { tuval?.remove(); duzOku(); }

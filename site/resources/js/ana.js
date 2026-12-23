@@ -57,7 +57,12 @@ for (const raf of $$('.raf')) {
 
 /* ---- sayfaları çevrilen kitap yaklaşınca yüklenir ---- */
 const ic = $('.icine');
-if (ic) { const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { io.disconnect(); import('./kitap.js').catch(console.error); } }, { rootMargin: '900px' }); io.observe(ic); }
+if (ic) { const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { io.disconnect(); import('./kitap.js').catch(console.error); orman(); } }, { rootMargin: '900px' }); io.observe(ic); }
+// Kitabın çevresindeki orman ayrı yüklenir; kurulamazsa kitap yine çalışır
+async function orman() {
+  const kok = $('.okuma', ic); if (!kok || !gl) return;
+  try { const { createOkuma } = await import('./okuma.js'), o = await createOkuma(kok, { motion: motionOn() }); kok.sahne = o; addEventListener('hareket', (e) => o.setMotion(e.detail)); } catch (h) { console.error(h); }
+}
 
 /* ---- yüzen kitaplar: 3D sahne yaklaşınca yüklenir; hareket kapalıysa ya da 3D yoksa sabit liste kalır ---- */
 for (const kok of $$('[data-yuzen]')) {

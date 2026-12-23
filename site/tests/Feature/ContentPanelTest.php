@@ -121,7 +121,7 @@ class ContentPanelTest extends TestCase
         $button = ['dugme' => ['tr' => 'Bak', 'en' => 'See']];
         $cases = [
             ['raf', ['kaynak' => 'yeni', 'sayi' => 5, 'yaslar' => true]], ['raf', ['kaynak' => 'yas', 'grup_id' => $age->id, 'sayi' => 6]], ['raf', ['kaynak' => 'secilen', 'books' => [$book->id]]],
-            ['seri', ['series_id' => $series->id] + $button], ['onizleme', ['book_id' => $book->id]], ['setler', ['sayi' => 4]], ['kisiler', ['sayi' => 7]], ['kisiler', ['people' => [$person->id]]], ['blog', ['sayi' => 2]],
+            ['seri', ['series_id' => $series->id] + $button], ['onizleme', ['book_id' => $book->id, 'tema' => 'deniz', 'oyun' => false]], ['setler', ['sayi' => 4]], ['kisiler', ['sayi' => 7]], ['kisiler', ['people' => [$person->id]]], ['blog', ['sayi' => 2]],
             ['yazi', ['media_id' => $media->id, 'ters' => true, 'target' => "kitap:{$book->id}"] + $button], ['yazi', ['target' => 'adres', 'url' => 'https://ornek.com'] + $button],
         ];
         foreach ($cases as [$type, $data]) {
@@ -135,6 +135,13 @@ class ContentPanelTest extends TestCase
                 Livewire::test(ManageHomeSections::class)->callAction(TestAction::make('edit')->table($section))->assertHasNoFormErrors();
             }
         }
+    }
+
+    public function test_old_preview_section_keeps_its_game_when_saved(): void
+    {
+        $section = $this->section('onizleme', ['baslik' => ['tr' => 'Önce içine bakın', 'en' => null]]); // tema ve oyun alanları eklenmeden önceki kayıt
+        Livewire::test(ManageHomeSections::class)->callAction(TestAction::make('edit')->table($section))->assertHasNoFormErrors();
+        $this->assertSame(['orman', true], [$section->fresh()->data['tema'], $section->fresh()->data['oyun']]);
     }
 
     public function test_person_profile_is_managed_from_the_panel(): void

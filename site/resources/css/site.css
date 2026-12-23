@@ -140,10 +140,12 @@ footer{position:relative;overflow-x:clip;color:var(--derin-ust);background:linea
   .benzer .izgara{grid-template-columns:repeat(4,minmax(0,1fr))}.benzer .izgara li:nth-child(n) .k3::after{left:-100vw;right:-100vw}
   .seri,.oyun{grid-template-columns:minmax(0,1fr)}.oyun{padding-left:var(--kenar)}.inceleme{position:relative;top:0;height:min(78svh,820px)}.kunye{align-self:start}.setgorsel.buyuk-gorsel{height:min(56svh,560px);padding-left:0}
 }
-@media (max-width:900px){
+@media (max-width:1140px){
   .arac .menuac{display:grid}
   #menu{position:fixed;inset:var(--ust) 0 auto;display:grid;gap:0;background:#fff;color:var(--murekkep);padding:.5rem var(--kenar) 1.5rem;visibility:hidden;opacity:0;transform:translateY(-10px);transition:.25s;box-shadow:0 30px 40px #0c173344}
   #menu a{font-size:1.3rem;padding:.8rem 0;border-bottom:1px solid #DCE6EA}.menu-acik #menu{visibility:visible;opacity:1;transform:none}.menu-acik .ust{position:fixed;background:#fff;color:var(--murekkep)!important}.menu-acik .logo i{color:var(--vurgu)!important}
+}
+@media (max-width:900px){
   .serisatir{grid-template-columns:minmax(0,1fr)}.serisatir:nth-of-type(even)>.yelpaze{order:0}
 }
 @media (max-width:760px){

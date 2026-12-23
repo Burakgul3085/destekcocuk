@@ -10,7 +10,7 @@ export function createViewer(canvas, { motion = true, small = false, onChange = 
   let W = 3, D = 4, B = 0.045, OV = 0.05, GUT = 0.42;
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true }); renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap;
   const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(24, 1, 1, 60);
-  scene.add(new THREE.HemisphereLight('#fff', '#e8edf0', 2.35)); const key = new THREE.DirectionalLight('#fff6e6', 1.75); key.position.set(-2.6, 4.6, 11); key.castShadow = true; key.shadow.mapSize.setScalar(small ? 1024 : 2048);
+  const hemi = new THREE.HemisphereLight('#fff', '#e8edf0', 2.35); scene.add(hemi); const key = new THREE.DirectionalLight('#fff6e6', 1.75); key.position.set(-2.6, 4.6, 11); key.castShadow = true; key.shadow.mapSize.setScalar(small ? 1024 : 2048);
   Object.assign(key.shadow.camera, { left: -5, right: 5, top: 5, bottom: -5, near: 1, far: 24 }); key.shadow.bias = -0.0005; key.shadow.normalBias = 0.015; scene.add(key);
   const wall = new THREE.Mesh(new THREE.PlaneGeometry(40, 40), new THREE.ShadowMaterial({ opacity: .16, color: '#0b1a2b' })); wall.position.z = -0.62; wall.receiveShadow = true; scene.add(wall);
   // Yaprak düzeninde yukarı y; kitabı izleyene çevirmek için x ekseninde döndürülür
@@ -21,8 +21,8 @@ export function createViewer(canvas, { motion = true, small = false, onChange = 
   const edge = (() => { const c = document.createElement('canvas'); c.width = 8; c.height = 64; const x = c.getContext('2d'); for (let i = 0; i < 64; i++) { x.fillStyle = i % 4 < 2 ? '#fdfcf8' : '#dcd7ca'; x.fillRect(0, i, 8, 1); } const t = tex(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; return t; })();
   const bos = (() => { const c = document.createElement('canvas'); c.width = c.height = 4; const x = c.getContext('2d'); x.fillStyle = '#fbfaf6'; x.fillRect(0, 0, 4, 4); return tex(c); })();
 
-  let book = null, st = { page: 0, n: 0, open: 0 }, still = !motion, dirty = true, visible = true, rot = { x: -.06, y: -.42 }, vel = 0, drag = null, canOpen = true, gel = 0, yer = null;
-  const T = () => book.T;
+  let book = null, st = { page: 0, n: 0, open: 0 }, still = !motion, dirty = true, visible = true, rot = { x: -.06, y: -.42 }, vel = 0, drag = null, canOpen = true, gel = 0, yer = null, pay = 0; // pay: açıkken kitabın üstünde bırakılan boşluk (ana sayfadaki sahne için)
+  const T = () => book.T, gecehemi = new THREE.Color('#ffe2b0'), geceisik = new THREE.Color('#ffc978');
 
   function build({ front, back, spine, spineDraw, color, endp, pages, ratio, heightMm, thickMm, pageCount, binding }) {
     canOpen = pages.length > 0; const kart = binding === 'board', ince = binding === 'paperback';
@@ -81,12 +81,13 @@ export function createViewer(canvas, { motion = true, small = false, onChange = 
   }
 
   function resize() { const r = canvas.parentElement.getBoundingClientRect(); if (!r.width || !r.height) return; renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2)); renderer.setSize(r.width, r.height, false); cam.aspect = r.width / r.height; dirty = true; }
+  const tan = Math.tan(cam.fov * Math.PI / 360), mesafe = (o) => Math.max(THREE.MathUtils.lerp(W + 1.3, W * 2 + .75, o) / (2 * tan * cam.aspect), THREE.MathUtils.lerp(D + 1.1, D + .9 + pay, o) / (2 * tan));
   function frameCam() {
-    const tan = Math.tan(cam.fov * Math.PI / 360), needW = THREE.MathUtils.lerp(W + 1.3, W * 2 + .75, st.open), needH = THREE.MathUtils.lerp(D + 1.1, D + .9, st.open), d = Math.max(needW / (2 * tan * cam.aspect), needH / (2 * tan));
+    const d = mesafe(st.open);
     // gel: 1 iken ön kapak ekrandaki düz kapağın tam üstünde durur, 0'a inerken kitap kendi duruşuna eğilir
     const boy = D + OV * 2, yakin = gel ? boy / (yer.h * 2 * tan) + T() / 2 + B * 2 : 0;
     cam.position.set(0, 0, THREE.MathUtils.lerp(d, yakin, gel)); cam.lookAt(0, 0, 0); cam.updateProjectionMatrix();
-    spin.position.x = gel ? gel * (yer.x * boy - OV / 2) : 0; spin.position.y = gel ? gel * yer.y * boy : 0;
+    spin.position.x = gel ? gel * (yer.x * boy - OV / 2) : 0; spin.position.y = (gel ? gel * yer.y * boy : 0) - pay / 2 * st.open;
   }
 
   const go = (target, key_, vars) => still ? (Object.assign(target, { [key_]: vars[key_] }), vars.onUpdate?.(), Promise.resolve()) : new Promise((r) => gsap.to(target, { ...vars, overwrite: 'auto', onComplete: r }));
@@ -147,6 +148,11 @@ export function createViewer(canvas, { motion = true, small = false, onChange = 
     },
     get state() { return st; }, get yuklu() { return book.maps.filter((m) => m?.isTexture).length; },
     showBack() { if (st.open) return false; const isBack = Math.abs(Math.sin(rot.y / 2)) > .7; go(rot, 'y', { y: isBack ? -.42 : Math.PI - .42, duration: .9, ease: 'power2.inOut', onUpdate: () => { dirty = true; } }); vel = 0; onHint(false); dirty = true; return !isBack; },
+    pay(v) { if (v !== pay) { pay = v; dirty = true; } },
+    /** Gece: gün ışığı kısılır, sıcak bir okuma ışığı kalır (0 gündüz, 1 gece); sayfalar okunur kalır */
+    isik(g) { hemi.color.set('#ffffff').lerp(gecehemi, g); hemi.intensity = 2.35 - g * .75; key.color.set('#fff6e6').lerp(geceisik, g); key.intensity = 1.75 - g * .25; dirty = true; },
+    /** Açık kitabın ekrandaki ölçüleri: k birimin piksel karşılığı, w yarım en, d boy, asagi ne kadar aşağıda durduğu */
+    olcu() { return { k: canvas.clientHeight / (2 * mesafe(1) * tan), w: W, d: D, asagi: pay / 2 }; },
     setMotion(on) { still = !on; dirty = true; },
   };
 }

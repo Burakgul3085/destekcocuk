@@ -20,6 +20,9 @@ class Home
     /** Panelde renk seçilmemişse kullanılan zeminler; null: temanın rengi */
     public const COLORS = ['raf' => null, 'seri' => null, 'onizleme' => '#E6F5F2', 'setler' => '#FFE3D3', 'kisiler' => '#1D2B5C', 'blog' => '#FFFFFF', 'toplu' => '#FFB99D', 'bulten' => null, 'yazi' => '#FFF6D8'];
 
+    /** Kitap önizlemesinde sayfalar açılınca arkadan kalkan kâğıt parçalar (resources/js/okuma.js) */
+    public const THEMES = ['orman' => 'Orman: ağaçlar, baykuş, ayı, mantar', 'golet' => 'Gölet: saz, ördek, kuş, balık', 'deniz' => 'Deniz: fener, balina, kayık, balıklar', 'gokyuzu' => 'Gökyüzü: balon, bulut, kuş, yıldız'];
+
     /** @return Collection<int, array<string, mixed>> */
     public static function sections(): Collection
     {
@@ -106,7 +109,10 @@ class Home
         }
         $usable = $book->visibleEditions->filter(fn (Edition $e) => $e->preview_enabled && $e->front && $e->pages->isNotEmpty());
 
-        return ['book' => $book, 'edition' => $usable->firstWhere('language', app()->getLocale()) ?? $usable->first()];
+        $theme = $s->data['tema'] ?? null;
+
+        return ['book' => $book, 'edition' => $usable->firstWhere('language', app()->getLocale()) ?? $usable->first(),
+            'tema' => is_string($theme) && isset(self::THEMES[$theme]) ? $theme : 'orman', 'oyun' => (bool) ($s->data['oyun'] ?? true)];
     }
 
     private static function sets(HomeSection $s): ?array
