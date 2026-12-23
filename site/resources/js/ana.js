@@ -89,3 +89,19 @@ for (const kok of $$('[data-hediye]')) {
     try { await document.fonts.load(`800 40px ${getComputedStyle(document.documentElement).getPropertyValue('--baslik')}`, 'A').catch(() => {}); const { createHediye } = await import('./hediye.js'), o = await createHediye(kok, { motion: motionOn() }); kok.sahne = o; addEventListener('hareket', (x) => o.setMotion(x.detail)); } catch (h) { console.error(h); kok.classList.remove('uc'); }
   }, { rootMargin: '1000px' }).observe(kok);
 }
+
+/* ---- masal evi: ışıklar ve balonlar 3D olmadan da çalışır; sahne "oda" olayını dinler ---- */
+for (const kok of $$('[data-ev]')) {
+  const odalar = $$('.odalar>li', kok), sayac = $('.evsayac', kok), hepsi = $('.hepsi', kok), davet = sayac.textContent, dugme = (li) => $('.oda', li); let acik = null;
+  const yaz = () => { const n = odalar.filter((li) => li.classList.contains('yandi')).length, son = n === odalar.length; sayac.textContent = son ? sayac.dataset.bitti : n ? sayac.dataset.sayac.replace(':sayi', n).replace(':toplam', odalar.length) : davet; hepsi.classList.toggle('tamam', son); };
+  const isik = (li, yan, bekle = 0) => { if (li.classList.contains('yandi') === yan) return; li.classList.toggle('yandi', yan); kok.dispatchEvent(new CustomEvent('oda', { detail: { no: odalar.indexOf(li), yan, bekle } })); };
+  const balon = (li) => { if (acik) { acik.classList.remove('acik'); dugme(acik).setAttribute('aria-expanded', 'false'); } acik = li; if (!li) return; li.classList.add('acik'); dugme(li).setAttribute('aria-expanded', 'true'); const alt = $('.balon', li).getBoundingClientRect().bottom + 24 - innerHeight; if (alt > 0) scrollBy({ top: Math.min(alt, Math.max(0, li.getBoundingClientRect().top - 90)), behavior: behavior() }); };
+  const hepsini = (yan) => { odalar.forEach((li, i) => isik(li, yan, motionOn() ? i * .16 : 0)); yaz(); };
+  kok.addEventListener('click', (e) => { const li = e.target.closest('.oda')?.closest('li'); if (li) { isik(li, true); balon(li === acik ? null : li); yaz(); } else if (e.target.closest('.hepsi')) { balon(null); hepsini(!hepsi.classList.contains('tamam')); } });
+  document.addEventListener('click', (e) => { if (acik && !e.target.closest('.balon,.oda')) balon(null); }); document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && acik) { const d = dugme(acik), icte = acik.contains(document.activeElement); balon(null); if (icte) d.focus(); } });
+  kok.classList.add('canli'); if (!motionOn()) hepsini(true); let o = null; addEventListener('hareket', (x) => { o?.setMotion(x.detail); if (!x.detail) hepsini(true); }); if (!gl) continue;
+  new IntersectionObserver(async ([e], io) => {
+    if (!e.isIntersecting) return; io.disconnect();
+    try { const { createEv } = await import('./ev.js'); o = await createEv(kok, { motion: motionOn() }); kok.sahne = o; o.setMotion(motionOn()); } catch (h) { console.error(h); kok.classList.remove('uc'); }
+  }, { rootMargin: '1000px' }).observe(kok);
+}

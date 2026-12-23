@@ -125,7 +125,7 @@ class Home
     private static function people(HomeSection $s): ?array
     {
         $ids = array_map(intval(...), (array) ($s->data['people'] ?? []));
-        $query = Person::listed()->with(['photo', 'books' => fn ($q) => $q->published()])->withCount('translations');
+        $query = Person::listed()->with(['photo', 'books' => fn ($q) => $q->published()->with(Book::CARD)])->withCount('translations');
         $people = $ids ? $query->findMany($ids)->sortBy(fn ($p) => array_search($p->id, $ids, true))
             : $query->get()->sortBy([fn ($a, $b) => $b->books->count() <=> $a->books->count(), fn ($a, $b) => $a->id <=> $b->id])->take(self::count($s, 6, 12));
 

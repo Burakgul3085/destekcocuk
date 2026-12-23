@@ -190,6 +190,34 @@ class HomeTest extends TestCase
         $this->get('/')->assertOk()->assertSee('data-hediye', false)->assertDontSee('kitaplık set');
     }
 
+    public function test_people_live_in_a_house_whose_windows_introduce_them(): void
+    {
+        $this->withoutScene();
+        $books = collect(range(1, 5))->map(fn ($no) => $this->book(['title' => "Kitap {$no}"]));
+        $draft = $this->book(['title' => 'Taslak Kitap', 'is_published' => false]);
+        $writer = Person::create(['name' => 'Elif <b>Örnek</b>', 'quote' => ['tr' => 'Önce ördeği duydum.', 'en' => 'I heard the duck first.'], 'has_profile' => true]);
+        $books->each(fn ($book) => $book->authors()->attach($writer, ['role' => 'author']));
+        $books[0]->authors()->attach($writer, ['role' => 'illustrator']);
+        $draft->authors()->attach($writer, ['role' => 'author']);
+        $quiet = Person::create(['name' => 'Can Sessiz', 'photo_id' => $this->cover()->id, 'has_profile' => true]);
+        $books[1]->authors()->attach($quiet, ['role' => 'illustrator']);
+        $hidden = Person::create(['name' => 'Profili Kapalı', 'has_profile' => false]);
+        $books[2]->authors()->attach($hidden, ['role' => 'author']);
+        $section = $this->section('kisiler');
+
+        $html = $this->get('/')->assertOk()->assertDontSee('<b>Örnek</b>', false)->assertDontSee('Taslak Kitap')->assertDontSee('Profili Kapalı')
+            ->assertSeeInOrder(['data-ev', '--sutun:2', 'data-rol="yazar cizer"', 'aria-expanded="false"', 'Örnek&lt;/b&gt;: odanın ışığını yak', 'Yazar, Çizer', 'Önce ördeği duydum.', 'aria-label="Kitap 1"', 'Odasına gir',
+                'data-rol="cizer"', 'class="pencere foto"', 'Merhaba, ben Can Sessiz!', 'aria-label="Kitap 2"', 'Pencerelere dokun, ışıkları yak', 'Bütün ışıkları yak'], false)
+            ->assertSee('href="'.$writer->url().'"', false)->getContent();
+        // iki görevli kitap bir kez, en çok dört kapak: 4 + 1
+        $this->assertSame(5, substr_count($html, 'class="balkitap"'));
+        $this->get('/en')->assertSeeInOrder(['switch on the light', 'Author, Illustrator', 'I heard the duck first.', 'Visit the room', 'Hello, I am Can Sessiz!', 'Switch on all lights']);
+
+        // panelde seçilen kişi ve sıra geçerlidir
+        $section->update(['data' => ['people' => [(string) $quiet->id]]]);
+        $this->get('/')->assertSee('Can Sessiz')->assertSee('--sutun:1', false)->assertDontSee('Önce ördeği duydum.');
+    }
+
     public function test_reading_corner_follows_the_theme_and_game_chosen_in_the_panel(): void
     {
         $this->withoutScene();
