@@ -55,7 +55,8 @@ class Chart
         return "<c:ser><c:idx val=\"{$i}\"/><c:order val=\"{$i}\"/><c:tx><c:v>".Workbook::text($s['ad']).'</c:v></c:tx>'
             .match ($c['tur']) {
                 'cizgi' => $line,
-                'halka' => $slices.$labels('0%', true, '', 'FFFFFF'),
+                // Çok ince dilimlerin yüzdeleri üst üste bineceği için yazılmaz; sayılar tabloda durur
+                'halka' => $slices.$labels('[&lt;0.03]&quot;&quot;;0%', true, '', 'FFFFFF'),
                 default => "<c:spPr>{$fill}</c:spPr><c:invertIfNegative val=\"0\"/>".$labels($c['bicim'] ?? '#,##0', false, '<c:dLblPos val="outEnd"/>', Workbook::INK),
             }
         .'<c:cat>'.($format ? '<c:numRef><c:f>'.Workbook::text($where).'</c:f><c:numCache><c:formatCode>'.Workbook::text($format)."</c:formatCode>{$points($names)}</c:numCache></c:numRef>" : '<c:strRef><c:f>'.Workbook::text($where)."</c:f><c:strCache>{$points($names)}</c:strCache></c:strRef>").'</c:cat>'

@@ -183,10 +183,21 @@ if (analiz.id && bant) {
   const v = oku(); if (v) { ayar.hidden = false; if (v.a) yukle(); else sil(); } else bant.hidden = false;
 }
 
-/* ---- ziyaret sayacı: çerez bırakmaz; yalnız açılan sayfanın adresi ve gelinen sitenin adı gider ---- */
+/* ---- ziyaret sayacı: çerez bırakmaz; açılan sayfanın adresi, bir önceki sayfa ya da gelinen sitenin adı ve sayfada geçen süre gider ---- */
 const say = () => {
-  if (navigator.webdriver) return; let k = ''; try { k = new URL(document.referrer).host; } catch { /* doğrudan gelmiş */ }
-  navigator.sendBeacon?.(metin.sayac, new URLSearchParams({ yol: location.pathname, kaynak: k, utm: new URLSearchParams(location.search).get('utm_source') || '' }));
+  if (navigator.webdriver || !navigator.sendBeacon) return;
+  const yolla = (v) => navigator.sendBeacon(metin.sayac, new URLSearchParams({ yol: location.pathname, ...v })), sorgu = new URLSearchParams(location.search);
+  if ($('[data-kayip]')) return yolla({ kayip: 1 });
+  const bulunan = $('[data-arama]'); if (bulunan) return sorgu.get('q')?.trim() && yolla({ ara: sorgu.get('q').slice(0, 80), bulunan: bulunan.dataset.arama });
+  let k = '', once = ''; try { const r = new URL(document.referrer); k = r.host; if (k === location.host) once = r.pathname; } catch { /* doğrudan gelmiş */ }
+  yolla({ kaynak: k, once, utm: sorgu.get('utm_source') || '' });
+  // Süre yalnız sayfa görünürken ve ziyaretçi son bir dakikada bir şey yapmışken işler
+  const ARA = 60000; let bas = document.hidden ? 0 : performance.now(), son = bas, ilk = 1;
+  const kipir = () => { const t = performance.now(); if (bas && t - son > ARA) bas += t - son - ARA; son = t; };
+  const ac = () => { if (!bas) bas = son = performance.now(); };
+  const kapa = () => { if (!bas) return; const s = Math.round((Math.min(performance.now(), son + ARA) - bas) / 1000); bas = 0; if (s > 0) { yolla({ sure: s, ilk }); ilk = 0; } };
+  for (const o of ['pointermove', 'pointerdown', 'keydown', 'scroll', 'touchmove']) addEventListener(o, kipir, { passive: true });
+  document.addEventListener('visibilitychange', () => (document.hidden ? kapa() : ac())); addEventListener('pagehide', kapa); addEventListener('pageshow', (e) => e.persisted && ac());
 };
 // Satın Al düğmesi, bu sayfaya sitenin hangi sayfasından gelindiğini söyler (boşsa siteye buradan girilmiş); kişiyle ilgili bir şey gitmez
 for (const a of $$('a.dugme.al[href]')) {

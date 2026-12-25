@@ -54,15 +54,7 @@ class ClickReportPage extends Page implements HasTable
 
     protected function getHeaderActions(): array
     {
-        return [Action::make('excel')->label('Excel raporu indir')->icon(Heroicon::OutlinedArrowDownTray)->action(function () {
-            $path = tempnam(sys_get_temp_dir(), 'rapor');
-            (new ClickWorkbook($this->report))->save($path);
-
-            return response()->streamDownload(function () use ($path) {
-                readfile($path);
-                unlink($path);
-            }, "satin-al-raporu-{$this->from}-{$this->to}.xlsx", ['Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet']);
-        })];
+        return [Action::make('excel')->label('Excel raporu indir')->icon(Heroicon::OutlinedArrowDownTray)->action(fn () => $this->workbook(new ClickWorkbook($this->report), 'satin-al-raporu'))];
     }
 
     public function table(Table $table): Table

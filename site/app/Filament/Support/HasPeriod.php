@@ -2,6 +2,7 @@
 
 namespace App\Filament\Support;
 
+use App\Support\ReportWorkbook;
 use Filament\Support\Components\Attributes\Exposed;
 use Livewire\Attributes\Url;
 use Symfony\Component\HttpFoundation\StreamedResponse;
@@ -52,19 +53,14 @@ trait HasPeriod
         $this->to = $this->report->to->toDateString();
     }
 
-    /** @param list<string> $head @param iterable<list<mixed>> $rows */
-    private function csv(string $name, array $head, iterable $rows): StreamedResponse
+    private function workbook(ReportWorkbook $book, string $name): StreamedResponse
     {
-        // Excel "=" ya da "+" ile başlayan adı formül sanıp çalıştırmasın
-        $cell = fn (mixed $value) => is_string($value) && preg_match('/^[=+\-@\t\r]/', $value) ? "'{$value}" : (string) $value;
+        $path = tempnam(sys_get_temp_dir(), 'rapor');
+        $book->save($path);
 
-        return response()->streamDownload(function () use ($head, $rows, $cell) {
-            $out = fopen('php://output', 'w');
-            fwrite($out, "\xEF\xBB\xBF"); // Excel Türkçe harfleri doğru açsın
-            foreach ([$head, ...$rows] as $row) {
-                fputcsv($out, array_map($cell, $row), ';', '"', '');
-            }
-            fclose($out);
-        }, "{$name}-{$this->from}-{$this->to}.csv", ['Content-Type' => 'text/csv; charset=UTF-8']);
+        return response()->streamDownload(function () use ($path) {
+            readfile($path);
+            unlink($path);
+        }, "{$name}-{$this->from}-{$this->to}.xlsx", ['Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet']);
     }
 }

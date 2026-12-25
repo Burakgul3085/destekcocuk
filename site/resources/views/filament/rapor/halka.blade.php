@@ -1,4 +1,4 @@
-{{-- Halka (pasta) grafiği. $rows: ad, sayi, pay · $colors: ad => renk sırası (ad hep aynı renkte kalsın) · $empty: veri yokken yazılacak --}}
+{{-- Halka (pasta) grafiği. $rows: ad, sayi, pay · $colors: ad => renk sırası (ad hep aynı renkte kalsın) · $empty: veri yokken yazılacak · $unit: ortadaki söz --}}
 @php
     $free = array_values(array_diff([1, 2, 3, 4, 5], $rows->map(fn ($r) => $colors[$r['ad']] ?? null)->filter()->all()));
     $rows = $rows->map(function ($r) use (&$free, $colors) {
@@ -21,7 +21,7 @@
                 @endforeach
             </svg>
             <p aria-hidden="true">
-                <span x-show="i === null"><b>{{ number_format($total, 0, ',', '.') }}</b>tıklama</span>
+                <span x-show="i === null"><b>{{ number_format($total, 0, ',', '.') }}</b>{{ $unit ?? 'tıklama' }}</span>
                 @foreach ($rows as $i => $r)<span x-show="i === {{ $i }}" x-cloak><b>%{{ number_format($r['pay'], 0, ',', '.') }}</b>{{ $r['ad'] }}</span>@endforeach
             </p>
         </div>

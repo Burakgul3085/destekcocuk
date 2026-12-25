@@ -34,19 +34,47 @@ class Visits
 
     public const DIRECT = 'Doğrudan';
 
+    /** Bir ziyaretçinin gün içinde baktığı ayrı sayfa sayısı => raporda sayıldığı grup */
+    public const DEPTHS = ['1' => 1, '2-3' => 2, '4-7' => 4, '8+' => 8];
+
+    /** Ziyaretçinin yazdığı arama sözleri ve adresler listeyi şişirmesin: günde en çok bu kadar değişik kayıt */
+    private const FREE_LIMIT = 300;
+
+    /** Tek seferde sayılan en uzun süre; açık unutulan sayfa ortalamayı bozmasın */
+    private const LONGEST = 1800;
+
     public static function record(Request $request): void
     {
         $path = (string) $request->input('yol');
         // Yöneticilerin kendi gezintisi sayılmaz
-        if (Robots::is($request) || $request->user() || ! ($page = self::page($path))) {
+        if (Robots::is($request) || $request->user()) {
             return;
         }
-        $day = today()->toDateString();
+        if ($request->has('ara')) {
+            self::search($request, (string) $request->input('ara'), (int) $request->input('bulunan') > 0);
+
+            return;
+        }
+        $page = self::page($path);
+        if ($request->has('kayip')) {
+            $page || self::missing($request, $path);
+
+            return;
+        }
+        if (! $page) {
+            return;
+        }
+        if ($request->has('sure')) {
+            self::stayed($request, $page);
+
+            return;
+        }
         $source = self::source((string) $request->input('kaynak'), (string) $request->input('utm'), $request->getHost());
 
-        $counts = [['sayfa', $page, self::first($request, $page)]];
-        $newToday = self::first($request, 'site', $source);
-        $counts[] = ['toplam', 'site', $newToday];
+        $newPage = self::first($request, $page);
+        $newToday = self::first($request, 'site', $source, 1);
+        $hour = now()->format('H');
+        $counts = [['sayfa', $page, $newPage], ['toplam', 'site', $newToday], ['saat', $hour, self::first($request, "saat-{$hour}")]];
         if (preg_match('/^(kitap|set):/', $page)) {
             $counts[] = ['adim', 'urun', self::first($request, 'urun')]; // Satın Al raporu: kaç kişi bir ürün sayfasına baktı
         }
@@ -54,19 +82,94 @@ class Visits
             $counts[] = ['kaynak', $source, true];
             $counts[] = ['cihaz', self::device((string) $request->userAgent()), true];
             $counts[] = ['dil', preg_match('~^/en(/|$)~', $path) ? 'en' : 'tr', true];
+            $counts[] = ['giris', $page, true];
+            $counts[] = ['derinlik', '1', true];
+        } elseif (($from = self::page((string) $request->input('once'))) && $from !== $page) {
+            $counts[] = ['gecis', "{$from}>{$page}", false];
         }
-        foreach ($counts as [$kind, $name, $new]) {
-            DB::table('visit_counts')->upsert(
-                [['day' => $day, 'kind' => $kind, 'name' => $name, 'views' => 1, 'visitors' => (int) $new]], ['day', 'kind', 'name'],
-                ['views' => DB::raw('views + 1'), 'visitors' => DB::raw('visitors + '.(int) $new)],
-            );
+        self::add($counts);
+        if ($newPage && ! $newToday) {
+            self::deeper($request);
         }
     }
 
-    /** Bu kişi bugün bunu ilk kez mi yapıyor? */
-    public static function first(Request $request, string $what, ?string $source = null): bool
+    /** Ziyaretçi bir sayfaya daha baktı: günlük grubu değişiyorsa eskisinden düşülür, yenisine eklenir */
+    private static function deeper(Request $request): void
     {
-        return DB::table('visit_marks')->insertOrIgnore(['day' => today()->toDateString(), 'mark' => self::mark($request, $what), 'source' => $source]) === 1;
+        DB::transaction(function () use ($request) {
+            $mark = DB::table('visit_marks')->where('day', today()->toDateString())->where('mark', self::mark($request, 'site'));
+            $pages = (int) $mark->clone()->lockForUpdate()->value('pages');
+            // 0: işaret, bu ölçüm başlamadan önce konmuş
+            if ($pages === 0 || $pages >= 65000) {
+                return;
+            }
+            $mark->update(['pages' => $pages + 1]);
+            if (($old = self::depth($pages)) !== $new = self::depth($pages + 1)) {
+                DB::table('visit_counts')->where(['day' => today()->toDateString(), 'kind' => 'derinlik', 'name' => $old])->where('visitors', '>', 0)->decrement('visitors');
+                self::add([['derinlik', $new, true]]);
+            }
+        }, 3);
+    }
+
+    private static function depth(int $pages): string
+    {
+        return (string) array_key_last(array_filter(self::DEPTHS, fn ($least) => $pages >= $least));
+    }
+
+    /** Tarayıcı, sayfa kapanırken ne kadar açık kaldığını söyler. Yalnız bugün gerçekten açılmış sayfa için geçerlidir. */
+    private static function stayed(Request $request, string $page): void
+    {
+        $seconds = min(self::LONGEST, (int) $request->input('sure'));
+        if ($seconds < 1 || ! DB::table('visit_marks')->where('day', today()->toDateString())->where('mark', self::mark($request, $page))->exists()) {
+            return;
+        }
+        self::add([['sure', $page, false]], $seconds, $request->boolean('ilk'));
+    }
+
+    /** Arama sayfasında aranan söz. Kişiye ait olabilecek yazılar (e-posta, telefon) alınmaz. */
+    private static function search(Request $request, string $text, bool $found): void
+    {
+        $text = trim((string) preg_replace('/\s+/u', ' ', $text));
+        $text = mb_strtolower(strtr($text, ['I' => 'ı', 'İ' => 'i']));
+        $digits = preg_match_all('/\d/', $text);
+        if (! preg_match('/^[\pL\pN][\pL\pN \'’.,&!?\-]{1,49}$/u', $text) || ($digits > 6 && ! preg_match('/^97[89][\d\- ]{10,14}$/', $text))) {
+            return;
+        }
+        self::free($request, $found ? 'arama' : 'aramayok', $text);
+    }
+
+    /** Sitede olmayan bir adres açılmak istendi */
+    private static function missing(Request $request, string $path): void
+    {
+        $path = rawurldecode($path);
+        if (preg_match('~^/[\pL\pN/_.\-]{1,118}$~u', $path) && ! preg_match('~\.(php|env|asp|aspx|xml|sql|zip|git)|/wp-|//|\d{7}~i', $path)) {
+            self::free($request, 'kayip', $path);
+        }
+    }
+
+    private static function free(Request $request, string $kind, string $name): void
+    {
+        $today = DB::table('visit_counts')->where('day', today()->toDateString())->where('kind', $kind);
+        if ($today->clone()->where('name', $name)->exists() || $today->count() < self::FREE_LIMIT) {
+            self::add([[$kind, $name, self::first($request, "{$kind}-{$name}")]]);
+        }
+    }
+
+    /** Günün toplamları tek seferde artırılır @param list<array{0: string, 1: string, 2: bool}> $counts [tür, ad, bu kişi bugün ilk kez mi] */
+    private static function add(array $counts, int $seconds = 0, bool $view = true): void
+    {
+        sort($counts); // hep aynı sırayla kilitlensin
+        $day = today()->toDateString();
+        $rows = array_map(fn ($c) => ['day' => $day, 'kind' => $c[0], 'name' => $c[1], 'views' => (int) $view, 'visitors' => (int) $c[2], 'seconds' => $seconds], $counts);
+        DB::transaction(fn () => DB::table('visit_counts')->upsert($rows, ['day', 'kind', 'name'], [
+            'views' => DB::raw('views + values(views)'), 'visitors' => DB::raw('visitors + values(visitors)'), 'seconds' => DB::raw('seconds + values(seconds)'),
+        ]), 3);
+    }
+
+    /** Bu kişi bugün bunu ilk kez mi yapıyor? */
+    public static function first(Request $request, string $what, ?string $source = null, int $pages = 0): bool
+    {
+        return DB::table('visit_marks')->insertOrIgnore(['day' => today()->toDateString(), 'mark' => self::mark($request, $what), 'source' => $source, 'pages' => $pages]) === 1;
     }
 
     /** Bu kişi bugün siteye nereden gelmiş; bilinmiyorsa boş */

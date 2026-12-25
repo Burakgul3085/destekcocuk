@@ -15,11 +15,6 @@ use Illuminate\Support\Facades\DB;
 /** Satın Al tıklamalarının özeti. Satış sayısı değildir: kaç kez Dükkan'a gidildiğini söyler. */
 class ClickReport extends PeriodReport
 {
-    /** Bu sayının altında yüzdeler bir iki tıklamayla çok oynar; kesin konuşulmaz */
-    public const ENOUGH = 30;
-
-    public const DAYS = ['Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi', 'Pazar'];
-
     /** Bölünebilen bilgiler => sütunu */
     private const SPLITS = ['cihaz' => 'device', 'kaynak' => 'source', 'dil' => 'locale', 'durum' => 'stock', 'dugme' => 'place', 'tur' => 'product_type'];
 
@@ -81,13 +76,7 @@ class ClickReport extends PeriodReport
     /** Aralıkta beş pazartesi ama dört salı olabilir; günler ortalamayla karşılaştırılır @return Collection<int, array{ad: string, sayi: int, kez: int, ortalama: float}> */
     public function weekdays(): Collection
     {
-        $first = $this->from->dayOfWeekIso - 1;
-
-        return collect($this->hours())->map(function ($hours, $day) use ($first) {
-            $times = intdiv($this->days(), 7) + (($day - $first + 7) % 7 < $this->days() % 7 ? 1 : 0);
-
-            return ['ad' => self::DAYS[$day], 'sayi' => $n = array_sum($hours), 'kez' => $times, 'ortalama' => $times ? round($n / $times, 2) : 0.0];
-        });
+        return $this->averages(array_map('array_sum', $this->hours()));
     }
 
     /**
@@ -108,27 +97,13 @@ class ClickReport extends PeriodReport
     public function cameFrom(int $limit = 8): Collection
     {
         $rows = $this->query()->whereNotNull('came_from')->selectRaw('came_from as ad, count(*) as n')->groupBy('came_from')->orderByDesc('n')->orderBy('ad')->toBase()->pluck('n', 'ad');
-        $pages = $this->pageNames($rows->keys());
+        $pages = VisitReport::names($rows->keys());
         $names = [];
         foreach ($rows as $key => $n) {
             $names[$pages[$key]] = ($names[$pages[$key]] ?? 0) + (int) $n;
         }
 
         return $this->shares(collect($names)->sortDesc(), $limit);
-    }
-
-    /** "sayfa:home" → "Ana sayfa", "yazi:12" → "Blog yazısı: …" @param Collection<int, string> $keys @return Collection<string, string> */
-    public function pageNames(Collection $keys): Collection
-    {
-        $split = $keys->mapWithKeys(fn ($k) => [$k => explode(':', $k, 2) + [1 => '']]);
-        $ids = $split->groupBy(0)->map->pluck(1);
-        $records = collect(VisitReport::MODELS)->intersectByKeys($ids)->map(fn ($class, $type) => $class::withTrashed()->findMany($ids[$type])->keyBy('id'));
-
-        return $split->map(fn ($part) => match ($part[0]) {
-            'dis' => 'Siteye bu sayfadan girenler',
-            'sayfa' => $part[1] === 'search' ? 'Arama sonuçları' : (Links::PAGES[$part[1]] ?? $part[1]),
-            default => (VisitReport::TYPES[$part[0]] ?? $part[0]).': '.(($records[$part[0]][$part[1]] ?? null)?->activityTitle() ?? 'silinmiş'),
-        });
     }
 
     /**
@@ -248,8 +223,7 @@ class ClickReport extends PeriodReport
         }
         if ($t['toplam'] >= self::ENOUGH) {
             $day = $this->weekdays()->sortByDesc('ortalama')->first();
-            $hours = array_map(fn ($h) => array_sum(array_column($this->hours(), $h)), range(0, 23));
-            $best = collect(range(0, 21))->sortByDesc(fn ($h) => $hours[$h] + $hours[$h + 1] + $hours[$h + 2])->first();
+            $best = self::busiest($this->hours());
             $add('saat', "En hareketli gün: {$day['ad']}", sprintf('En yoğun üç saat %02d.00 ile %02d.00 arası. Duyuru ve paylaşım için iyi bir zaman.', $best, $best + 3));
         }
         $open = $this->untouched()->where('satilir', true)->where('bakan', '>=', 5)->first();
@@ -282,18 +256,6 @@ class ClickReport extends PeriodReport
             $product->stock !== Stock::SoldOut && ! $product->buyable() => 'Dükkan adresi yok',
             default => (string) $product->stock->getLabel(),
         };
-    }
-
-    /** @param Collection<string, int> $rows çoktan aza @return Collection<int, array{ad: string, sayi: int, pay: float}> */
-    private function shares(Collection $rows, int $limit): Collection
-    {
-        $total = max(1, $rows->sum());
-        if ($rows->count() > $limit) {
-            $rest = $rows->skip($limit - 1)->sum() + ($rows->take($limit - 1)['Diğer'] ?? 0);
-            $rows = $rows->take($limit - 1)->forget('Diğer')->put('Diğer', $rest);
-        }
-
-        return $rows->map(fn ($n, $name) => ['ad' => (string) $name, 'sayi' => $n, 'pay' => round($n / $total * 100, 1)])->values();
     }
 
     /** @return Collection<int, int> kitap => tıklama */

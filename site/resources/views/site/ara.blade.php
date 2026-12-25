@@ -19,7 +19,7 @@
         </div>
         <div class="arasahne" aria-hidden="true"><img class="as-yigin" src="/gorsel/sahne/yigin.webp" alt="" width="640" height="524"><img class="as-baykus" src="/gorsel/sahne/baykus.webp" alt="" width="400" height="500"><img class="as-yildiz" src="/gorsel/sahne/yildiz.webp" alt="" width="160" height="160"></div>
     </header>
-    <section class="aralist">
+    <section class="aralist" data-arama="{{ $total }}">
         <x-kesik :colors="['color-mix(in oklab,var(--deniz) 55%,#fff)', 'color-mix(in oklab,var(--ana) 40%,#fff)', '#FFF9EC']"/>
         @forelse ($groups as $g)
             <section class="aragrup" id="sonuc-{{ $g['tur'] }}" data-tur="{{ $g['tur'] }}">

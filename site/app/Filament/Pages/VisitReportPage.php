@@ -3,17 +3,22 @@
 namespace App\Filament\Pages;
 
 use App\Filament\Resources\Books\BookResource;
+use App\Filament\Resources\BookSets\BookSetResource;
+use App\Filament\Resources\Pages\PageResource;
 use App\Filament\Resources\Posts\PostResource;
 use App\Filament\Support\HasPeriod;
-use App\Support\ClickReport;
+use App\Support\Links;
 use App\Support\VisitReport;
+use App\Support\VisitWorkbook;
 use BackedEnum;
 use Filament\Actions\Action;
 use Filament\Pages\Page;
 use Filament\Support\Icons\Heroicon;
+use Filament\Tables\Columns\ImageColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Concerns\InteractsWithTable;
 use Filament\Tables\Contracts\HasTable;
+use Filament\Tables\Filters\Filter;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 use Illuminate\Pagination\LengthAwarePaginator;
@@ -24,6 +29,8 @@ use UnitEnum;
 class VisitReportPage extends Page implements HasTable
 {
     use HasPeriod, InteractsWithTable;
+
+    private const SORTABLE = ['ziyaretci', 'onceki', 'goruntuleme', 'sure', 'tiklama'];
 
     protected string $view = 'filament.ziyaret-raporu';
 
@@ -48,41 +55,49 @@ class VisitReportPage extends Page implements HasTable
         return VisitReport::between($this->from, $this->to);
     }
 
-    #[Computed]
-    public function clicks(): int
-    {
-        return ClickReport::between($this->from, $this->to)->totals()['toplam'];
-    }
-
     protected function getHeaderActions(): array
     {
-        return [Action::make('csv')->label('Excel için indir')->icon(Heroicon::OutlinedArrowDownTray)->color('gray')->disabled(fn () => $this->report->totals()['goruntuleme'] === 0)
-            ->action(fn () => $this->csv('ziyaret', ['Sayfa', 'Tür', 'Ziyaretçi', 'Görüntüleme', 'Satın Al tıklaması'], $this->report->pages()->map(fn ($r) => [$r['ad'], VisitReport::TYPES[$r['tur']] ?? '', $r['ziyaretci'], $r['goruntuleme'], $r['tiklama'] ?? ''])->values()))];
+        return [Action::make('excel')->label('Excel raporu indir')->icon(Heroicon::OutlinedArrowDownTray)->action(fn () => $this->workbook(new VisitWorkbook($this->report), 'ziyaret-raporu'))];
     }
 
     public function table(Table $table): Table
     {
         return $table
-            ->heading('En çok bakılanlar')
-            ->records(function (?string $search, array $filters, int|string $page, int|string $recordsPerPage) {
-                $rows = $this->report->pages($filters['tur']['value'] ?? null)->when(filled($search), fn ($all) => $all->filter(fn ($r) => str_contains(Str::lower(Str::ascii($r['ad'])), Str::lower(Str::ascii($search)))));
+            ->heading('Bütün sayfalar')
+            ->description('Bir satıra dokununca o sayfanın kendi raporu açılır.')
+            ->records(function (?string $search, ?string $sortColumn, ?string $sortDirection, array $filters, int|string $page, int|string $recordsPerPage) {
+                $rows = $this->report->pages($filters['tur']['value'] ?? null)
+                    ->when(! ($filters['silinen']['isActive'] ?? false), fn ($all) => $all->where('silindi', false))
+                    ->when(filled($search), fn ($all) => $all->filter(fn ($r) => str_contains(Str::lower(Str::ascii($r['ad'])), Str::lower(Str::ascii($search)))))
+                    ->when(in_array($sortColumn, self::SORTABLE, true), fn ($all) => $all->sortBy($sortColumn, SORT_REGULAR, $sortDirection === 'desc'), fn ($all) => $all->sortByDesc('ziyaretci'));
 
-                return new LengthAwarePaginator($rows->forPage((int) $page, (int) $recordsPerPage), $rows->count(), (int) $recordsPerPage, (int) $page);
+                return new LengthAwarePaginator(VisitReport::withPictures($rows->forPage((int) $page, (int) $recordsPerPage)), $rows->count(), (int) $recordsPerPage, (int) $page);
             })
             ->searchable()
-            ->paginated([25, 50, 100])
-            ->filters([SelectFilter::make('tur')->label('Tür')->options(VisitReport::TYPES)])
+            ->paginated([10, 25, 50, 100])
+            ->filters([
+                SelectFilter::make('tur')->label('Tür')->options(VisitReport::TYPES),
+                Filter::make('silinen')->label('Silinmiş içerikleri de göster')->toggle(),
+            ])
             ->columns([
-                TextColumn::make('ad')->label('Sayfa')->weight('bold')->wrap()->description(fn (array $record) => $record['silindi'] ? 'Silinmiş' : null)
-                    ->url(fn (array $record) => $record['silindi'] ? null : match ($record['tur']) {
+                ImageColumn::make('kapak')->label('')->visibleFrom('sm')->imageHeight(56)->checkFileExistence(false)->extraImgAttributes(['alt' => '', 'loading' => 'lazy']),
+                TextColumn::make('ad')->label('Sayfa')->weight('bold')->wrap()->extraAttributes(['style' => 'min-width:9.5rem'])->description(fn (array $record) => (VisitReport::TYPES[$record['tur']] ?? '').($record['silindi'] ? ', silinmiş' : '')),
+                TextColumn::make('ziyaretci')->label('Ziyaretçi')->numeric(0, ',', '.')->alignEnd()->sortable(),
+                TextColumn::make('onceki')->label('Önceki dönem')->visibleFrom('md')->numeric(0, ',', '.')->alignEnd()->sortable(),
+                TextColumn::make('goruntuleme')->label('Görüntüleme')->visibleFrom('md')->numeric(0, ',', '.')->alignEnd()->sortable(),
+                TextColumn::make('sure')->label('Kalma süresi')->visibleFrom('md')->tooltip('Sayfanın ortalama açık kalma süresi')->formatStateUsing(fn ($state) => VisitReport::time($state))->placeholder('–')->alignEnd()->sortable(),
+                TextColumn::make('tiklama')->label('Satın Al')->visibleFrom('xl')->numeric(0, ',', '.')->alignEnd()->placeholder('–')->tooltip('Aynı tarihlerde bu kitabın Satın Al düğmesine basılma sayısı')->sortable(),
+            ])
+            ->recordAction('ayrinti')
+            ->recordActions([
+                Action::make('ayrinti')->label('Ayrıntı')->link()->color('gray')->slideOver()->modalHeading('Sayfanın raporu')->modalSubmitAction(false)->modalCancelActionLabel('Kapat')
+                    ->modalContent(fn (array $record) => view('filament.rapor.sayfa', ['p' => $record, 'report' => $this->report, 'edit' => $record['silindi'] ? null : match ($record['tur']) {
                         'kitap' => BookResource::getUrl('edit', ['record' => $record['numara']]),
                         'yazi' => PostResource::getUrl('edit', ['record' => $record['numara']]),
+                        'set' => BookSetResource::getUrl('edit', ['record' => $record['numara']]),
+                        'icerik' => PageResource::getUrl('edit', ['record' => $record['numara']]),
                         default => null,
-                    }),
-                TextColumn::make('tur')->label('Tür')->badge()->color('gray')->formatStateUsing(fn (string $state) => VisitReport::TYPES[$state] ?? $state),
-                TextColumn::make('ziyaretci')->label('Ziyaretçi')->numeric(0, ',', '.')->alignEnd(),
-                TextColumn::make('goruntuleme')->label('Görüntüleme')->numeric(0, ',', '.')->alignEnd(),
-                TextColumn::make('tiklama')->label('Satın Al')->numeric(0, ',', '.')->alignEnd()->placeholder('–')->tooltip('Aynı tarihlerde bu kitabın Satın Al düğmesine basılma sayısı'),
+                    }, 'site' => $record['silindi'] ? null : (Links::resolve($record['anahtar'])['adres'] ?? null)])),
             ])
             ->emptyStateHeading('Bu tarihlerde ziyaret yok')
             ->emptyStateIcon(Heroicon::OutlinedChartBarSquare);

@@ -60,7 +60,7 @@ Route::prefix('en')->name('en.')->group($pages(['books' => 'books', 'series' => 
 Route::get('robots.txt', [SeoController::class, 'robots']);
 Route::get('favicon.ico', [SeoController::class, 'favicon']);
 Route::get('sitemap.xml', [SeoController::class, 'sitemap'])->name('sitemap');
-Route::post('sayac', VisitController::class)->withoutMiddleware(PreventRequestForgery::class)->middleware('throttle:120,1')->name('sayac');
+Route::post('sayac', VisitController::class)->withoutMiddleware(PreventRequestForgery::class)->middleware('throttle:240,1')->name('sayac');
 
 // Panelden açılan sayfalar kök adreste durur (/hakkimizda); sitenin kendi adresleri bu adları alamaz
 foreach (['tr' => '', 'en' => 'en/'] as $locale => $prefix) {
