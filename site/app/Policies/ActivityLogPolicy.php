@@ -27,6 +27,12 @@ class ActivityLogPolicy
         return false;
     }
 
+    /** Toplu silme: yalnız süper yönetici, ActivityLog::clear() ile */
+    public function deleteAny(User $user): bool
+    {
+        return $user->isSuperAdmin();
+    }
+
     public function delete(User $user, ActivityLog $log): bool
     {
         return false;

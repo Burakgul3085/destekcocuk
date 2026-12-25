@@ -46,7 +46,11 @@ class Settings
 
             foreach ($values as $key => $value) {
                 $model = config('ayarlar')[$key]['model'] ?? null; // günlükte numara yerine kaydın adı yazsın
-                $read = fn ($v) => $model && $v ? ($model::withTrashed()->find($v)?->activityTitle() ?? $v) : $v;
+                $read = fn ($v) => match (true) {
+                    $model && $v => $model::withTrashed()->find($v)?->activityTitle() ?? $v,
+                    $key === 'contact.week' => Hours::lines((array) $v),
+                    default => $v,
+                };
                 $diff = Activity::compare(config('ayarlar')[$key]['label'], $read($old[$key]), $read($value));
                 if ($diff || $old[$key] !== $value) {
                     Setting::updateOrCreate(['key' => $key], ['value' => $value]);

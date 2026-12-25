@@ -23,6 +23,12 @@ class Hours
         return Carbon::create(2024, 1, $day)->locale($locale ?? app()->getLocale())->isoFormat('dddd'); // 1 Ocak 2024 pazartesi
     }
 
+    /** İşlem günlüğü için: "Pazartesi 09:00–18:00" @return list<string> */
+    public static function lines(array $week): array
+    {
+        return collect($week)->sortKeys()->filter(fn ($d) => $d['acik'] ?? false)->map(fn ($d, $day) => self::day((int) $day, 'tr').' '.($d['ac'] ?? '').'–'.($d['kapa'] ?? ''))->values()->all();
+    }
+
     /** Açık günler: 1 pazartesi, 7 pazar @return array<int, array{0: string, 1: string}> */
     public static function week(): array
     {
