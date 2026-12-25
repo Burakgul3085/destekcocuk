@@ -1,0 +1,33 @@
+/* Panel girişi: bir yanda yaşayan kitaplar, öbür yanda form. Yalnız .girissahne olan sayfaları etkiler. */
+.fi-simple-layout:has(> .girissahne){display:grid;grid-template:auto 1fr/minmax(0,1fr);align-items:stretch;min-height:100dvh;background:#fbf6ec}
+.dark .fi-simple-layout:has(> .girissahne){background:#0b1420}
+.girissahne{--duvar1:#1f7d95;--duvar2:#0f4558;--ahsap:#c98f55;position:relative;overflow:hidden;isolation:isolate;display:flex;flex-direction:column;background:radial-gradient(75% 60% at 50% 48%,#ffe9b52e,transparent),linear-gradient(170deg,var(--duvar1),var(--duvar2))}
+.dark .girissahne{--duvar1:#14506a;--duvar2:#082836;--ahsap:#9c6b3e}
+/* masa: kitapların bastığı yer */
+.girissahne::after{content:"";position:absolute;z-index:-1;inset:auto 0 0;height:var(--masa,60px);background:linear-gradient(#ffffff2e,transparent 14px),repeating-linear-gradient(91deg,#6b3f1a14 0 3px,transparent 3px 61px),linear-gradient(var(--ahsap),color-mix(in oklab,var(--ahsap) 78%,#4a2608))}
+.girisyazi,.girispencere{display:none}
+.girisraf{position:relative;width:min(100%,21rem);aspect-ratio:3/2;margin:auto auto 0}
+.girisraf :is(img,canvas){position:absolute;inset:0;width:100%;height:100%;display:block}.girisraf canvas{opacity:0}.canli .girisraf canvas{opacity:1}.canli .girisraf img{visibility:hidden}
+.girissahne{--masa:calc(min(100vw,21rem)*.19)}
+.fi-simple-layout:has(> .girissahne) .fi-simple-main-ctn{align-items:flex-start}
+.fi-simple-layout:has(> .girissahne) .fi-simple-main{margin-block:0;box-shadow:none;--tw-ring-shadow:0 0 #0000;background:transparent;padding-block:1.75rem 2.5rem}
+@media (min-width:640px) and (max-width:1023px){.girisraf{width:28rem}.girissahne{--masa:calc(28rem*.19)}}
+@media (max-width:1023px) and (max-height:520px){.girissahne{display:none}}
+
+@media (min-width:1024px){
+  .fi-simple-layout:has(> .girissahne){grid-template:minmax(0,1fr)/minmax(0,1.2fr) minmax(0,1fr)}
+  .girissahne{position:sticky;top:1.1rem;height:calc(100dvh - 2.2rem);margin:1.1rem 0 1.1rem 1.1rem;border-radius:32px;--raf:min(54vw - 1.1rem,(100dvh - 15rem)*1.5,62rem);--masa:calc(var(--raf)*.19 + 2.6rem)}
+  .girisraf{width:var(--raf);max-width:100%;margin:auto auto 2.6rem}
+  /* duvardaki yuvarlak pencere: gündüz güneş, koyu görünümde ay */
+  .girispencere{display:block;position:absolute;z-index:-1;right:clamp(1.5rem,4vw,4.2rem);top:clamp(1.5rem,3.4vw,3.6rem);width:min(17vw,36dvh);aspect-ratio:1;border-radius:50%;overflow:hidden;background:linear-gradient(#8fd6ee,#dff3ea 78%);box-shadow:0 0 0 .7rem #f6e3bd,0 0 0 .85rem #0000001a,0 22px 40px -14px #04202b99}
+  .girispencere::after{content:"";position:absolute;inset:0;border-radius:50%;background:linear-gradient(90deg,transparent calc(50% - .22rem),#f6e3bd 0 calc(50% + .22rem),transparent 0),linear-gradient(transparent calc(56% - .22rem),#f6e3bd 0 calc(56% + .22rem),transparent 0);box-shadow:inset 0 .6rem 1.1rem #0b3a4a55}
+  .girispencere img{position:absolute;height:auto}.girispencere .isik{width:42%;left:7%;top:9%}.girispencere .b1{width:52%;left:44%;top:26%;animation:girissuzul 26s ease-in-out infinite alternate}.girispencere .b2{width:44%;left:4%;top:66%;animation:girissuzul 34s ease-in-out infinite alternate-reverse}.girispencere .gece{display:none}
+  .dark .girispencere{background:linear-gradient(#0c1f3f,#2b4f74)}.dark .girispencere .gunduz{display:none}.dark .girispencere .gece{display:block}
+  @keyframes girissuzul{from{translate:-14% 0}to{translate:16% 0}}
+  .girisyazi{display:block;max-width:calc(100% - min(17vw,36dvh) - 5.5rem);padding:clamp(1.6rem,3.2vw,3rem) clamp(1.6rem,3.2vw,3rem) 0;color:#fff}.girisyazi p{margin:0;font-size:.95rem;font-weight:600;color:#cfe8ee}
+  .girisyazi .girissoz{margin-top:.35rem;font-size:clamp(1.5rem,2.2vw,2.15rem);line-height:1.2;font-weight:700;letter-spacing:-.01em;color:#fff}
+  .fi-simple-layout:has(> .girissahne) .fi-simple-main-ctn{align-items:center}
+  .fi-simple-layout:has(> .girissahne) .fi-simple-main{padding:2.4rem clamp(1.5rem,2.6vw,2.6rem);margin-inline:1.5rem;width:auto;min-width:min(27rem,100% - 3rem);border-radius:28px;background:#fff;box-shadow:0 30px 60px -40px #3b2a1266,0 0 0 1px #3b2a1212}
+  .dark .fi-simple-layout:has(> .girissahne) .fi-simple-main{background:#111c2b;box-shadow:0 0 0 1px #ffffff14}
+}
+@media (prefers-reduced-motion:reduce){.girispencere img{animation:none!important}}
