@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\ActivityLogs;
 
+use App\Filament\Support\OwnPassword;
 use App\Models\ActivityLog;
 use App\Support\ActivityReader;
 use BackedEnum;
@@ -94,7 +95,7 @@ class ActivityLogResource extends Resource
             ->toolbarActions([
                 BulkAction::make('sil')->label('Seçilenleri sil')->icon(Heroicon::OutlinedTrash)->color('danger')->authorize('deleteAny', ActivityLog::class)->fetchSelectedRecords(false)
                     ->requiresConfirmation()->modalHeading('Seçilen kayıtlar günlükten silinsin mi?')
-                    ->modalDescription('Kayıtlar kalıcı olarak silinir, çöp kutusuna gitmez ve geri getirilemez. Kitaplara, yazılara ve ayarlara bir şey olmaz. Kimin kaç kayıt sildiği günlükte görünür.')
+                    ->modalDescription('Kayıtlar kalıcı olarak silinir, çöp kutusuna gitmez ve geri getirilemez. Kitaplara, yazılara ve ayarlara bir şey olmaz. Kimin kaç kayıt sildiği günlükte görünür.')->schema([OwnPassword::field()])
                     ->modalSubmitActionLabel('Kalıcı olarak sil')->deselectRecordsAfterCompletion()
                     ->action(fn (Component $livewire) => self::cleared(ActivityLog::clear($livewire->getSelectedTableRecords(false)))),
             ])

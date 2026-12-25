@@ -29,9 +29,11 @@ use App\Models\TranslationState;
 use App\Models\User;
 use App\Notifications\PasswordLink;
 use App\Policies\ContentPolicy;
+use App\Rules\NotGuessable;
 use App\Support\Activity;
 use App\Support\MediaStore;
 use App\Support\PageCache;
+use App\Support\Shield;
 use App\Support\Translation\Engine;
 use App\Support\Translation\Translator;
 use Filament\Auth\Notifications\ResetPassword;
@@ -41,6 +43,8 @@ use Illuminate\Auth\Events\Logout;
 use Illuminate\Auth\Events\PasswordReset;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\Relation;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Gate;
@@ -63,7 +67,8 @@ class AppServiceProvider extends ServiceProvider
     {
         Model::shouldBeStrict(! $this->app->isProduction());
         DB::prohibitDestructiveCommands($this->app->isProduction());
-        Password::defaults(fn () => Password::min(10)->letters()->numbers());
+        Password::defaults(fn () => Password::min(12)->letters()->numbers()->rules([new NotGuessable]));
+        Shield::limits();
 
         if ($this->app->isProduction()) {
             URL::forceScheme('https');
@@ -73,7 +78,7 @@ class AppServiceProvider extends ServiceProvider
         config(['livewire.payload.max_nesting_depth' => 60]);
         config(['livewire.temporary_file_upload' => [
             'rules' => ['required', 'file', 'max:'.(MediaStore::MAX_MB * 1024)],
-            'middleware' => 'throttle:300,1',
+            'middleware' => 'throttle:yukleme',
         ] + (array) config('livewire.temporary_file_upload')]);
 
         foreach ([Media::class, Book::class, Edition::class, BookSet::class, Series::class, AgeGroup::class, Genre::class, Person::class, Post::class, PostCategory::class, Page::class, Comment::class, MenuItem::class, HomeSection::class, SceneVersion::class, Form::class, FormSubmission::class, Subscriber::class, Newsletter::class, Redirect::class] as $model) {
@@ -106,6 +111,7 @@ class AppServiceProvider extends ServiceProvider
 
         Event::listen(Login::class, function (Login $event) {
             RateLimiter::clear(self::loginKey($event->user->email));
+            Cache::put(self::knownKey($event->user->email, request()), 1, now()->addDays(60));
             $event->user->forceFill(['last_login_at' => now()])->saveQuietly();
             Activity::write('login', 'panele giriş yaptı', by: $event->user);
         });
@@ -113,12 +119,25 @@ class AppServiceProvider extends ServiceProvider
         Event::listen(Failed::class, function (Failed $event) {
             $email = (string) ($event->credentials['email'] ?? '');
             RateLimiter::hit(self::loginKey($email), 900);
+            RateLimiter::hit(self::addressKey(request()), 900);
+            Shield::note('giris');
 
             // Bilinmeyen adres günlüğe yazılmaz: kişi e-posta kutusuna yanlışlıkla şifresini yazmış olabilir
             if ($event->user && RateLimiter::attempts(self::loginKey($email)) <= 20) {
                 Activity::write('login_failed', "“{$event->user->name}” hesabına başarısız bir giriş denemesi yapıldı");
             }
         });
+    }
+
+    public static function addressKey(Request $request): string
+    {
+        return 'giris-adres:'.Shield::who($request);
+    }
+
+    /** Bu hesaba daha önce bu bağlantıdan başarıyla girilmiş mi? */
+    public static function knownKey(string $email, Request $request): string
+    {
+        return 'giris-tanidik:'.hash('sha256', self::loginKey($email).Shield::who($request));
     }
 
     public static function loginKey(string $email): string

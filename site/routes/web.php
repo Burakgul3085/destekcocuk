@@ -16,6 +16,7 @@ use App\Http\Controllers\SeriesController;
 use App\Http\Controllers\SetController;
 use App\Http\Controllers\VisitController;
 use App\Http\Middleware\CachePage;
+use App\Http\Middleware\SameSite;
 use App\Models\Comment;
 use App\Models\Page;
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
@@ -41,26 +42,30 @@ $pages = fn (array $path) => function () use ($path) {
         Route::get($path['bulk'], [ContactController::class, 'bulk'])->name('bulk');
         Route::get($path['newsletter'], [NewsletterController::class, 'page'])->name('newsletter');
     });
-    // Ziyaretçinin oturumu yok, sayfalar hazır kopyadan gelir: sahte istek koruması yerine hız sınırı ve onay var
-    Route::withoutMiddleware(PreventRequestForgery::class)->middleware('throttle:30,1')->group(function () use ($path) {
-        Route::post('yorum/{type}/{id}', CommentController::class)->whereIn('type', array_keys(Comment::TYPES))->whereNumber('id')->name('comments.store');
-        Route::post('form/{id}', FormController::class)->whereNumber('id')->name('forms.store');
+    // Ziyaretçinin oturumu yok, sayfalar hazır kopyadan gelir: jeton yerine gönderimin bu siteden geldiğine bakılır (SameSite), ayrıca hız sınırı ve onay var
+    Route::withoutMiddleware(PreventRequestForgery::class)->middleware([SameSite::class, 'throttle:gonderim'])->group(function () use ($path) {
+        Route::post('yorum/{type}/{id}', CommentController::class)->whereIn('type', array_keys(Comment::TYPES))->where('id', '\d{1,15}')->name('comments.store');
+        Route::post('form/{id}', FormController::class)->where('id', '\d{1,15}')->name('forms.store');
         Route::post($path['newsletter'], [NewsletterController::class, 'store'])->name('newsletter.store');
         foreach (['confirm', 'leave'] as $step) {
-            Route::match(['get', 'post'], "{$path['newsletter']}/{$path[$step]}/{token}", [NewsletterController::class, $step])->where('token', '[A-Za-z0-9]{48}')->name("newsletter.{$step}");
+            Route::match(['get', 'post'], "{$path['newsletter']}/{$path[$step]}/{token}", [NewsletterController::class, $step])->where('token', '[A-Za-z0-9]{48}')->name("newsletter.{$step}")
+                // Çıkış düğmesine posta programı da basabilir; üyeliği bitirmek için gizli bağlantı yeter
+                ->withoutMiddleware($step === 'leave' ? [SameSite::class] : []);
         }
     });
-    Route::get($path['search'], SearchController::class)->middleware('throttle:120,1')->name('search');
-    Route::get('git/{type}/{id}', BuyController::class)->whereIn('type', ['baski', 'set'])->whereNumber('id')->middleware('throttle:60,1')->name('buy');
+    Route::get($path['search'], SearchController::class)->middleware('throttle:arama')->name('search');
+    Route::get('git/{type}/{id}', BuyController::class)->whereIn('type', ['baski', 'set'])->where('id', '\d{1,15}')->middleware('throttle:satinal')->name('buy');
 };
 
 Route::name('tr.')->group($pages(['books' => 'kitaplar', 'series' => 'seriler', 'sets' => 'setler', 'people' => 'yazarlar-cizerler', 'category' => 'kategori', 'search' => 'ara', 'contact' => 'iletisim', 'bulk' => 'toplu-alim', 'newsletter' => 'bulten', 'confirm' => 'onay', 'leave' => 'cikis']));
 Route::prefix('en')->name('en.')->group($pages(['books' => 'books', 'series' => 'series', 'sets' => 'sets', 'people' => 'authors', 'category' => 'category', 'search' => 'search', 'contact' => 'contact', 'bulk' => 'bulk-orders', 'newsletter' => 'newsletter', 'confirm' => 'confirm', 'leave' => 'unsubscribe']));
 
-Route::get('robots.txt', [SeoController::class, 'robots']);
-Route::get('favicon.ico', [SeoController::class, 'favicon']);
-Route::get('sitemap.xml', [SeoController::class, 'sitemap'])->name('sitemap');
-Route::post('sayac', VisitController::class)->withoutMiddleware(PreventRequestForgery::class)->middleware('throttle:240,1')->name('sayac');
+Route::middleware('throttle:dosyalar')->group(function () {
+    Route::get('robots.txt', [SeoController::class, 'robots']);
+    Route::get('favicon.ico', [SeoController::class, 'favicon']);
+    Route::get('sitemap.xml', [SeoController::class, 'sitemap'])->name('sitemap');
+});
+Route::post('sayac', VisitController::class)->withoutMiddleware(PreventRequestForgery::class)->middleware([SameSite::class, 'throttle:sayac'])->name('sayac');
 
 // Panelden açılan sayfalar kök adreste durur (/hakkimizda); sitenin kendi adresleri bu adları alamaz
 foreach (['tr' => '', 'en' => 'en/'] as $locale => $prefix) {

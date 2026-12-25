@@ -6,6 +6,7 @@ use App\Enums\SubscriberStatus;
 use App\Jobs\SendConfirmation;
 use App\Models\Subscriber;
 use App\Support\Mailing;
+use App\Support\Shield;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -19,6 +20,9 @@ use Illuminate\View\View;
 class NewsletterController extends Controller
 {
     private const PER_HOUR = 10;
+
+    /** Bütün ziyaretçiler için toplam: site, başkalarına onay e-postası yağdırmak için kullanılamasın */
+    private const ALL_PER_HOUR = 150;
 
     public function page(): View
     {
@@ -38,13 +42,18 @@ class NewsletterController extends Controller
         if (! $request->boolean('izin')) {
             return $this->reply($request, t('bulten.hata_izin'), 422, 'izin');
         }
-        $key = 'bulten:'.hash('sha256', (string) $request->ip());
-        if (RateLimiter::tooManyAttempts($key, self::PER_HOUR)) {
+        $key = 'bulten:'.Shield::who($request);
+        if (RateLimiter::tooManyAttempts($key, self::PER_HOUR) || RateLimiter::tooManyAttempts('bulten:hepsi', self::ALL_PER_HOUR)) {
+            Shield::noteOnce($request, 'hiz');
+
             return $this->reply($request, t('form.hata_hiz'), 429);
         }
         RateLimiter::hit($key, 3600);
+        RateLimiter::hit('bulten:hepsi', 3600);
 
-        if (blank($request->input('site'))) {
+        if (filled($request->input('site'))) {
+            Shield::noteOnce($request, 'robot');
+        } else {
             self::invite($email, app()->getLocale(), 'site', t('bulten.izin'));
         }
 

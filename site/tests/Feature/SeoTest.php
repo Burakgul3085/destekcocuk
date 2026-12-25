@@ -30,7 +30,7 @@ class SeoTest extends TestCase
         $hidden = $this->blogPost(['is_published' => false]);
 
         $this->get('/robots.txt')->assertOk()->assertHeader('Content-Type', 'text/plain; charset=UTF-8')
-            ->assertSee('Disallow: /yonetim')->assertSee('Sitemap: '.url('sitemap.xml'));
+            ->assertSee('Disallow: /ara')->assertDontSee('yonetim')->assertSee('Sitemap: '.url('sitemap.xml'));
 
         $xml = $this->get('/sitemap.xml')->assertOk()->getContent();
         $this->assertNotFalse(simplexml_load_string($xml), 'Site haritası geçerli XML');

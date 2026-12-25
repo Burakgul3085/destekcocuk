@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\ActivityLogs\Pages;
 
 use App\Filament\Resources\ActivityLogs\ActivityLogResource;
+use App\Filament\Support\OwnPassword;
 use App\Models\ActivityLog;
 use Filament\Actions\Action;
 use Filament\Forms\Components\Select;
@@ -52,6 +53,7 @@ class ListActivityLogs extends ListRecords
                 ->schema([
                     Select::make('yas')->label('Hangileri silinsin?')->options(self::AGES)->default('365')->selectablePlaceholder(false)->required()->live(),
                     Text::make(fn (Get $get) => ($n = $old((string) $get('yas'))->count()) ? "{$n} kayıt silinecek." : 'Bu seçime uyan kayıt yok.')->weight('bold')->color('danger'),
+                    OwnPassword::field(),
                 ])
                 ->modalSubmitActionLabel('Kalıcı olarak sil')->modalSubmitAction(fn (Action $action) => $action->color('danger'))
                 ->action(fn (array $data) => ActivityLogResource::cleared(ActivityLog::clear($old((string) $data['yas'])->pluck('id')))),

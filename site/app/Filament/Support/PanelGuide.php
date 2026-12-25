@@ -10,6 +10,7 @@ use App\Filament\Pages\MailSettings;
 use App\Filament\Pages\PreviewSettings;
 use App\Filament\Pages\Prices;
 use App\Filament\Pages\SceneEditor;
+use App\Filament\Pages\Security;
 use App\Filament\Pages\SeoSettings;
 use App\Filament\Pages\SiteInfo;
 use App\Filament\Pages\ThemeSettings;
@@ -98,6 +99,7 @@ class PanelGuide
             UserResource::class => ['Panele girebilen kişiler. Ayrılan birinin hesabını buradan kapatabilirsiniz.', null, 'kullanıcı hesap şifre yetki'],
             TrashPage::class => [null, null, 'sildim silinen geri yükle geri getir'],
             ActivityLogResource::class => ['Kim, ne zaman, neyi değiştirdi? Yalnız süper yönetici görür.', null, 'kayıt geçmiş kim yaptı'],
+            Security::class => ['Siteye yapılan şüpheli denemeler ve güvenlik kontrol listesi. Yalnız süper yönetici görür.', null, 'saldırı hacker şüpheli hatalı giriş koruma güvenlik'],
             MailSettings::class => ['Sitenin e-posta gönderdiği hesap. Yanlış girilirse form bildirimleri ve bülten gitmez.', null, 'mail smtp gönderim'],
             SeoSettings::class => ['Sitenin Google’da görünmesi, bağlantı paylaşılınca çıkan resim ve Google Analytics.', null, 'seo analytics arama motoru paylaşım görseli search console'],
             RedirectResource::class => [null, null, 'yönlendirme eski adres bağlantı link bulunamadı'],
@@ -152,6 +154,7 @@ class PanelGuide
             [TrashPage::class, 'Sildiğim bir şeyi geri getirmek', 'Yanındaki “Geri yükle”ye basın. Silinenler '.Trash::DAYS.' gün burada bekler.', null, 'silinen kurtarmak geri al'],
             [UserResource::class, 'Yeni yönetici eklemek', '“Yönetici ekle”ye basıp adını ve e-postasını yazın.', null, 'kullanıcı hesap'],
             [ActivityLogResource::class, 'Kimin neyi değiştirdiğine bakmak', 'Kişiye, bölüme ya da tarihe göre süzebilirsiniz.', null, 'günlük kayıt'],
+            [Security::class, 'Siteye saldırı olup olmadığına bakmak', 'Son 24 saatteki denemeler ve eksik önlemler listelenir.', null, 'saldırı hacker şüpheli koruma'],
             [EditProfile::class, 'Kendi adımı ya da şifremi değiştirmek', 'Sağ üstteki yuvarlak simgeden “Profil”e de girebilirsiniz.', fn () => filament()->getProfileUrl(), 'şifre parola ad profil hesabım'],
         ];
     }

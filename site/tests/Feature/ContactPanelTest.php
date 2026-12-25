@@ -70,12 +70,12 @@ class ContactPanelTest extends TestCase
         $this->assertStringNotContainsString('gizli-anahtar', $html);
         $this->assertStringNotContainsString('gizli-anahtar', json_encode(DB::table('mail_accounts')->get()));
 
-        $page = Livewire::test(MailSettings::class)->fillForm(['bildirim.from_name' => 'Yeni Ad'])->call('save')->assertHasNoFormErrors();
+        $page = Livewire::test(MailSettings::class)->fillForm(['bildirim.from_name' => 'Yeni Ad', 'own_password' => 'Deneme12345'])->call('save')->assertHasNoFormErrors();
         $this->assertSame(['Yeni Ad', 'gizli-anahtar'], [($a = MailAccount::where('kind', 'bildirim')->first())->from_name, $a->password]);
         // Kayıtlı şifre başka sunucuya taşınamaz
-        $page->fillForm(['bildirim.host' => 'smtp.kotu.example'])->call('save')->assertHasErrors('data.bildirim.password');
+        $page->fillForm(['bildirim.host' => 'smtp.kotu.example', 'own_password' => 'Deneme12345'])->call('save')->assertHasErrors('data.bildirim.password');
         $this->assertSame('smtp.example.com', $a->fresh()->host);
-        $page->fillForm(['bildirim.host' => 'smtp.yeni.example', 'bildirim.password' => 'yeni-anahtar'])->call('save')->assertHasNoErrors();
+        $page->fillForm(['bildirim.host' => 'smtp.yeni.example', 'bildirim.password' => 'yeni-anahtar', 'own_password' => 'Deneme12345'])->call('save')->assertHasNoErrors();
         $this->assertSame(['smtp.yeni.example', 'yeni-anahtar'], [$a->fresh()->host, $a->fresh()->password]);
         $this->assertNull($page->get('data.bildirim.password'));
         $this->assertStringNotContainsString('anahtar', json_encode(ActivityLog::all()->toArray()));

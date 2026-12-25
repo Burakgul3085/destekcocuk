@@ -8,6 +8,7 @@ use App\Models\ShopClick;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Str;
 
 /** Destek Dükkan bağlantıları ve Satın Al tıklama kaydı */
@@ -44,6 +45,12 @@ class Shop
         // Aynı kişinin art arda basması tek sayılır. Anahtar yarım dakika sonra silinir, kimlik bilgisi saklanmaz.
         $key = 'tik:'.hash('sha256', implode('|', [$request->ip(), $request->userAgent(), $product::shopType(), $product->getKey()]));
         if (! Cache::add($key, 1, 30)) {
+            return;
+        }
+        // Tarayıcı adını değiştirerek raporu şişirmek isteyen dükkana yine gider, yalnız sayılmaz
+        if (! RateLimiter::attempt('tik-toplam:'.Shield::who($request), 60, fn () => true, 3600)) {
+            Shield::noteOnce($request, 'hiz');
+
             return;
         }
 

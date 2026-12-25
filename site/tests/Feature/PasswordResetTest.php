@@ -15,7 +15,7 @@ use Tests\TestCase;
 
 class PasswordResetTest extends TestCase
 {
-    private const NEW = 'Yepyeni-Sifre-2027';
+    private const NEW = 'Lamba-Kayik-Cetvel-7';
 
     private function ask(string $email): void
     {

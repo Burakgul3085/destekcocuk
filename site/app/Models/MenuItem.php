@@ -60,8 +60,8 @@ class MenuItem extends Model
     {
         return match ($field) {
             'target' => Links::name((string) $value, $this->url),
-            'place' => self::PLACES[$value] ?? $value,
-            'heading' => self::HEADINGS[$value] ?? 'Kendiliğinden',
+            'place' => self::PLACES[$value ?? ''] ?? $value,
+            'heading' => self::HEADINGS[$value ?? ''] ?? 'Kendiliğinden',
             default => $value,
         };
     }

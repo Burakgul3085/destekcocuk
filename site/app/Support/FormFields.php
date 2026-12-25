@@ -86,6 +86,9 @@ class FormFields
 
             if ($f['type'] === 'dosya') {
                 [$file, $problem] = self::file($request->file($name));
+                if ($problem === 'dosya_turu') {
+                    Shield::noteOnce($request, 'dosya');
+                }
                 if ($file) {
                     $files[$f['id']] = $file;
                     $row['value'] = self::fileName($file['file']->getClientOriginalName(), $file['ext']);
@@ -183,7 +186,11 @@ class FormFields
     /** Dosyanın adına değil içine bakar */
     private static function kind(string $path): ?string
     {
-        $mime = (new \finfo(FILEINFO_MIME_TYPE))->file($path);
+        // Virüs koruması dosyayı o anda kilitlemiş ya da silmiş olabilir: okunamayan dosya kabul edilmez
+        $mime = @(new \finfo(FILEINFO_MIME_TYPE))->file($path);
+        if ($mime === false) {
+            return null;
+        }
 
         if ($mime === 'application/pdf') {
             return 'pdf';

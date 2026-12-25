@@ -9,7 +9,7 @@ use Tests\TestCase;
 /** Panelin bütün ekranları: kim açabilir, kim açamaz. Yeni ekran eklenince kendiliğinden bu denetime girer. */
 class PanelAccessTest extends TestCase
 {
-    private const SUPER_ONLY = ['yonetim/yoneticiler', 'yonetim/islem-gunlugu', 'yonetim/e-posta-ayarlari'];
+    private const SUPER_ONLY = ['yonetim/yoneticiler', 'yonetim/islem-gunlugu', 'yonetim/e-posta-ayarlari', 'yonetim/guvenlik'];
 
     private const OPEN = ['yonetim/login', 'yonetim/password-reset/request', 'yonetim/password-reset/reset'];
 

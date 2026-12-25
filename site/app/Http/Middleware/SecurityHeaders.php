@@ -32,10 +32,20 @@ class SecurityHeaders
             'X-Content-Type-Options' => 'nosniff',
             'X-Frame-Options' => 'DENY',
             'Referrer-Policy' => 'strict-origin-when-cross-origin',
-            'Permissions-Policy' => 'camera=(), microphone=(), geolocation=(), payment=()',
+            'Permissions-Policy' => 'camera=(), microphone=(), geolocation=(), payment=(), usb=(), serial=(), bluetooth=()',
+            'Cross-Origin-Opener-Policy' => 'same-origin',
+            'X-Permitted-Cross-Domain-Policies' => 'none',
         ];
+        if ($isPanel) {
+            // Panel hiçbir arama motorunda çıkmasın; çıkış yaptıktan sonra "geri" tuşu eski ekranı göstermesin
+            $headers['X-Robots-Tag'] = 'noindex, nofollow';
+            if (! $response->headers->hasCacheControlDirective('public')) {
+                $headers['Cache-Control'] = 'no-store, private';
+            }
+        }
         if ($request->isSecure()) {
             $headers['Strict-Transport-Security'] = 'max-age=31536000; includeSubDomains';
+            $headers['Content-Security-Policy'] .= '; upgrade-insecure-requests';
         }
 
         if (! app()->hasDebugModeEnabled() || ! $response->isServerError()) {

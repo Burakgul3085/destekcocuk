@@ -22,7 +22,7 @@ class CreateAdmin extends Command
         $data = [
             'name' => text('Ad soyad', required: true),
             'email' => text('E-posta', required: true),
-            'password' => password('Şifre (en az 10 karakter, harf ve rakam)', required: true),
+            'password' => password('Şifre (en az 12 karakter, harf ve rakam)', required: true),
         ];
         $check = Validator::make($data, ['name' => 'max:120', 'email' => 'email|max:190|unique:users,email', 'password' => Password::default()]);
 

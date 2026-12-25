@@ -48,7 +48,7 @@ class BookController extends Controller
 
         abort_if($book->visibleEditions->isEmpty(), 404);
 
-        $chosen = $book->visibleEditions->firstWhere('id', $request->integer('baski')) ?? $book->edition();
+        $chosen = $book->visibleEditions->first(fn (Edition $e) => (string) $e->id === $request->query('baski')) ?? $book->edition();
         $viewer = $book->visibleEditions->mapWithKeys(fn (Edition $e) => [$e->id => Viewer::edition($book, $e)]);
 
         // Kitabın serisi ve setleri: yayındaki öbür kitaplarıyla

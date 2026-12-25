@@ -7,6 +7,7 @@ use App\Jobs\SendFormMail;
 use App\Models\Form;
 use App\Models\FormSubmission;
 use App\Support\FormFields;
+use App\Support\Shield;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -23,6 +24,11 @@ class FormController extends Controller
     /** Bütün ziyaretçiler için toplam; robot saldırısında diski ve posta kutusunu korur */
     private const ALL_PER_HOUR = 300;
 
+    /** Yüklenen dosyaların toplamı (MB, 24 saatte): bir adresten ve bütün siteden. Diskin bilerek doldurulmasını önler. */
+    private const FILES_MB = 200;
+
+    private const ALL_FILES_MB = 3000;
+
     public function __invoke(Request $request, int $id): JsonResponse|RedirectResponse
     {
         $form = Form::open()->findOrFail($id);
@@ -34,17 +40,28 @@ class FormController extends Controller
             return $this->reply($request, $form, count($errors) === 1 ? reset($errors) : t('form.hata_genel'), 422, $errors);
         }
 
-        $key = 'form:'.hash('sha256', (string) $request->ip());
-        if (RateLimiter::tooManyAttempts($key, self::PER_HOUR) || RateLimiter::tooManyAttempts('form:hepsi', self::ALL_PER_HOUR)) {
+        $key = 'form:'.Shield::who($request);
+        $size = (int) ceil(collect($files)->sum(fn ($f) => $f['file']->getSize()) / 1048576);
+        if (RateLimiter::tooManyAttempts($key, self::PER_HOUR) || RateLimiter::tooManyAttempts('form:hepsi', self::ALL_PER_HOUR)
+            || ($size && (RateLimiter::attempts("{$key}:mb") + $size > self::FILES_MB || RateLimiter::attempts('form:mb') + $size > self::ALL_FILES_MB))) {
+            Shield::noteOnce($request, 'hiz');
+
             return $this->reply($request, $form, t('form.hata_hiz'), 429);
         }
         RateLimiter::hit($key, 3600);
         RateLimiter::hit('form:hepsi', 3600);
+        if ($size) {
+            RateLimiter::increment("{$key}:mb", 86400, $size);
+            RateLimiter::increment('form:mb', 86400, $size);
+        }
 
         $thanks = $form->localized('success') ?: t('form.alindi');
         // Görünmeyen kutuyu dolduran robottur; ona da "alındı" denir. Çift tıklamayla gelen aynı başvuru da bir kez yazılır.
         $same = 'form-ayni:'.sha1($form->id.json_encode($answers).collect($files)->map(fn ($f) => hash_file('sha256', $f['file']->getRealPath()))->join(''));
-        if (filled($request->input('site')) || ! Cache::add($same, 1, 600)) {
+        $robot = filled($request->input('site'));
+        if ($robot || ! Cache::add($same, 1, 600)) {
+            $robot && Shield::noteOnce($request, 'robot');
+
             return $this->reply($request, $form, $thanks, 200);
         }
 

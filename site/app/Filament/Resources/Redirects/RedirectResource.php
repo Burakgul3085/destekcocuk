@@ -26,7 +26,7 @@ class RedirectResource extends Resource
 
     protected static string|UnitEnum|null $navigationGroup = 'Yönetim';
 
-    protected static ?int $navigationSort = 6;
+    protected static ?int $navigationSort = 7;
 
     protected static bool $hasTitleCaseModelLabel = false;
 

@@ -38,19 +38,19 @@ class AdminsTest extends TestCase
     public function test_super_admin_creates_an_admin(): void
     {
         $this->asSuper();
-        Livewire::test(ManageUsers::class)->callAction('create', ['name' => 'Yeni Kişi', 'email' => 'YENI@ornek.com', 'role' => Role::Admin->value, 'is_active' => true, 'password' => 'Gecici12345'])->assertHasNoFormErrors();
+        Livewire::test(ManageUsers::class)->callAction('create', ['name' => 'Yeni Kişi', 'email' => 'YENI@ornek.com', 'role' => Role::Admin->value, 'is_active' => true, 'password' => 'Lamba-Kayik-77', 'own_password' => 'Deneme12345'])->assertHasNoFormErrors();
 
         $user = User::where('email', 'yeni@ornek.com')->firstOrFail();
         $this->assertTrue($user->must_change_password);
         $this->assertDatabaseHas('activity_logs', ['sentence' => 'Süper Ayşe, “Yeni Kişi” adlı yöneticiyi ekledi.']);
-        $this->assertStringNotContainsString('Gecici12345', ActivityLog::all()->toJson());
+        $this->assertStringNotContainsString('Lamba-Kayik-77', ActivityLog::all()->toJson());
     }
 
     public function test_edit_changes_role_and_writes_readable_changes(): void
     {
         $this->asSuper();
         $user = User::factory()->create(['name' => 'Veli']);
-        Livewire::test(ManageUsers::class)->callAction(TestAction::make('edit')->table($user), ['name' => 'Veli Can', 'role' => Role::SuperAdmin->value])->assertHasNoFormErrors();
+        Livewire::test(ManageUsers::class)->callAction(TestAction::make('edit')->table($user), ['name' => 'Veli Can', 'role' => Role::SuperAdmin->value, 'own_password' => 'Deneme12345'])->assertHasNoFormErrors();
 
         $this->assertTrue($user->refresh()->isSuperAdmin());
         $this->assertEquals([['alan' => 'Ad', 'eski' => 'Veli', 'yeni' => 'Veli Can'], ['alan' => 'Yetki', 'eski' => 'Yönetici', 'yeni' => 'Süper yönetici']], ActivityLog::where('event', 'updated')->latest('id')->first()->changes);
@@ -59,7 +59,7 @@ class AdminsTest extends TestCase
     public function test_last_super_admin_cannot_disappear(): void
     {
         $super = $this->asSuper();
-        Livewire::test(ManageUsers::class)->callAction(TestAction::make('edit')->table($super), ['role' => Role::Admin->value]);
+        Livewire::test(ManageUsers::class)->callAction(TestAction::make('edit')->table($super), ['role' => Role::Admin->value, 'own_password' => 'Deneme12345']);
         $this->assertTrue($super->refresh()->isSuperAdmin());
 
         foreach ([fn () => $super->forceFill(['is_active' => false])->save(), fn () => $super->delete()] as $attempt) {

@@ -5,6 +5,7 @@ namespace App\Support;
 use App\Enums\NewsletterStatus;
 use App\Enums\TranslationStatus;
 use App\Filament\Pages\MailSettings;
+use App\Filament\Pages\Security;
 use App\Filament\Pages\SiteInfo;
 use App\Filament\Resources\Forms\FormResource;
 use App\Filament\Resources\Pages\PageResource;
@@ -40,6 +41,9 @@ class Health
         }
         if (app()->isProduction() && ! str_starts_with((string) config('app.url'), 'https://')) {
             $out[] = ['Site güvenli bağlantı (https) kullanmıyor', 'Giriş bilgileri şifresiz gidebilir. Siteyi kuran kişiye haber verin.'];
+        }
+        if ($user->isSuperAdmin() && $wrong = ShieldReport::alarm()) {
+            $out[] = ["Son 24 saatte {$wrong} hatalı panel girişi oldu", 'Biri şifre tahmin etmeye çalışıyor olabilir. Hiçbiri içeri giremedi; ayrıntısına bakın.', Security::getUrl()];
         }
         $fix = $user->isSuperAdmin() ? '“E-posta ayarları” ekranından girin.' : 'Süper yönetici “E-posta ayarları” ekranından girebilir.';
 

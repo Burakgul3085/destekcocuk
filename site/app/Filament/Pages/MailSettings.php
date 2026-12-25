@@ -2,6 +2,7 @@
 
 namespace App\Filament\Pages;
 
+use App\Filament\Support\OwnPassword;
 use App\Mail\SiteMail;
 use App\Models\MailAccount;
 use App\Support\Activity;
@@ -37,7 +38,7 @@ class MailSettings extends Page
 
     protected static string|UnitEnum|null $navigationGroup = 'Yönetim';
 
-    protected static ?int $navigationSort = 4;
+    protected static ?int $navigationSort = 5;
 
     protected static ?string $title = 'E-posta ayarları';
 
@@ -74,6 +75,7 @@ class MailSettings extends Page
                 Toggle::make('bulten.use_notice')->label('Bülten de bildirim hesabından gitsin')->live()->columnSpanFull(),
                 ...$this->fields('bulten'),
             ]),
+            OwnPassword::field(),
         ]);
     }
 

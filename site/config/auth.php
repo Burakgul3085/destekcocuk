@@ -41,6 +41,8 @@ return [
         'web' => [
             'driver' => 'session',
             'provider' => 'users',
+            // "Beni hatırla" en çok 30 gün sürer (dakika)
+            'remember' => 43200,
         ],
     ],
 

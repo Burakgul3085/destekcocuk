@@ -95,6 +95,8 @@ class AdminPanelProvider extends PanelProvider
                 Route::get('basvuru-dosyasi/{submission}/{field}', [PanelController::class, 'file'])->whereNumber('submission')->name('basvuru-dosyasi');
                 Route::get('bulten-onizleme/{newsletter}', [PanelController::class, 'newsletter'])->whereNumber('newsletter')->name('bulten-onizleme');
             })
-            ->authMiddleware([Authenticate::class, RequirePasswordChange::class]);
+            ->authMiddleware([Authenticate::class])
+            // Kalıcı: yalnız ekran açılırken değil, ekrandaki her düğmede de denetlenir
+            ->authMiddleware([RequirePasswordChange::class], isPersistent: true);
     }
 }

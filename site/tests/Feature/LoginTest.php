@@ -83,9 +83,9 @@ class LoginTest extends TestCase
         $this->get('/yonetim/gorseller')->assertRedirect('/yonetim/profile');
         $this->get('/yonetim/profile')->assertOk()->assertSee('yeni bir şifre belirleyin');
 
-        Livewire::test(EditProfile::class)->fillForm(['password' => 'YeniSifre2026', 'passwordConfirmation' => 'YeniSifre2026', 'currentPassword' => 'Deneme12345'])->call('save')->assertHasNoFormErrors();
+        Livewire::test(EditProfile::class)->fillForm(['password' => 'Lamba-Kayik-77', 'passwordConfirmation' => 'Lamba-Kayik-77', 'currentPassword' => 'Deneme12345'])->call('save')->assertHasNoFormErrors();
 
-        $this->assertTrue(Hash::check('YeniSifre2026', $user->refresh()->password));
+        $this->assertTrue(Hash::check('Lamba-Kayik-77', $user->refresh()->password));
         $this->assertFalse($user->must_change_password);
     }
 

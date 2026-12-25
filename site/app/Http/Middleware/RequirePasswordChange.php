@@ -11,7 +11,7 @@ class RequirePasswordChange
 {
     public function handle(Request $request, Closure $next): mixed
     {
-        if ($request->user()?->must_change_password && ! $request->routeIs('filament.*.auth.*', 'filament.*.multi-factor-authentication.*') && ! $request->is('livewire*')) {
+        if ($request->user()?->must_change_password && ! $request->routeIs('filament.*.auth.*', 'filament.*.multi-factor-authentication.*')) {
             return redirect()->to(Filament::getProfileUrl());
         }
 

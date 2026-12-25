@@ -28,10 +28,10 @@ class PanelGuideTest extends TestCase
         'Mesajlar ve bülten' => ['Gelen mesajlar', 'Yorumlar', 'Bülten'],
         'Raporlar' => ['Ziyaret raporu', 'Satın Al raporu'],
         'Site ayarları' => ['Site ve şirket bilgileri', 'İletişim bilgileri', 'Sosyal medya ve markalar', 'Menüler', 'Renkler ve yazı tipleri', 'Düğme ve başlık yazıları', 'Çeviriler', 'Formlar'],
-        'Yönetim' => ['Yöneticiler', 'Çöp kutusu', 'İşlem günlüğü', 'E-posta ayarları', 'Google ayarları', 'Taşınan adresler'],
+        'Yönetim' => ['Yöneticiler', 'Çöp kutusu', 'İşlem günlüğü', 'Güvenlik', 'E-posta ayarları', 'Google ayarları', 'Taşınan adresler'],
     ];
 
-    private const SUPER = ['Yöneticiler', 'İşlem günlüğü', 'E-posta ayarları'];
+    private const SUPER = ['Yöneticiler', 'İşlem günlüğü', 'Güvenlik', 'E-posta ayarları'];
 
     private function enter(bool $super = false): void
     {

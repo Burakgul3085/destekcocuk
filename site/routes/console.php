@@ -6,6 +6,7 @@ use App\Support\BlogImport;
 use App\Support\Health;
 use App\Support\Legal;
 use App\Support\Mailing;
+use App\Support\Shield;
 use App\Support\Texts;
 use App\Support\Translation\Translator;
 use App\Support\Trash;
@@ -25,7 +26,7 @@ Artisan::command('yasal:kur', function () {
 
 Artisan::command('cop:temizle', fn () => $this->info(Trash::prune().' kayıt kalıcı olarak silindi.'))->purpose('Süresi dolan çöp kutusu kayıtlarını siler');
 
-Artisan::command('veri:temizle', fn () => $this->info(FormSubmission::prune().' eski başvuru, '.Subscriber::prune().' onaylanmamış üyelik, '.Visits::prune().' eski ziyaret işareti silindi.'))->purpose('Saklama süresi dolan başvuruları ve onaylanmayan bülten üyeliklerini siler');
+Artisan::command('veri:temizle', fn () => $this->info(FormSubmission::prune().' eski başvuru, '.Subscriber::prune().' onaylanmamış üyelik, '.Visits::prune().' eski ziyaret işareti, '.Shield::prune().' eski saldırı sayımı silindi.'))->purpose('Saklama süresi dolan başvuruları ve onaylanmayan bülten üyeliklerini siler');
 Artisan::command('bulten:gonder', fn () => $this->info(Mailing::run().' bülten e-postası gönderildi.'))->purpose('Gönderilen bülteni sıradaki üyelere yollar');
 
 Artisan::command('blog:aktar {adresler* : Yazıların adresleri}', function (array $adresler) {

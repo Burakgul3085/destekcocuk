@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\Users;
 
 use App\Enums\Role;
+use App\Filament\Support\OwnPassword;
 use App\Models\User;
 use App\Support\Activity;
 use BackedEnum;
@@ -58,7 +59,8 @@ class UserResource extends Resource
             TextInput::make('password')->label(fn (string $operation) => $operation === 'create' ? 'Geçici şifre' : 'Yeni geçici şifre')
                 ->password()->revealable()->autocomplete('new-password')->rule(Password::default())->required(fn (string $operation) => $operation === 'create')
                 ->dehydrated(fn (?string $state) => filled($state))->columnSpanFull()
-                ->helperText(fn (string $operation) => ($operation === 'create' ? '' : 'Değiştirmek istemiyorsanız boş bırakın. ').'En az 10 karakter, harf ve rakam. Kişi ilk girişinde kendi şifresini belirler.'),
+                ->helperText(fn (string $operation) => ($operation === 'create' ? '' : 'Değiştirmek istemiyorsanız boş bırakın. ').'En az 12 karakter, harf ve rakam; ad, e-posta ve kolay tahmin edilen sözler olmaz. Kişi ilk girişinde kendi şifresini belirler.'),
+            OwnPassword::field(),
         ]);
     }
 
@@ -79,13 +81,13 @@ class UserResource extends Resource
                 ActionGroup::make([
                     Action::make('resetTwoFactor')->label('İki adımlı girişi sıfırla')->icon(Heroicon::OutlinedDevicePhoneMobile)
                         ->visible(fn (User $record) => filled($record->app_authentication_secret))->authorize('update')
-                        ->requiresConfirmation()->modalDescription('Kişi telefonunu kaybettiyse kullanın. Yeniden kurana kadar hesabı yalnız şifreyle korunur.')
+                        ->requiresConfirmation()->modalDescription('Kişi telefonunu kaybettiyse kullanın. Yeniden kurana kadar hesabı yalnız şifreyle korunur.')->schema([OwnPassword::field()])
                         ->action(function (User $record) {
                             $record->forceFill(['app_authentication_secret' => null, 'app_authentication_recovery_codes' => null, 'remember_token' => Str::random(60)])->save();
                             Activity::write('updated', "“{$record->name}” adlı yöneticinin iki adımlı girişini sıfırladı", $record);
                             Notification::make()->success()->title('İki adımlı giriş sıfırlandı')->send();
                         }),
-                    DeleteAction::make()->modalHeading(fn ($record) => '“'.$record->name.'” silinsin mi?')->modalDescription('Hesap çöp kutusuna taşınır, 30 gün içinde geri yüklenebilir.')
+                    DeleteAction::make()->modalHeading(fn ($record) => '“'.$record->name.'” silinsin mi?')->modalDescription('Hesap çöp kutusuna taşınır, 30 gün içinde geri yüklenebilir.')->schema([OwnPassword::field()])
                         ->using(fn (User $record) => self::guarded(fn () => $record->delete())),
                 ]),
             ]);

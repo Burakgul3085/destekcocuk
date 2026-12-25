@@ -133,7 +133,7 @@ class ActivityLogTest extends TestCase
         $super = $this->asSuper();
         $people = collect(['A', 'B', 'C'])->map(fn ($n) => Person::create(['name' => $n]));
         $logs = ActivityLog::where('subject_type', 'person')->orderBy('id')->get();
-        Livewire::test(ListActivityLogs::class)->selectTableRecords($logs->take(2)->pluck('id')->all())->callAction(TestAction::make('sil')->table()->bulk())->assertNotified('2 kayıt silindi');
+        Livewire::test(ListActivityLogs::class)->selectTableRecords($logs->take(2)->pluck('id')->all())->callAction(TestAction::make('sil')->table()->bulk(), ['own_password' => 'Deneme12345'])->assertNotified('2 kayıt silindi');
 
         $this->assertModelMissing($logs[0]);
         $this->assertModelMissing($logs[1]);
@@ -155,13 +155,13 @@ class ActivityLogTest extends TestCase
         Person::create(['name' => 'Yeni']);
         [$old, $new] = ActivityLog::where('subject_type', 'person')->orderBy('id')->get()->all();
 
-        Livewire::test(ListActivityLogs::class)->callAction('temizle', ['yas' => '365'])->assertNotified('Silinecek kayıt yok');
+        Livewire::test(ListActivityLogs::class)->callAction('temizle', ['yas' => '365', 'own_password' => 'Deneme12345'])->assertNotified('Silinecek kayıt yok');
         $this->assertModelExists($old);
         Livewire::test(ListActivityLogs::class)->callAction('temizle', ['yas' => 'uydurma'])->assertHasActionErrors(['yas']);
-        Livewire::test(ListActivityLogs::class)->callAction('temizle', ['yas' => '180'])->assertNotified('1 kayıt silindi');
+        Livewire::test(ListActivityLogs::class)->callAction('temizle', ['yas' => '180', 'own_password' => 'Deneme12345'])->assertNotified('1 kayıt silindi');
         $this->assertModelMissing($old);
         $this->assertModelExists($new);
-        Livewire::test(ListActivityLogs::class)->callAction('temizle', ['yas' => 'hepsi']);
+        Livewire::test(ListActivityLogs::class)->callAction('temizle', ['yas' => 'hepsi', 'own_password' => 'Deneme12345']);
         $this->assertSame([ActivityLog::CLEARED], ActivityLog::distinct()->pluck('event')->all());
     }
 

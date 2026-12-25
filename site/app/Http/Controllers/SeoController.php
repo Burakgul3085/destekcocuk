@@ -25,7 +25,7 @@ class SeoController extends Controller
         if (! Settings::get('seo.indexing')) {
             $lines[] = 'Disallow: /';
         } else {
-            foreach (['/yonetim', '/livewire', '/git/', '/en/git/', '/ara', '/en/search', '/sayac'] as $path) {
+            foreach (['/git/', '/en/git/', '/ara', '/en/search', '/sayac'] as $path) {
                 $lines[] = "Disallow: {$path}";
             }
             $lines[] = '';
