@@ -25,7 +25,7 @@ class Blocks
         $blocks = collect($blocks)->filter(fn ($b) => is_array($b) && isset($b['type']));
         $data = $blocks->pluck('data');
         $media = Media::findMany($data->pluck('media_id')->filter())->keyBy('id');
-        $books = Book::published()->with(Book::CARD)->findMany($data->pluck('books')->flatten()->filter()->unique())->keyBy('id');
+        $books = Book::published()->with(Book::CARD)->findMany($data->pluck('books')->flatten()->merge($data->pluck('parcalar')->flatten(1)->pluck('book_id'))->filter()->unique())->keyBy('id');
 
         $forms = Form::open()->findMany($data->pluck('form_id')->filter())->keyBy('id');
 
@@ -40,6 +40,7 @@ class Blocks
                 'alinti' => filled($text('soz')) ? ['tur' => 'alinti', 'soz' => $text('soz'), 'kim' => $d['kim'] ?? null, 'dil' => self::language($d['soz'] ?? null)] : null,
                 'form' => ($form = $forms[$d['form_id'] ?? 0] ?? null) ? ['tur' => 'form', 'form' => $form] : null,
                 'dugme' => ($link = Links::resolve($d['target'] ?? null, $d['url'] ?? null)) ? ['tur' => 'dugme', 'link' => $link, 'yazi' => $text('yazi') ?: $link['ad']] : null,
+                'kapakcik', 'adim', 'sayi', 'grup' => Showcase::present($block['type'], $d, $books),
                 default => null,
             };
         })->filter()->values();
@@ -114,6 +115,7 @@ class Blocks
         return trim(preg_replace('/\s+/u', ' ', collect($blocks)->map(fn ($b) => match ($b['type'] ?? null) {
             'metin' => html_entity_decode(strip_tags(str_replace('<', ' <', preg_replace($skip, '', self::text($b['data']['metin'] ?? null, $locale)))), ENT_QUOTES | ENT_HTML5),
             'alinti' => self::text($b['data']['soz'] ?? null, $locale),
+            'kapakcik', 'adim', 'sayi', 'grup' => Showcase::plain($b['data'] ?? [], $locale),
             default => '',
         })->join(' ')));
     }
@@ -135,7 +137,8 @@ class Blocks
         return self::$sanitizer->sanitize($html);
     }
 
-    private static function text(mixed $value, ?string $locale = null): string
+    /** İstenen dildeki yazı; girilmemişse Türkçesi */
+    public static function text(mixed $value, ?string $locale = null): string
     {
         $value = (array) $value;
         $chosen = $value[$locale ?? app()->getLocale()] ?? null;
@@ -144,7 +147,7 @@ class Blocks
     }
 
     /** Metnin gerçekte hangi dilde göründüğü: İngilizcesi girilmemişse tr */
-    private static function language(mixed $value): string
+    public static function language(mixed $value): string
     {
         return filled(strip_tags((string) (((array) $value)[app()->getLocale()] ?? ''))) ? app()->getLocale() : 'tr';
     }

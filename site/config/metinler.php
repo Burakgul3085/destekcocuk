@@ -424,5 +424,7 @@ return [
     'set.kazanc_not' => $m('Seriler ve setler', 'Kazanç rozetinin açıklaması', 'kitapları tek tek almaya göre', 'compared to buying the books one by one'),
     'set.incele' => $m('Seriler ve setler', 'Ana sayfadaki set düğmesi', 'Seti incele', 'See the set'),
     'set.aciklama' => $m('Seriler ve setler', 'Setler sayfası arama motoru açıklaması', 'Destek Çocuk kitap setleri.', 'Destek Çocuk book sets.'),
+    'tanitim.ac' => $m('Tanıtım sayfası', 'Kapakçığı açma (ekran okuyucu için)', 'Kapakçığı aç', 'Lift the flap'),
+    'tanitim.incele' => $m('Tanıtım sayfası', 'Kapakçığın altındaki kitap bağlantısı', 'Kitaba bak', 'See the book'),
     'set.bos' => $m('Seriler ve setler', 'Hiç set yokken', 'Setler yakında burada.', 'Sets are coming soon.'),
 ];

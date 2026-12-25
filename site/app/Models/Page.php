@@ -10,6 +10,7 @@ use App\Models\Concerns\Translates;
 use App\Models\Concerns\Trashable;
 use App\Support\Blocks;
 use App\Support\Legal;
+use App\Support\Showcase;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
@@ -82,14 +83,14 @@ class Page extends Model
 
     public static function activityFields(): array
     {
-        return ['seo' => 'Google görünüşü', 'title' => 'Başlık', 'description' => 'Arama motoru açıklaması', 'body' => 'İçerik', 'legal' => 'Görünüş', 'summary' => 'Kısaca kutusu', 'is_published' => 'Yayında', 'slug' => 'Adres'];
+        return ['seo' => 'Google görünüşü', 'title' => 'Başlık', 'description' => 'Arama motoru açıklaması', 'body' => 'İçerik', 'legal' => 'Görünüş', 'summary' => 'Kısaca kutusu / giriş yazısı', 'is_published' => 'Yayında', 'slug' => 'Adres'];
     }
 
     public function activityValue(string $field, mixed $value): mixed
     {
         return match ($field) {
             'body' => Blocks::plain((array) $value, 'tr'),
-            'legal' => Legal::LOOKS[$value][0] ?? 'Normal sayfa',
+            'legal' => $value === Showcase::LOOK ? 'Tanıtım sayfası' : Legal::LOOKS[$value][0] ?? 'Normal sayfa',
             default => $value,
         };
     }

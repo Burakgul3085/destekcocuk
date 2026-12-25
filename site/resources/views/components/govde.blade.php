@@ -18,6 +18,21 @@
             @case('form')
                 <x-form :form="$b['form']"/>
                 @break
+            @case('kapakcik')
+                <x-tanitim.kapakcik :b="$b" :no="$loop->index"/>
+                @break
+            @case('adim')
+                <x-tanitim.adim :b="$b"/>
+                @break
+            @case('sayi')
+                <x-tanitim.sayi :b="$b"/>
+                @break
+            @case('grup')
+                <x-tanitim.grup :b="$b"/>
+                @break
+            @case('dugmeler')
+                <p class="dugmeler">@foreach ($b['liste'] as $i => $d)<a @class(['dugme', 'koyu' => $i % 2]) href="{{ $d['link']['adres'] }}" @if ($d['link']['dis']) target="_blank" rel="noopener" @endif>{{ $d['yazi'] }}</a>@endforeach</p>
+                @break
             @case('dugme')
                 <p><a class="dugme" href="{{ $b['link']['adres'] }}" @if ($b['link']['dis']) target="_blank" rel="noopener" @endif>{{ $b['yazi'] }}</a></p>
                 @break

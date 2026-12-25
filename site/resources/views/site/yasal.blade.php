@@ -7,7 +7,7 @@
     $locale = app()->getLocale();
     $lang = fn (?array $value) => filled($value[$locale] ?? null) ? $locale : 'tr';
 @endphp
-<x-site :title="$page->label()" :description="$page->localized('description') ?: App\Support\Blocks::plain($page->body)" class="yasalsayfa" :index="! $draft" :seo="$page" :style="Theme::toneCss(Theme::tones(Theme::color($color)))">
+<x-site :title="$page->label()" :description="$page->localized('description') ?: App\Support\Showcase::summary($page)" class="yasalsayfa" :index="! $draft" :seo="$page" :style="Theme::toneCss(Theme::tones(Theme::color($color)))">
     @if ($draft)<p class="taslak">{{ t('blog.taslak') }}</p>@endif
     <article class="yasal">
         <header class="yasalbas">

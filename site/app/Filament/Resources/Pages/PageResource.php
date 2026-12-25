@@ -7,6 +7,7 @@ use App\Filament\Support\BodyBuilder;
 use App\Filament\Support\SeoFields;
 use App\Models\Page;
 use App\Support\Legal;
+use App\Support\Showcase;
 use App\Support\Translation\Translator;
 use BackedEnum;
 use Filament\Actions\Action;
@@ -55,13 +56,14 @@ class PageResource extends Resource
                 Toggle::make('is_published')->label('Sitede yayınla')->helperText('Yayınlayınca bağlantısını Menüler bölümünden ekleyin.')->inline(false),
                 Toggle::make('auto_translate')->label('İngilizcesi kendiliğinden hazırlansın')->helperText('Hakkımızda gibi sayfalarda açın. KVKK, çerez ve sözleşme gibi hukuki metinlerde kapalı kalsın.')->inline(false),
             ]),
-            Section::make('Yasal sayfa görünümü')->description('KVKK, gizlilik, çerez gibi metinler için: üstte çizim, “Kısaca” kutusu, başlıklardan kendiliğinden oluşan içindekiler listesi ve yazdırma düğmesi gelir.')->columns(2)->collapsible()->collapsed(fn (?Page $record) => ! $record?->legal)->schema([
-                Select::make('legal')->label('Görünüş')->options(array_map(fn (array $look) => "Yasal sayfa: {$look[0]}", Legal::LOOKS))->placeholder('Normal sayfa')->live()->columnSpanFull()
-                    ->helperText('Metinde köşeli ayraç içindeki yerler, örneğin [Şirket unvanı], sitede renkli görünür. Doldurunca ayraçları da silin.'),
-                Textarea::make('summary.tr')->label('Kısaca')->rows(5)->maxLength(900)->visible(fn (Get $get) => filled($get('legal')))->helperText('Her satır bir madde olur, en çok 8 satır. Boşsa kutu görünmez.'),
-                Textarea::make('summary.en')->label('Kısaca (İngilizce)')->rows(5)->maxLength(Translator::limit(900))->visible(fn (Get $get) => filled($get('legal')))->helperText('Boşsa İngilizce sitede Türkçesi görünür.'),
+            Section::make('Sayfanın görünüşü')->description('Tanıtım sayfası: üstte en yeni kitapların kapaklarıyla açılan bir kitap durur; kapakçıklar, adımlar, sayılar ve grup bölümleri kullanılabilir. Yasal sayfa: KVKK, gizlilik, çerez gibi metinler için çizim, “Kısaca” kutusu, içindekiler listesi ve yazdırma düğmesi gelir.')->columns(2)->collapsible()->collapsed(fn (?Page $record) => ! $record?->legal)->schema([
+                Select::make('legal')->label('Görünüş')->options([Showcase::LOOK => 'Tanıtım sayfası (Hakkımızda)'] + array_map(fn (array $look) => "Yasal sayfa: {$look[0]}", Legal::LOOKS))->placeholder('Normal sayfa')->live()->columnSpanFull()
+                    ->helperText('Yasal sayfalarda köşeli ayraç içindeki yerler, örneğin [Şirket unvanı], sitede renkli görünür. Doldurunca ayraçları da silin.'),
+                Textarea::make('summary.tr')->label(fn (Get $get) => $get('legal') === Showcase::LOOK ? 'Başlığın altındaki yazı' : 'Kısaca')->rows(5)->maxLength(900)->visible(fn (Get $get) => filled($get('legal')))
+                    ->helperText(fn (Get $get) => $get('legal') === Showcase::LOOK ? 'Bir iki cümle yeter. Boşsa yalnız başlık görünür.' : 'Her satır bir madde olur, en çok 8 satır. Boşsa kutu görünmez.'),
+                Textarea::make('summary.en')->label(fn (Get $get) => $get('legal') === Showcase::LOOK ? 'Başlığın altındaki yazı (İngilizce)' : 'Kısaca (İngilizce)')->rows(5)->maxLength(Translator::limit(900))->visible(fn (Get $get) => filled($get('legal')))->helperText('Boşsa İngilizce sitede Türkçesi görünür.'),
             ]),
-            BodyBuilder::make(),
+            BodyBuilder::make(showcase: true),
             SeoFields::make(false),
         ]);
     }
