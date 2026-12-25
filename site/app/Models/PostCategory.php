@@ -10,12 +10,12 @@ class PostCategory extends Model
 {
     use IsTaxonomy;
 
-    /** Ayraç ve şerit renkleri: hepsinin üstünde koyu yazı okunur */
+    /** Ayraç ve şerit renkleri: sıradaki yerine göre verilir ki yan yana iki kategori aynı renk olmasın; hepsinin üstünde koyu yazı okunur */
     private const TONES = ['#FF8F73', '#6CCAD6', '#BBA2EE', '#8ED39B', '#FFA3B8', '#FFD166'];
 
     public function tone(): string
     {
-        return self::TONES[($this->id - 1) % count(self::TONES)];
+        return self::TONES[max(0, $this->sort - 1) % count(self::TONES)];
     }
 
     public function posts(): HasMany

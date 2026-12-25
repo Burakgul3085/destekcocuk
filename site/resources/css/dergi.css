@@ -44,10 +44,10 @@
 
 /* enine kapak: yer varsa resim solda, başlık sağda; aradaki kenar tırtıklı kâğıt */
 .genis{container-type:inline-size}
-@container (max-width:559px){.genis .detiket~.dozet{display:none}}
+@container (max-width:559px){.genis .detiket~.dozet{display:none}.genis .dbaslik .detiket~:is(h2,h3){-webkit-line-clamp:5}}
 @container (min-width:560px){
   .genis .dkapak{grid-template:minmax(0,1fr)/minmax(0,1.32fr) minmax(0,1fr)}.genis .dbaslik{display:flex;flex-direction:column;justify-content:center;align-items:flex-start;padding:5.4rem 1.6rem 1.5rem 1.7rem}.genis .dbaslik>svg{display:none}
-  .genis .dbaslik::before{content:"";position:absolute;inset:0 calc(100% - 2px) 0 auto;width:15px;background:radial-gradient(circle at 100% 50%,var(--zd) 14px,#0000 15px) 0 0/15px 30px}.genis .dbaslik :is(h2,h3){-webkit-line-clamp:4;font-size:clamp(1.5rem,5.2cqw,2.5rem)}.genis .dozet p{-webkit-line-clamp:4}
+  .genis .dbaslik::before{content:"";position:absolute;inset:0 calc(100% - 2px) 0 auto;width:15px;background:radial-gradient(circle at 100% 50%,var(--zd) 14px,#0000 15px) 0 0/15px 30px}.genis .dbaslik :is(h2,h3){-webkit-line-clamp:4;font-size:clamp(1.5rem,5.2cqw,2.5rem)}.genis .dbaslik>:not(.dozet){flex:none}.genis .dozet{min-height:0}.genis .dozet p{-webkit-line-clamp:4}.genis .dbaslik .detiket~:is(h2,h3){font-size:clamp(1.3rem,3.9cqw,2.1rem);-webkit-line-clamp:5}.genis .detiket~.dozet p{-webkit-line-clamp:2}
 }
 
 /* tezgâhtaki en yeni yazı: üstüne gelince kapağı açılır */

@@ -287,4 +287,17 @@ class ContentTest extends TestCase
         Settings::save(['credit.show' => false], 'deneme');
         $this->get('/blog')->assertDontSee('Burak Gül')->assertDontSee('class="imza"', false);
     }
+
+    public function test_neighbouring_blog_categories_never_share_a_colour(): void
+    {
+        $first = PostCategory::create(['name' => ['tr' => 'Ebeveynlere', 'en' => null]]);
+        // Silinen kategoriler yüzünden numara atlasa da renk sıradaki yerden gelir
+        PostCategory::query()->whereKey($first->id)->update(['id' => $first->id + 5]);
+        $second = PostCategory::create(['name' => ['tr' => 'Çocuklara', 'en' => null]]);
+        PostCategory::query()->whereKey($second->id)->update(['id' => $first->id + 11]);
+
+        $tones = PostCategory::all()->map->tone();
+
+        $this->assertCount(2, $tones->unique());
+    }
 }
