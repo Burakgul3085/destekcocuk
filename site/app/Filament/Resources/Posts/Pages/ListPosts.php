@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Posts\Pages;
 
+use App\Filament\Resources\PostCategories\PostCategoryResource;
 use App\Filament\Resources\Posts\PostResource;
 use App\Support\BlogImport;
 use Filament\Actions\Action;
@@ -53,6 +54,7 @@ class ListPosts extends ListRecords
                         Notification::make()->danger()->title(count($errors).' adres aktarılamadı')->body(implode("\n", $errors))->persistent()->send();
                     }
                 }),
+            Action::make('categories')->label('Kategoriler')->icon(Heroicon::OutlinedTag)->color('gray')->url(PostCategoryResource::getUrl()),
             CreateAction::make()->label('Yazı ekle'),
         ];
     }

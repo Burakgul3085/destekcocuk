@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\Posts;
 
 use App\Filament\Resources\Books\BookResource;
+use App\Filament\Resources\PostCategories\PostCategoryResource;
 use App\Filament\Support\BodyBuilder;
 use App\Filament\Support\MediaPicker;
 use App\Filament\Support\SeoFields;
@@ -51,6 +52,12 @@ class PostResource extends Resource
     protected static ?string $navigationLabel = 'Blog yazıları';
 
     protected static ?string $slug = 'blog';
+
+    /** Kategoriler ekranındayken de menüde "Blog yazıları" seçili görünür */
+    public static function getNavigationItemActiveRoutePattern(): array
+    {
+        return [parent::getNavigationItemActiveRoutePattern(), PostCategoryResource::getNavigationItemActiveRoutePattern()];
+    }
 
     public static function form(Schema $schema): Schema
     {

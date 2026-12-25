@@ -4,27 +4,19 @@ namespace App\Filament\Resources\PostCategories;
 
 use App\Filament\Support\TaxonomyResource;
 use App\Models\PostCategory;
-use BackedEnum;
-use Filament\Support\Icons\Heroicon;
-use UnitEnum;
 
 class PostCategoryResource extends TaxonomyResource
 {
     protected static ?string $model = PostCategory::class;
 
-    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedTag;
-
-    protected static string|UnitEnum|null $navigationGroup = 'İçerik';
-
-    protected static ?int $navigationSort = 2;
+    /** Menüde ayrı yeri yok: Blog yazıları sayfasındaki "Kategoriler" düğmesiyle açılır */
+    protected static bool $shouldRegisterNavigation = false;
 
     protected static ?string $modelLabel = 'kategori';
 
     protected static ?string $pluralModelLabel = 'Blog kategorileri';
 
     protected static bool $hasTitleCaseModelLabel = false;
-
-    protected static ?string $navigationLabel = 'Blog kategorileri';
 
     protected static ?string $slug = 'blog-kategorileri';
 

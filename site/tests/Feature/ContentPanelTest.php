@@ -157,6 +157,20 @@ class ContentPanelTest extends TestCase
         $this->get('/yazarlar-cizerler/elif-ornek')->assertSee('Gölette büyüdü.')->assertSee('class="odaresim foto"', false);
     }
 
+    public function test_categories_open_from_the_blog_posts_screen(): void
+    {
+        $menu = fn (string $html) => strstr(strstr($html, 'fi-sidebar-nav'), '</nav>', true);
+        $posts = $this->get('/yonetim/blog')->assertOk()->getContent();
+        $this->assertStringContainsString('Blog yazıları', $menu($posts));
+        $this->assertStringNotContainsString('blog-kategorileri', $menu($posts), 'menüde ayrı yeri yok');
+        $this->assertStringContainsString('/yonetim/blog-kategorileri', str_replace($menu($posts), '', $posts), 'düğmesi sayfada');
+
+        $categories = $this->get('/yonetim/blog-kategorileri')->assertOk()->assertSee('Yazılara dön')->assertSee('Kategori ekle')->getContent();
+        preg_match_all('~<li[^>]*class="[^"]*fi-sidebar-item[^"]*fi-active[^"]*".*?</li>~s', $menu($categories), $active);
+        $this->assertCount(1, $active[0]);
+        $this->assertStringContainsString('Blog yazıları', $active[0][0]);
+    }
+
     public function test_categories_and_footer(): void
     {
         Livewire::test(ManagePostCategories::class)->callAction('create', ['name' => ['tr' => 'Duyurular', 'en' => 'News']])->assertHasNoFormErrors();
