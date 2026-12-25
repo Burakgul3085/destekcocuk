@@ -179,7 +179,7 @@ class SiteSearch
             ->reject(fn ($i) => $i['dis'])->unique('adres')
             ->map(fn ($i) => self::item('sayfa', $i['ad'], $i['adres'], $words[self::rel($i['adres'])] ?? [], ['ikon' => 'sayfa'], 3));
 
-        $pages = Page::published()->get()->map(fn (Page $page) => self::item('sayfa', $page->label(), lroute('pages.show', $page->slug), [$page->localized('description'), self::text($page->body)], [
+        $pages = Page::published()->get()->map(fn (Page $page) => self::item('sayfa', $page->label(), lroute('pages.show', $page->slug), [$page->localized('description'), Company::fill(self::text($page->body))], [
             'alt' => Str::limit((string) $page->localized('description'), 90), 'ikon' => 'sayfa',
         ], 2));
 

@@ -40,7 +40,7 @@ class Legal
         $toc = [];
         $blocks = $blocks->map(function (array $block) use (&$toc) {
             if ($block['tur'] === 'metin') {
-                $block['html'] = self::decorate($block['html'], $toc);
+                $block['html'] = self::decorate(Company::fill($block['html'], html: true), $toc);
             }
 
             return $block;
@@ -78,7 +78,7 @@ class Legal
     /** @return list<string> "Kısaca" kutusunun maddeleri */
     public static function summary(Page $page): array
     {
-        return collect(preg_split('/\R/u', $page->localized('summary')))->map(fn ($line) => trim(ltrim(trim($line), '-•*')))->filter()->take(8)->values()->all();
+        return collect(preg_split('/\R/u', Company::fill($page->localized('summary'))))->map(fn ($line) => trim(ltrim(trim($line), '-•*')))->filter()->take(8)->values()->all();
     }
 
     /** @return Collection<int, Page> Yayındaki yasal sayfalar */
@@ -87,11 +87,17 @@ class Legal
         return Page::published()->whereIn('legal', array_keys(self::LOOKS))->orderBy('id')->get(['id', 'title', 'slug', 'legal']);
     }
 
+    /** @return Collection<int, Page> Yayındaki yasal sayfalar, metinleriyle */
+    public static function live(): Collection
+    {
+        return Page::published()->whereIn('legal', array_keys(self::LOOKS))->orderBy('id')->get();
+    }
+
     /** @return array<string, int> Yayındaki yasal sayfalarda doldurulmamış yerler: başlık => kaç farklı yer (Türkçesinde) */
     public static function gaps(): array
     {
-        return Page::published()->whereIn('legal', array_keys(self::LOOKS))->orderBy('id')->get()->mapWithKeys(function (Page $page) {
-            preg_match_all(self::GAP, Blocks::plain($page->body, 'tr'), $m);
+        return self::live()->mapWithKeys(function (Page $page) {
+            preg_match_all(self::GAP, Company::fill(Blocks::plain($page->body, 'tr')), $m);
 
             return [$page->activityTitle() => count(array_unique($m[0]))];
         })->filter()->all();

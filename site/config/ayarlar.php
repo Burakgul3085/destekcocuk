@@ -13,6 +13,15 @@ return [
     'site.logo' => ['label' => 'Logo', 'default' => null, 'model' => Media::class],
     'site.favicon' => ['label' => 'Sekme simgesi', 'default' => null, 'model' => Media::class],
 
+    'company.name' => ['label' => 'Şirket unvanı', 'default' => null],
+    'company.mersis' => ['label' => 'MERSİS numarası', 'default' => null],
+    'company.address' => ['label' => 'Tebligat adresi', 'default' => null],
+    'company.kep' => ['label' => 'KEP adresi', 'default' => null],
+    'company.email' => ['label' => 'Kişisel veri başvuruları için e-posta', 'default' => null],
+    'company.host' => ['label' => 'Sunucu şirketi ve ülkesi', 'default' => ['tr' => null, 'en' => null]],
+    'company.mailer' => ['label' => 'E-posta hizmeti ve ülkesi', 'default' => ['tr' => null, 'en' => null]],
+    'company.retention' => ['label' => 'Kayıtların ve yedeklerin saklama süresi', 'default' => ['tr' => null, 'en' => null]],
+
     'footer.social' => ['label' => 'Sosyal medya', 'default' => []],
     'footer.brands' => ['label' => 'Grup markaları', 'default' => []],
     'credit.show' => ['label' => 'Yazılım künyesi', 'default' => true],
