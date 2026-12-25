@@ -14,11 +14,11 @@ class Menus
     /** Yan yana duran bağlantılar aynı simgeyi taşımasın */
     private const ICONS = ['sayfa:bulk' => 'kamyon', 'sayfa:contact' => 'telefon'];
 
-    /** @return list<array{ad: string, simge: string, adres: string, dis: bool, acik: bool}> */
+    /** @return list<array{ad: string, simge: string, baslik: string, adres: string, dis: bool, acik: bool}> */
     public static function items(string $place): array
     {
         $items = PageCache::remember("menu.{$place}.".app()->getLocale(), fn () => MenuItem::where('place', $place)->where('is_visible', true)->orderBy('sort')->orderBy('id')->get()
-            ->map(fn (MenuItem $item) => ($link = Links::resolve($item->target, $item->url)) ? ['ad' => $item->localized('label') ?: $link['ad'], 'simge' => self::ICONS[$item->target] ?? Links::icon($item->target)] + $link : null)->filter()->values()->all());
+            ->map(fn (MenuItem $item) => ($link = Links::resolve($item->target, $item->url)) ? ['ad' => $item->localized('label') ?: $link['ad'], 'simge' => self::ICONS[$item->target] ?? Links::icon($item->target), 'baslik' => $item->headingKey()] + $link : null)->filter()->values()->all());
 
         $here = '/'.trim(request()->path(), '/');
 

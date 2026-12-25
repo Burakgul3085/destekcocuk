@@ -7,6 +7,8 @@
     use App\Support\Settings;
     use App\Support\Theme;
     $menu = Menus::items('alt');
+    $groups = collect($menu)->groupBy('baslik')->sortKeysDesc(); // önce Yayınlar
+    $hours = App\Support\Hours::data();
     $address = $contact['adresler'][0] ?? null;
     $reach = $contact['telefonlar'] || $contact['epostalar'] || $contact['whatsapp'] || $address;
     $credit = Settings::get('credit.show') && filled(Settings::get('credit.name'));
@@ -35,18 +37,31 @@
             @if ($menu)
                 <nav class="altmenu altkart" aria-label="{{ t('menu.alt') }}">
                     <p class="altbaslik">{{ t('alt.kesfet') }}</p>
-                    <ul>@foreach ($menu as $item)<li><a href="{{ $item['adres'] }}" @if ($item['acik']) aria-current="page" @endif @if ($item['dis']) target="_blank" rel="noopener" @endif>{!! Icons::svg($item['simge']) !!}<span>{{ $item['ad'] }}</span></a></li>@endforeach</ul>
+                    <div @class(['altgruplar', 'tek' => $groups->count() < 2])>
+                        @foreach ($groups as $key => $items)
+                            <div>
+                                @if ($groups->count() > 1)<p class="altgrup" id="alt-{{ $key }}">{{ t("alt.{$key}") }}</p>@endif
+                                <ul @if ($groups->count() > 1) aria-labelledby="alt-{{ $key }}" @endif>@foreach ($items as $item)<li><a href="{{ $item['adres'] }}" @if ($item['acik']) aria-current="page" @endif @if ($item['dis']) target="_blank" rel="noopener" @endif>{!! Icons::svg('ileri') !!}<span>{{ $item['ad'] }}</span></a></li>@endforeach</ul>
+                            </div>
+                        @endforeach
+                    </div>
                 </nav>
             @endif
             @if ($reach)
                 <div class="altiletisim altkart">
                     <p class="altbaslik">{{ t('alt.iletisim') }}</p>
-                    <ul>
-                        @foreach ($contact['telefonlar'] as $p)<li><a href="{{ $p['adres'] }}">{!! Icons::svg('telefon') !!}<span>{{ $p['no'] }}</span></a></li>@endforeach
-                        @foreach ($contact['epostalar'] as $e)<li><a href="mailto:{{ $e['adres'] }}">{!! Icons::svg('eposta') !!}<span>{!! str_replace('@', '<wbr>@', e($e['adres'])) !!}</span></a></li>@endforeach
-                        @if ($contact['whatsapp'])<li><a href="{{ $contact['whatsapp'] }}" target="_blank" rel="noopener">{!! Icons::svg('whatsapp') !!}<span>WhatsApp</span></a></li>@endif
-                        @if ($address)<li><a href="{{ Contact::hasPage() ? lroute('contact').'#harita' : $address['harita'] }}" @unless (Contact::hasPage()) target="_blank" rel="noopener" @endunless>{!! Icons::svg('konum') !!}<span>{{ preg_replace('/\s*\R\s*/u', ', ', trim($address['adres'])) }}</span></a></li>@endif
+                    @foreach ($contact['telefonlar'] as $i => $p)<a @class(['alttel', 'ilk' => ! $i]) href="{{ $p['adres'] }}" aria-label="{{ $p['ad'] ?: t('iletisim.telefon') }}: {{ $p['no'] }}">@if ($p['ad'])<small>{{ $p['ad'] }}</small>@endif{{ $p['no'] }}</a>@endforeach
+                    <ul class="altbilgiler">
+                        @if ($contact['saatler'])<li>{!! Icons::svg('saat') !!}<div><span>{!! nl2br(e($contact['saatler'])) !!}</span>@if ($hours)<p class="durum" data-saat="{{ json_encode($hours) }}" data-acik="{{ t('iletisim.acik') }}" data-kapali="{{ t('iletisim.kapali') }}" data-kapanis="{{ t('iletisim.kapanis') }}" data-acilis="{{ t('iletisim.acilis') }}" data-bugun="{{ t('iletisim.bugun') }}" data-yarin="{{ t('iletisim.yarin') }}" hidden><span></span><i></i></p>@endif</div></li>@endif
+                        @foreach ($contact['epostalar'] as $e)<li>{!! Icons::svg('eposta') !!}<div><a href="mailto:{{ $e['adres'] }}">{!! str_replace('@', '<wbr>@', e($e['adres'])) !!}</a></div></li>@endforeach
+                        @if ($address)<li>{!! Icons::svg('konum') !!}<div><a href="{{ Contact::hasPage() ? lroute('contact').'#harita' : $address['harita'] }}" @unless (Contact::hasPage()) target="_blank" rel="noopener" @endunless>{{ preg_replace('/\s*\R\s*/u', ', ', trim($address['adres'])) }}</a><a class="altyol" href="{{ $address['yol'] }}" target="_blank" rel="noopener">{{ t('iletisim.yol') }}</a></div></li>@endif
                     </ul>
+                    @if (Contact::hasPage() || $contact['whatsapp'])
+                        <p class="altdugme">
+                            @if (Contact::hasPage())<a href="{{ lroute('contact') }}">{!! Icons::svg('eposta') !!}{{ t('alt.yaz') }}</a>@endif
+                            @if ($contact['whatsapp'])<a class="wp" href="{{ $contact['whatsapp'] }}" target="_blank" rel="noopener">{!! Icons::svg('whatsapp') !!}WhatsApp</a>@endif
+                        </p>
+                    @endif
                 </div>
             @endif
         </div>

@@ -270,6 +270,45 @@ class ContentTest extends TestCase
         $this->get('/en/blog')->assertSee('Back to top')->assertSee('Make the duck dive');
     }
 
+    public function test_footer_boxes_group_the_menu_and_show_full_contact_details(): void
+    {
+        $footer = fn (string $path = '/blog') => Str::between(html_entity_decode($this->get($path)->assertOk()->getContent()), '<div class="altust', '<div class="dipzemin"');
+        MenuItem::where('place', 'alt')->forceDelete();
+        $this->blogPost();
+        foreach (['sayfa:posts.index', 'sayfa:contact'] as $target) {
+            MenuItem::create(['place' => 'alt', 'target' => $target, 'is_visible' => true]);
+        }
+        $odd = MenuItem::create(['place' => 'alt', 'target' => 'adres', 'url' => 'https://ornek.com/katalog', 'label' => ['tr' => 'Katalog <b>', 'en' => 'Catalogue'], 'is_visible' => true]);
+        $this->assertSame(['yayin', 'kurumsal', 'kurumsal'], MenuItem::where('place', 'alt')->orderBy('sort')->get()->map->headingKey()->all());
+
+        Settings::save(['contact.phones' => [['no' => '0212 111 22 33', 'ad' => ['tr' => null, 'en' => null]]], 'contact.whatsapp' => '0545 111 22 33', 'contact.addresses' => [['adres' => 'Halkalı Cad., İstanbul', 'ad' => ['tr' => null, 'en' => null]]],
+            'contact.week' => [1 => ['acik' => true, 'ac' => '09:00', 'kapa' => '18:00']]], 'deneme');
+        $html = $footer();
+        $this->assertStringContainsString('Yayınlar', $html);
+        $this->assertStringContainsString('https://ornek.com/katalog', Str::after($html, 'Kurumsal'));
+        $this->assertStringNotContainsString('Katalog <b></span>', $this->get('/blog')->getContent());
+        foreach (['tel:+902121112233', 'https://wa.me/905451112233', 'data-saat=', '09.00 – 18.00', 'Yol tarifi al', 'Bize yazın', 'maps/dir/'] as $part) {
+            $this->assertStringContainsString($part, $html);
+        }
+        $this->assertStringContainsString('Publications', $en = $footer('/en/blog'));
+        $this->assertStringContainsString('Write to us', $en);
+
+        // panelden seçilen başlık geçerli; tek başlık kalınca başlık yazılmaz
+        $odd->update(['heading' => 'yayin']);
+        $this->assertStringContainsString('ornek.com/katalog', Str::before($footer(), 'id="alt-kurumsal"'));
+        MenuItem::where('place', 'alt')->update(['heading' => 'yayin']);
+        PageCache::flush();
+        $this->assertStringNotContainsString('class="altgrup"', $footer());
+
+        // girilmeyen bilgi yer kaplamaz
+        Settings::save(['contact.week' => [], 'contact.hours' => ['tr' => null, 'en' => null], 'contact.whatsapp' => null, 'contact.addresses' => []], 'deneme');
+        $html = $footer();
+        foreach (['data-saat', 'WhatsApp', 'Yol tarifi al'] as $part) {
+            $this->assertStringNotContainsString($part, $html);
+        }
+        $this->assertStringContainsString('tel:+902121112233', $html);
+    }
+
     public function test_footer_shows_contact_and_the_developer_credit_from_the_panel(): void
     {
         $html = $this->get('/')->assertOk()->getContent();

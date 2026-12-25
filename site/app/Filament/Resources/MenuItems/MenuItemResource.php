@@ -14,6 +14,7 @@ use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
 use Filament\Resources\Resource;
+use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
@@ -45,7 +46,9 @@ class MenuItemResource extends Resource
     {
         return $schema->columns(1)->components([
             Select::make('place')->label('Yeri')->options(MenuItem::PLACES)->required()->selectablePlaceholder(false)->default(fn ($livewire) => isset(MenuItem::PLACES[$livewire->activeTab ?? '']) ? $livewire->activeTab : 'ust')
-                ->helperText('En alt satır KVKK ve çerez gibi yasal metinler içindir.'),
+                ->live()->helperText('En alt satır KVKK ve çerez gibi yasal metinler içindir.'),
+            Select::make('heading')->label('Hangi başlığın altında?')->options(MenuItem::HEADINGS)->placeholder('Kendiliğinden')->visible(fn (Get $get) => $get('place') === 'alt')
+                ->helperText('Boş bırakırsanız kitap, seri, kişi ve yazılar Yayınlar’a, ötekiler Kurumsal’a girer.'),
             ...TargetField::make(),
             TextInput::make('label.tr')->label('Yazısı')->maxLength(40)->helperText('Boşsa gittiği yerin adı yazar.'),
             TextInput::make('label.en')->label('Yazısı (İngilizce)')->maxLength(Translator::limit(40)),

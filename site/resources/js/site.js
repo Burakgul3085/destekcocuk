@@ -1,6 +1,7 @@
 import { $, $$, motionOn, setMotion, json, duz } from './ortak.js';
 import './dip.js';
 import './yasal.js';
+import './saat.js';
 
 const kok = document.documentElement, metin = json('metin'); kok.classList.add('js'); kok.classList.toggle('hareketsiz', !motionOn());
 

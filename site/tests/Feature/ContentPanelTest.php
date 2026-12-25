@@ -87,6 +87,10 @@ class ContentPanelTest extends TestCase
         Livewire::test(ManageMenuItems::class)->callAction('create', ['place' => 'ust', 'target' => 'adres', 'url' => 'kotu'])->assertHasFormErrors(['url']);
         Livewire::test(ManageMenuItems::class)->callAction('create', ['place' => 'ust', 'target' => null])->assertHasFormErrors(['target']);
 
+        Livewire::test(ManageMenuItems::class)->callAction('create', ['place' => 'alt', 'heading' => 'yayin', 'target' => 'sayfa:contact', 'label' => ['tr' => 'Bize ulaşın', 'en' => null], 'is_visible' => true])->assertHasNoFormErrors();
+        $this->assertSame('yayin', MenuItem::where('place', 'alt')->latest('id')->first()->heading);
+        Livewire::test(ManageMenuItems::class)->callAction('create', ['place' => 'alt', 'heading' => 'uydurma', 'target' => 'sayfa:contact'])->assertHasFormErrors(['heading']);
+
         $item = MenuItem::where('place', 'ust')->where('target', 'sayfa:books.index')->sole();
         $screen->set('activeTab', 'ust')->callAction(TestAction::make('delete')->table($item));
         $this->assertSoftDeleted($item);
