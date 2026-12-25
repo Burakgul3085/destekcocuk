@@ -7,6 +7,8 @@ use App\Filament\Pages\Guide;
 use App\Filament\Resources\AgeGroups\AgeGroupResource;
 use App\Filament\Resources\Books\BookResource;
 use App\Filament\Resources\Genres\GenreResource;
+use App\Filament\Resources\Newsletters\NewsletterResource;
+use App\Filament\Resources\Subscribers\SubscriberResource;
 use App\Filament\Support\PanelGuide;
 use App\Filament\Support\PanelSearch;
 use App\Models\User;
@@ -23,7 +25,7 @@ class PanelGuideTest extends TestCase
     private const MENU = [
         'Kitaplar' => ['Kitaplar', 'Fiyat ve stok', 'Seriler', 'Setler', 'Yazarlar ve çizerler', 'Yaş grupları ve türler', 'Sayfa filigranı'],
         'Sayfalar ve blog' => ['Ana sayfa: üst sahne', 'Ana sayfa: bölümler', 'Blog yazıları', 'Diğer sayfalar', 'Görseller'],
-        'Mesajlar ve bülten' => ['Gelen mesajlar', 'Yorumlar', 'Bültenler', 'Bülten üyeleri'],
+        'Mesajlar ve bülten' => ['Gelen mesajlar', 'Yorumlar', 'Bülten'],
         'Raporlar' => ['Ziyaret raporu', 'Satın Al raporu'],
         'Site ayarları' => ['Site ve şirket bilgileri', 'İletişim bilgileri', 'Sosyal medya ve markalar', 'Menüler', 'Renkler ve yazı tipleri', 'Düğme ve başlık yazıları', 'Çeviriler', 'Formlar'],
         'Yönetim' => ['Yöneticiler', 'Çöp kutusu', 'İşlem günlüğü', 'E-posta ayarları', 'Google ayarları', 'Taşınan adresler'],
@@ -151,6 +153,17 @@ class PanelGuideTest extends TestCase
         }
         $this->assertFalse(GenreResource::shouldRegisterNavigation());
         $this->assertStringContainsString('turler', implode(' ', AgeGroupResource::getNavigationItemActiveRoutePattern()));
+    }
+
+    public function test_newsletters_and_members_share_one_menu_item(): void
+    {
+        $this->enter();
+        foreach ([NewsletterResource::class, SubscriberResource::class] as $resource) {
+            $this->get($resource::getUrl())->assertOk()->assertSee(NewsletterResource::getUrl())->assertSee(SubscriberResource::getUrl())->assertSee('Üyeler');
+        }
+        $this->assertStringContainsString('bulten-uyeleri', implode(' ', NewsletterResource::getNavigationItemActiveRoutePattern()));
+        $this->assertStringEndsWith('Bülten → Üyeler', PanelGuide::search('bülten üyeleri')->first()['yer']);
+        $this->assertStringEndsWith('→ Bülten', PanelGuide::search('bülten gönder')->first()['yer']);
     }
 
     public function test_edit_screens_have_no_list_explanation(): void

@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\Newsletters;
 
 use App\Enums\NewsletterStatus;
+use App\Filament\Resources\Subscribers\SubscriberResource;
 use App\Filament\Support\BodyBuilder;
 use App\Models\Newsletter;
 use App\Support\Mailing;
@@ -39,9 +40,15 @@ class NewsletterResource extends Resource
 
     protected static ?string $pluralModelLabel = 'bültenler';
 
-    protected static ?string $navigationLabel = 'Bültenler';
+    protected static ?string $navigationLabel = 'Bülten';
 
     protected static ?string $slug = 'bultenler';
+
+    /** Üyeler sekmesindeyken de menüde bu satır seçili görünür */
+    public static function getNavigationItemActiveRoutePattern(): array
+    {
+        return [parent::getNavigationItemActiveRoutePattern(), SubscriberResource::getNavigationItemActiveRoutePattern()];
+    }
 
     public static function form(Schema $schema): Schema
     {

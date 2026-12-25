@@ -25,7 +25,8 @@ class SubscriberResource extends Resource
 
     protected static string|UnitEnum|null $navigationGroup = 'Mesajlar ve bülten';
 
-    protected static ?int $navigationSort = 4;
+    /** Menüde ayrı yeri yok: "Bülten" ekranının ikinci sekmesi */
+    protected static bool $shouldRegisterNavigation = false;
 
     protected static bool $hasTitleCaseModelLabel = false;
 

@@ -133,6 +133,7 @@ class PanelGuide
             [SubmissionResource::class, 'Gelen mesajı okuyup cevaplamak', 'Mesajı açın, “Cevapla”ya basın.', null, 'mesaj cevap başvuru'],
             [CommentResource::class, 'Okur yorumunu onaylamak', '“Onay bekleyen” sekmesinde yorumun yanındaki “Onayla”ya basın.', null, 'yorum onay reddet'],
             [NewsletterResource::class, 'Bülten göndermek', 'Bülteni hazırlayın, kendinize deneme gönderin, sonra “Üyelere gönder”e basın.', fn () => NewsletterResource::getUrl('create'), 'e-posta mail'],
+            [SubscriberResource::class, 'Bülten üyelerini görmek ya da Excel’e almak', '“Üyeler” sekmesinde listelenir. Yeni kişi için “Üye davet et”e basın.', null, 'abone liste davet indir'],
 
             [VisitReportPage::class, 'Siteye kaç kişi girdiğini görmek', 'Üstten dönemi seçin; isterseniz Excel olarak indirin.', null, 'ziyaretçi istatistik excel'],
             [ClickReportPage::class, 'Hangi kitabın Satın Al’ına basıldığını görmek', 'Satış sayısı değil, Dükkan’a kaç kez gidildiğidir.', null, 'satış tıklama excel'],
@@ -226,26 +227,33 @@ class PanelGuide
         return $text || $url ? view('filament.ekran-aciklamasi', ['text' => $text, 'url' => $url]) : '';
     }
 
+    /** Menüde ayrı satırı olmayan ekranlar: [hangi ekranın içinde, oradaki adı] */
+    private const INSIDE = [
+        PostCategoryResource::class => [PostResource::class, 'Kategoriler'],
+        GenreResource::class => [AgeGroupResource::class, 'Türler'],
+        SubscriberResource::class => [NewsletterResource::class, 'Üyeler'],
+    ];
+
     public static function label(string $screen): string
     {
-        return $screen === GenreResource::class ? 'Türler' : ($screen === PostCategoryResource::class ? 'Blog kategorileri' : $screen::getNavigationLabel());
+        return match ($screen) {
+            PostCategoryResource::class => 'Blog kategorileri',
+            GenreResource::class => 'Türler',
+            default => $screen::getNavigationLabel(),
+        };
     }
 
     private static function group(string $screen): string
     {
-        return (string) ($screen === PostCategoryResource::class ? PostResource::getNavigationGroup() : $screen::getNavigationGroup());
+        return (string) (self::INSIDE[$screen][0] ?? $screen)::getNavigationGroup();
     }
 
     /** "Site ayarları → İletişim bilgileri" */
     private static function place(string $screen): string
     {
-        $parent = match ($screen) {
-            PostCategoryResource::class => PostResource::getNavigationLabel().' → ',
-            GenreResource::class => AgeGroupResource::getNavigationLabel().' → ',
-            default => '',
-        };
+        [$parent, $tab] = self::INSIDE[$screen] ?? [$screen, null];
 
-        return self::group($screen) === self::label($screen) ? self::label($screen) : self::group($screen).' → '.$parent.self::label($screen);
+        return collect([self::group($screen), self::label($parent), $tab])->filter()->unique()->join(' → ');
     }
 
     private static function allowed(string $screen): bool

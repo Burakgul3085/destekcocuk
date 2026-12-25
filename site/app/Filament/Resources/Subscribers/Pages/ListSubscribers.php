@@ -4,6 +4,7 @@ namespace App\Filament\Resources\Subscribers\Pages;
 
 use App\Enums\SubscriberStatus;
 use App\Filament\Resources\Subscribers\SubscriberResource;
+use App\Filament\Support\SharesScreen;
 use App\Http\Controllers\NewsletterController;
 use App\Models\Subscriber;
 use App\Support\Activity;
@@ -19,6 +20,8 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class ListSubscribers extends ListRecords
 {
+    use SharesScreen;
+
     protected static string $resource = SubscriberResource::class;
 
     protected function getHeaderActions(): array
@@ -48,7 +51,7 @@ class ListSubscribers extends ListRecords
     {
         $tab = fn (string $label, SubscriberStatus $s) => Tab::make($label)->badge(fn () => Subscriber::where('status', $s)->count() ?: null)->badgeColor($s->getColor())->modifyQueryUsing(fn ($query) => $query->where('status', $s));
 
-        return ['uye' => $tab('Üyeler', SubscriberStatus::Active), 'bekliyor' => $tab('Onay bekleyen', SubscriberStatus::Waiting), 'cikti' => $tab('Çıkanlar', SubscriberStatus::Left), 'hepsi' => Tab::make('Hepsi')];
+        return ['uye' => $tab('Onaylı', SubscriberStatus::Active), 'bekliyor' => $tab('Onay bekleyen', SubscriberStatus::Waiting), 'cikti' => $tab('Çıkanlar', SubscriberStatus::Left), 'hepsi' => Tab::make('Hepsi')];
     }
 
     /** Noktalı virgüllü CSV: Türkçe Excel çift tıklayınca sütunlara ayırır */

@@ -3,12 +3,12 @@
 namespace App\Filament\Resources\Genres\Pages;
 
 use App\Filament\Resources\Genres\GenreResource;
-use App\Filament\Support\AgesAndGenres;
 use App\Filament\Support\ManagePage;
+use App\Filament\Support\SharesScreen;
 
 class ManageGenres extends ManagePage
 {
-    use AgesAndGenres;
+    use SharesScreen;
 
     protected static string $resource = GenreResource::class;
 }
