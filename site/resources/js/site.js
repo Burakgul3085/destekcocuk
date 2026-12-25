@@ -69,7 +69,7 @@ kutu.addEventListener('keydown', (e) => { if (e.key === 'Escape') { e.preventDef
 
 /* ---- kaydırdıkça açılan yelpaze: --p 0'dan 1'e ---- */
 let cizim = false;
-function ilerle() { cizim = false; for (const e of $$('[data-ilerle]')) { const r = e.getBoundingClientRect(); e.style.setProperty('--p', motionOn() ? Math.min(1, Math.max(0, (innerHeight * 1.02 - r.top) / (innerHeight * .3 + r.height * .5))).toFixed(3) : 1); } }
+function ilerle() { cizim = false; const on = motionOn(), H = innerHeight, l = $$('[data-ilerle]').map((e) => { const r = e.getBoundingClientRect(); return [e, on ? Math.min(1, Math.max(0, (H * 1.02 - r.top) / (H * .3 + r.height * .5))).toFixed(3) : '1']; }); for (const [e, p] of l) if (e.eskiP !== p) { e.eskiP = p; e.style.setProperty('--p', p); } }
 const iste = () => { if (!cizim) { cizim = true; requestAnimationFrame(ilerle); } }; addEventListener('scroll', iste, { passive: true }); addEventListener('resize', iste); ilerle();
 
 /* ---- iletişim haritası: Google haritası yalnız ziyaretçi isteyince yüklenir; bir kez isteyen sonra hep görür ---- */

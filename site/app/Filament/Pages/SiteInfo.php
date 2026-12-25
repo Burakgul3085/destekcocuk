@@ -5,6 +5,7 @@ namespace App\Filament\Pages;
 use App\Filament\Support\MediaPicker;
 use App\Models\Page as SitePage;
 use App\Support\Company;
+use App\Support\Legal;
 use App\Support\PageCache;
 use App\Support\Settings;
 use BackedEnum;
@@ -68,7 +69,8 @@ class SiteInfo extends SettingsPage
     public function form(Schema $schema): Schema
     {
         // Metinde yeri kalmamışsa (elle yazılmış ya da silinmişse) kutu bunu söyler
-        $where = fn (string $key, string $hint = ''): string => trim($hint.(Company::pages($key)->isEmpty() ? ' Şu an hiçbir yasal sayfada '.Company::PLACES[$key][0].' yeri yok; buraya yazılan sitede görünmez.' : ''));
+        $legal = Legal::live();
+        $where = fn (string $key, string $hint = ''): string => trim($hint.(Company::pages($key, $legal)->isEmpty() ? ' Şu an hiçbir yasal sayfada '.Company::PLACES[$key][0].' yeri yok; buraya yazılan sitede görünmez.' : ''));
         $two = fn (string $key, string $label, string $example, string $english) => [
             TextInput::make("{$key}.tr")->label($label)->maxLength(200)->placeholder("Örnek: {$example}")->helperText(fn () => $where($key)),
             TextInput::make("{$key}.en")->label("{$label} (İngilizce)")->maxLength(200)->placeholder("Örnek: {$english}")->helperText('Boşsa Türkçesi görünür.'),

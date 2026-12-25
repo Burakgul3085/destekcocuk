@@ -120,7 +120,7 @@ class Book extends Model
 
     public function isLive(): bool
     {
-        return $this->is_published && ! $this->trashed() && $this->visibleEditions()->exists();
+        return $this->is_published && ! $this->trashed() && ($this->getAttributes()['visible_editions_exists'] ?? $this->visibleEditions()->exists());
     }
 
     /** Yayındaki bir serinin kaçıncı kitabı; bilinmiyorsa boş (series yüklenmiş olmalı) */

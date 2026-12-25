@@ -1,6 +1,7 @@
 // Seriler: büyük açık kitap. Yazılar sayfadaki HTML'dir; burada kitabın kendisi, çevrilen yaprak ve sağ sayfadan kalkan 3D kitaplar çizilir.
 // Dar ekranda kitap tek sayfa görünür, sırt sayfanın sol kenarındadır.
 import * as THREE from 'three';
+import { cizici, erken, hazirla } from './cizim.js';
 import gsap from 'gsap';
 import { $, $$ } from './ortak.js';
 import { dongu } from './kurulu.js';
@@ -11,7 +12,7 @@ const profil = (s) => -.17 * Math.exp(-s * 12) + .05 * Math.exp(-(((s - .2) / .1
 
 export async function createDefter(kok) {
   const tuval = $('canvas', kok), yapraklar = $$('.defteryaprak', kok), veri = yapraklar.map((y) => JSON.parse(y.dataset.seri)), kucuk = innerWidth < 760;
-  const renderer = new THREE.WebGLRenderer({ canvas: tuval, antialias: true, alpha: true, powerPreference: 'high-performance' }); renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap; renderer.shadowMap.autoUpdate = false;
+  const renderer = cizici({ canvas: tuval, antialias: true, alpha: true, powerPreference: 'high-performance' }); renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap; renderer.shadowMap.autoUpdate = false;
   const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(), gun = isiklar(scene, kucuk), K = await kitaplik(renderer), govde = new THREE.Group(); scene.add(govde);
   const masa = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.ShadowMaterial({ color: '#5A3A18', opacity: .2 })); masa.position.z = -.75; masa.receiveShadow = true; scene.add(masa);
   let secili = Math.max(0, yapraklar.findIndex((y) => y.classList.contains('secili'))), W = 1, H = 1, PW = 6, PH = 5, sx = 0, yu = 0, tek = false, oran = 0, kadr = null; const goz = { x: 0, y: 0 }, v3 = (x, y, z) => new THREE.Vector3(x, y, z);
@@ -88,7 +89,7 @@ export async function createDefter(kok) {
   const kaldir = async (i, gec = 0) => { const T = await takim(i); gsap.killTweensOf([T, ...T.kitaplar]); git(T, { u: 1, duration: .5, delay: gec, ease: 'power2.out' }); T.kitaplar.forEach((b, n) => git(b, { u: 1, duration: .95, delay: gec + .12 + n * .1, ease: 'back.out(1.5)' })); };
   const yatir = (i) => { const T = takimlar[i]?.hazir; if (!T) return; gsap.killTweensOf([T, ...T.kitaplar]); T.kitaplar.forEach((b) => { git(b, { u: 0, ust: 0, duration: .34, ease: 'power2.in' }); }); git(T, { u: 0, duration: .2, delay: .26 }); };
 
-  boyut(); await takim(secili); ciz(); renderer.compile(scene, camera); s.izle(); (window.requestIdleCallback ?? setTimeout)(() => veri.length > 1 && takim((secili + 1) % veri.length));
+  boyut(); await takim(secili); await hazirla(renderer, scene, camera); ciz(); s.izle(); (window.requestIdleCallback ?? setTimeout)(() => veri.length > 1 && takim((secili + 1) % veri.length));
   if (!matchMedia('(hover:none)').matches) { kok.addEventListener('pointermove', (e) => { const k = kok.getBoundingClientRect(); gsap.to(goz, { x: ((e.clientX - k.left) / k.width - .5) * 1.7, y: -((e.clientY - k.top) / k.height - .5) * .7, duration: .8, ease: 'power2.out', overwrite: true, onUpdate: s.boya }); }); kok.addEventListener('pointerleave', () => gsap.to(goz, { x: 0, y: 0, duration: 1, overwrite: true, onUpdate: s.boya })); }
   return {
     ac(on) { if (!on) { gsap.killTweensOf([goz, onY, ...takimlar.flatMap((t) => t?.hazir ? [t.hazir, ...t.hazir.kitaplar] : [])]); onY.visible = arkaY.visible = false; takimlar.forEach((t, i) => { if (!t?.hazir) return; t.hazir.u = i === secili ? 1 : 0; t.hazir.kitaplar.forEach((b) => { b.u = i === secili ? 1 : 0; b.ust = 0; }); }); } s.ac(on); },

@@ -1,13 +1,13 @@
 // Yazarlar ve çizerler: liste sayfasındaki hikâye ağacı ile kişi sayfasındaki çalışma odası. 3D sonradan gelir; gelmezse resimler kalır.
-import { $, $$, motionOn } from './ortak.js';
+import { $, $$, motionOn, sirayla, uc3 } from './ortak.js';
 
-const gl = (() => { try { return !!document.createElement('canvas').getContext('webgl2'); } catch { return false; } })(), sayfa = document.body;
+const sayfa = document.body;
 // Sahneyi sayfa yüklendikten sonra kurar; hareket düğmesiyle durur ve yeniden başlar
 function kurulu(kok, sinif, yap) {
   let sahne = null, yukleniyor = false;
   const kur = async () => {
-    const on = gl && motionOn(); sayfa.classList.toggle(sinif, !!sahne && on); sahne?.ac(on); if (sahne || yukleniyor || !on) return; yukleniyor = true;
-    try { await document.fonts.ready; sahne = await yap(); kok.sahne = sahne; sayfa.classList.toggle(sinif, motionOn()); sahne.ac(motionOn()); } catch (h) { console.error(h); sahne = null; sayfa.classList.remove(sinif); } finally { yukleniyor = false; }
+    const on = uc3() && motionOn(); sayfa.classList.toggle(sinif, !!sahne && on); sahne?.ac(on); if (sahne || yukleniyor || !on) return; yukleniyor = true;
+    try { await document.fonts.ready; sahne = await sirayla(kok, yap); kok.sahne = sahne; sayfa.classList.toggle(sinif, motionOn()); sahne.ac(motionOn()); } catch (h) { console.error(h); sahne = null; sayfa.classList.remove(sinif); } finally { yukleniyor = false; }
   };
   addEventListener('hareket', kur); if (document.readyState === 'complete') kur(); else addEventListener('load', kur, { once: true });
 }

@@ -28,6 +28,8 @@ Bilgisayardaki deneme sitesinde örnek kitaplar, örnek kişiler (Elif Örnek, C
 - `.env`: `APP_ENV=production`, `APP_DEBUG=false`, `LOG_LEVEL=warning`, `APP_URL=https://…`. Hata ayrıntıları açık kalırsa ya da adres https değilse panel ana ekranı uyarı gösterir.
 - `php artisan config:cache`, `route:cache`, `view:cache`; PHP'de OPcache açık, `expose_php=Off`.
 - Nginx: `/storage` altındaki dosyalara `Content-Security-Policy: default-src 'none'; img-src 'self'; style-src 'unsafe-inline'; sandbox` ve `X-Content-Type-Options: nosniff` başlığı.
+- Hız için Nginx: `http2 on`; `gzip on` (`text/css text/javascript application/javascript application/json image/svg+xml`, `gzip_vary on`; HTML'i de sıkıştırır). `/build/assets/` dosyalarının adı içerik değişince değişir: `Cache-Control: public, max-age=31536000, immutable`. `/storage/` ve `/gorsel/`: `public, max-age=604800`; `/storage/` için yukarıdaki güvenlik başlıklarıyla aynı `location` içine yazılır (alt konumdaki `add_header` üsttekileri siler).
+- `.env`: `PAGE_CACHE=true` (örnek dosyada hazır; bütün sayfa hazır durur, veritabanına gidilmez); yerelde kapalı.
 - Nginx: aynı adresten çok sık gelen isteklere sınır (sorgu ekli sayfalar önbelleği atlar).
 - Cloudflare gibi bir ara katman kullanılırsa güvenilir vekil (trusted proxies) ayarı.
 - `php artisan db:seed` site yazılarını ve yasal sayfaları açar; sonradan eksik kalan yasal sayfa için `php artisan yasal:kur` (var olan yazılara dokunmaz).

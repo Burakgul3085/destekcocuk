@@ -1,5 +1,5 @@
 // Kitap sayfası: baskı değiştirme, 3D inceleme, sayfa çevirme, ses
-import { $, $$, motionOn, json } from './ortak.js';
+import { $, $$, motionOn, json, uc3 } from './ortak.js';
 
 const { secili, baskilar, metin } = json('kitap-veri'), kutu = $('.inceleme'), tuval = $('.masa canvas'), kumanda = $('.kumanda'), stil = getComputedStyle(document.documentElement);
 let no = kutu.dataset.secili ?? secili, v = null, sira = 0, acik = false, ac = null, arkada = false; const b = () => baskilar[no], kucukEkran = innerWidth < 760, govde = document.body;
@@ -29,7 +29,7 @@ function duzKapak() {
 }
 
 /* ---- dosyası olmayan yüzler çizilir ---- */
-const resim = (src) => new Promise((ok, hata) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => hata(new Error(`Yüklenemedi: ${src}`)); i.src = src; });
+const resim = (src) => new Promise((ok, hata) => { const i = new Image(); i.onload = () => i.decode().catch(() => {}).then(() => ok(i)); i.onerror = () => hata(new Error(`Yüklenemedi: ${src}`)); i.src = src; });
 const tuvalYap = (w, h, renk, ciz) => { const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d'); x.fillStyle = renk; x.fillRect(0, 0, w, h); ciz?.(x); return c; };
 const font = (px, ad = '--baslik') => `800 ${px}px ${stil.getPropertyValue(ad)}`;
 function yaziSar(x, yazi, en, px) { x.font = font(px); const out = []; let s = ''; for (const k of yazi.split(/\s+/)) { const t = s ? `${s} ${k}` : k; if (x.measureText(t).width > en && s) { out.push(s); s = k; } else s = t; } out.push(s); return out; }
@@ -64,7 +64,7 @@ async function kur() {
     const boy = (x) => kucukEkran ? e[`${x}Kucuk`] : e[x], [on, arka, sirt] = await Promise.all([e.on ? resim(boy('on')) : c.kapak(), e.arka ? resim(boy('arka')) : c.arka(), e.sirt ? resim(e.sirt) : null]); if (n !== sira) return;
     const sayfalar = e.sayfalar.map((s) => kucukEkran ? s.k : s.b); if (sayfalar.length) { if (sayfalar.length % 2) sayfalar.push(c.icKapak()); sayfalar.push(c.son()); }
     v.build({ front: on, back: arka, spine: sirt, spineDraw: c.sirt, color: e.ton[4], endp: c.icKapak(), pages: sayfalar, ratio: e.oran, heightMm: e.boyMm, thickMm: e.kalinMm, pageCount: e.sayfa, binding: e.cilt });
-    arkada = false; arkaYaz(); kumanda.hidden = false;
+    await v.hazirla(); if (n !== sira) return; arkada = false; arkaYaz(); kumanda.hidden = false;
     // İlk açılışta 3D kitap, düz kapağın üstüne birebir oturur; göz geçişi değil kitabın eğilişini görür
     const ilk = !kutu.classList.contains('hazir'), eg = ilk ? v.giris($('.duz').firstElementChild.getBoundingClientRect(), govde.classList.contains('detay') ? .55 : 0) : null; kutu.classList.add('hazir'); kutu.dispatchEvent(new CustomEvent('hazir')); if (ilk) setTimeout(() => { eg(); ipucu(); }, motionOn() ? 240 : 0); else ipucu();
   } catch (h) { console.error(h); if (n === sira) { kutu.classList.remove('hazir'); kumanda.hidden = true; } } finally { if (n === sira) kutu.classList.remove('yukleniyor'); }
@@ -112,6 +112,5 @@ function duzOku() {
   k.addEventListener('click', () => { ciz(); a.focus({ preventScroll: true }); }); ciz(); duzOku.ciz = ciz; $$('[data-baski]').forEach((x) => x.addEventListener('click', () => setTimeout(ciz)));
 }
 
-const gl = tuval && (() => { try { return !!document.createElement('canvas').getContext('webgl2'); } catch { return false; } })();
-if (gl) import('./viewer.js').then(({ createViewer }) => { v = createViewer(tuval, { motion: motionOn(), small: kucukEkran, onChange: durum, onHint: () => ip.classList.add('gitti'), sound: ses }); window.__kitap = kutu.kitap = v; return kur(); }).catch((h) => { console.error(h); duzOku(); });
+if (tuval && uc3()) import('./viewer.js').then(({ createViewer }) => { v = createViewer(tuval, { motion: motionOn(), small: kucukEkran, onChange: durum, onHint: () => ip.classList.add('gitti'), sound: ses }); window.__kitap = kutu.kitap = v; return kur(); }).catch((h) => { console.error(h); duzOku(); });
 else { tuval?.remove(); duzOku(); }

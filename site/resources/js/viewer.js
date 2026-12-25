@@ -3,12 +3,13 @@
 import * as THREE from 'three';
 import gsap from 'gsap';
 import { Sheet, restCurve } from './sheet.js';
+import { cizici, erken, hazirla } from './cizim.js';
 
 const GLEN = 0.06, YAKIN = 2, UZAK = 4; // açık sayfanın çevresinde kaç yaprağın resmi yüklü durur
 
 export function createViewer(canvas, { motion = true, small = false, onChange = () => {}, onHint = () => {}, sound = () => {} }) {
   let W = 3, D = 4, B = 0.045, OV = 0.05, GUT = 0.42;
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true }); renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap;
+  const renderer = cizici({ canvas, antialias: true, alpha: true }); renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap;
   const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(24, 1, 1, 60);
   const hemi = new THREE.HemisphereLight('#fff', '#e8edf0', 2.35); scene.add(hemi); const key = new THREE.DirectionalLight('#fff6e6', 1.75); key.position.set(-2.6, 4.6, 11); key.castShadow = true; key.shadow.mapSize.setScalar(small ? 1024 : 2048);
   Object.assign(key.shadow.camera, { left: -5, right: 5, top: 5, bottom: -5, near: 1, far: 24 }); key.shadow.bias = -0.0005; key.shadow.normalBias = 0.015; scene.add(key);
@@ -55,7 +56,7 @@ export function createViewer(canvas, { motion = true, small = false, onChange = 
       const uzak = Math.abs((i >> 1) - st.page), mesh = bk.sheets[i >> 1][i % 2 ? 'back' : 'front'];
       if (uzak <= YAKIN && !bk.maps[i]) {
         bk.maps[i] = {}; const tak = (c) => { if (bk.dead || !bk.maps[i]) return; const t = bk.maps[i] = tex(c, W / D); mesh.material.map = t; dirty = true; };
-        if (typeof s !== 'string') return tak(s); const im = new Image(); im.onload = () => tak(im); im.onerror = () => { if (!bk.dead) bk.maps[i] = null; }; im.src = s;
+        if (typeof s !== 'string') return tak(s); const im = new Image(); im.src = s; im.decode().then(() => tak(im), () => { if (!bk.dead) bk.maps[i] = null; });
       } else if (uzak > UZAK && bk.maps[i]?.dispose) { mesh.material.map = bos; bk.maps[i].dispose(); bk.maps[i] = null; }
     });
   }
@@ -136,8 +137,9 @@ export function createViewer(canvas, { motion = true, small = false, onChange = 
   canvas.addEventListener('pointerup', end); canvas.addEventListener('pointercancel', end);
 
   const t0 = performance.now();
+  let sonKare = 0;
   function frame(now) {
-    requestAnimationFrame(frame); if (!visible || document.hidden || !book) return; ciz((now - t0) / 1000);
+    requestAnimationFrame(frame); if (!visible || document.hidden || !book || erken(now, sonKare)) return; sonKare = now; ciz((now - t0) / 1000);
   }
   function ciz(t) {
     if (!drag && Math.abs(vel) > .0005) { rot.y += vel; vel *= .93; dirty = true; }
@@ -147,7 +149,8 @@ export function createViewer(canvas, { motion = true, small = false, onChange = 
   }
   new IntersectionObserver((es) => { visible = es.at(-1).isIntersecting; dirty = true; }).observe(canvas); new ResizeObserver(resize).observe(canvas.parentElement); resize(); requestAnimationFrame(frame);
   return {
-    build, turn, setOpen, sayfaya,
+    /** İlk çizimden önce: programlar arka planda derlenir, resimler kare kare yüklenir */
+    hazirla: () => hazirla(renderer, scene, cam), build, turn, setOpen, sayfaya,
     /** Kitabı düz kapağın yerine oturtup hemen çizer; dönen işlev kitabı kendi duruşuna getirir. pay: yolda ne kadar fazladan dönüp sırtını göstereceği */
     giris(r, fazla = 0) {
       const c = canvas.getBoundingClientRect(); if (still || !book || !r.height || !c.height) { dirty = true; ciz(0); return () => {}; }

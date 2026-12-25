@@ -1,6 +1,7 @@
 // Ana sayfadaki seri bölümü: kitaplar kâğıt denize düşer, dalgalarda sallanır; ördek kitaptan kitaba zıplar.
 // Yerleşim sayfadaki listeden gelir: her kitap kendi <li>'sinin üstünde durur. Tıklama, klavye ve yana kaydırma tarayıcınındır.
 import * as THREE from 'three';
+import { cizici, erken, hazirla } from './cizim.js';
 import gsap from 'gsap';
 import { makeDuck } from './duck.js';
 import { $, $$ } from './ortak.js';
@@ -11,7 +12,7 @@ const rnd = (s) => () => { s = s * 16807 % 2147483647; return (s - 1) / 21474836
 export async function createYuzen(kok) {
   const canvas = $('canvas', kok), liste = $('.yuzenler', kok), ordekD = $('.yuzenordek', kok), ogeler = $$('li', liste), small = innerWidth < 760;
   const css = getComputedStyle(kok), ton = [0, 1, 2, 3, 4].map((i) => new THREE.Color(css.getPropertyValue(`--t${i}`).trim() || '#3DA5B8')), baslik = css.getPropertyValue('--baslik') || 'sans-serif';
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' }); renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap;
+  const renderer = cizici({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' }); renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap;
   const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(FOV, 1, 1, 60), uzak = YUK / 2 / Math.tan(FOV * Math.PI / 360);
   scene.add(new THREE.HemisphereLight('#ffffff', ton[1], 2.1)); const isik = new THREE.DirectionalLight('#fff3dc', 2.3); isik.position.set(-5, 9, 11); isik.castShadow = true; isik.shadow.mapSize.setScalar(small ? 1024 : 2048);
   Object.assign(isik.shadow.camera, { left: -14, right: 14, top: 9, bottom: -9, near: 1, far: 34 }); isik.shadow.bias = -0.0006; isik.shadow.normalBias = 0.03; isik.shadow.radius = 5; scene.add(isik);
@@ -103,7 +104,7 @@ export async function createYuzen(kok) {
   const v = new THREE.Vector3(), v2 = new THREE.Vector3(); let raf = 0, son = 0, t = 0, kare = 0, fps = [], kirp = 2, yon = 1, etkin = false, gorunuyor = false;
   const tepe = (b, o) => b.sal.localToWorld(o.set(0, b.r, -.01)); // kitabın üst kenarının ortası
   function adim(now) {
-    raf = requestAnimationFrame(adim); const gecen = son ? now - son : 16; son = now; const dt = Math.min(.04, gecen / 1000); t += dt; kare++;
+    raf = requestAnimationFrame(adim); if (erken(now, son)) return; const gecen = son ? now - son : 16; son = now; const dt = Math.min(.04, gecen / 1000); t += dt; kare++;
     if (basladi) { fps.push(gecen); if (fps.length > 90) { const m = [...fps].sort((a, b) => a - b)[45]; fps.length = 0; if (m > 25 && kalite > .75) { kalite -= .15; boyut(); } } }
     bak.x += (bak.hx - bak.x) * .05; bak.y += (bak.hy - bak.y) * .05; camera.position.set(bak.x * .7, .5 - bak.y * .35, uzak); camera.lookAt(0, 0, 0);
     for (const m of dalgalar) { const u = m.userData; m.position.x = ((t * u.hiz - liste.scrollLeft / ppu * (.2 + (m.position.z + 4) * .06)) % u.boy); m.position.y = u.y + Math.sin(t * .9 + u.faz) * .07; }
@@ -121,11 +122,11 @@ export async function createYuzen(kok) {
     }
     oynat(yildiz, dt); oynat(damla, dt); renderer.shadowMap.needsUpdate = kare % 2 === 0; renderer.render(scene, camera);
   }
-  renderer.shadowMap.autoUpdate = false;
+  renderer.shadowMap.autoUpdate = false; await hazirla(renderer, scene, camera);
   const isle = () => { const calis = etkin && gorunuyor && !document.hidden; if (calis && !raf) { son = 0; fps.length = 0; raf = requestAnimationFrame(adim); } else if (!calis && raf) { cancelAnimationFrame(raf); raf = 0; } };
   new IntersectionObserver((es) => { gorunuyor = es.at(-1).isIntersecting; isle(); }).observe(kok); document.addEventListener('visibilitychange', isle);
   new IntersectionObserver((e, io) => { if (e.some((q) => q.isIntersecting) && etkin) { io.disconnect(); basla(); } }, { threshold: .35 }).observe(liste);
-  kok.classList.add('uc'); boyut(); new ResizeObserver(boyut).observe(kok); document.fonts.ready.then(boyut); renderer.compile(scene, camera);
+  kok.classList.add('uc'); boyut(); new ResizeObserver(boyut).observe(kok); document.fonts.ready.then(boyut);
   return {
     ac: (on) => { etkin = on; kok.classList.toggle('uc', on); if (on) { boyut(); if (!basladi) { const r = liste.getBoundingClientRect(); if (r.top < innerHeight * .75 && r.bottom > innerHeight * .2) basla(); } } isle(); },
     durum: () => ({ basladi, acik, ordek: od.no, kitap: kitaplar.length, ucgen: renderer.info.render.triangles, cagri: renderer.info.render.calls, kalite }),

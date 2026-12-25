@@ -1,6 +1,7 @@
 // Ana sayfadaki toplu alım bölümü: seçilen kitaplar 3D kamyona atlar, kamyon okula gider.
 // Seçim, sayı ve düğmeler ana.js'in işidir; sahne yalnız çizer. Kamyonun ölçüleri "u" ile yazıldı (kamyonun boyu 6,3 u); u kaç piksel, boyut() karar verir.
 import * as THREE from 'three';
+import { cizici, erken, hazirla } from './cizim.js';
 import gsap from 'gsap';
 import { aletler, KASA, korna, makeArac, RENK, TEKER } from './arac.js';
 import { $ } from './ortak.js';
@@ -10,7 +11,7 @@ const OKUL = 26.5, ARKA = -3.1;
 
 export async function createKamyon(kok) {
   const yolD = $('.yolda b', kok), small = innerWidth < 760, stil = getComputedStyle(kok), zemin = new THREE.Color(getComputedStyle(kok.parentElement).getPropertyValue('--r').trim() || '#FFB99D'), baslik = stil.getPropertyValue('--baslik') || 'sans-serif';
-  const renderer = new THREE.WebGLRenderer({ canvas: $('canvas', kok), antialias: true, alpha: true, powerPreference: 'high-performance' }); renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap; renderer.shadowMap.autoUpdate = false;
+  const renderer = cizici({ canvas: $('canvas', kok), antialias: true, alpha: true, powerPreference: 'high-performance' }); renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap; renderer.shadowMap.autoUpdate = false;
   const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(FOV, 1, 1, 80); camera.position.set(0, 0, uzak); scene.add(new THREE.HemisphereLight('#ffffff', '#ffd9c4', 2.2));
   const isik = new THREE.DirectionalLight('#fff3dc', 2.1); isik.position.set(-6, 10, 12); isik.castShadow = true; isik.shadow.mapSize.setScalar(small ? 1024 : 2048); isik.shadow.bias = -.0007; isik.shadow.normalBias = .025; isik.shadow.radius = 5; scene.add(isik);
   const alet = await aletler(renderer, ['ordek', 'agac1', 'agac2', 'cam1', 'cali']), { mat, karis, ciz, blok, silindir, yaz, kalin, resim, kagit, resimD: [ordekR, ...agacR] } = alet;
@@ -98,7 +99,7 @@ export async function createKamyon(kok) {
   /* ---- döngü ---- */
   let raf = 0, son = 0, t = 0, kare = 0, fps = [], kirp = 2, onceki = -15, gorunuyor = false;
   function adimla(now) {
-    raf = requestAnimationFrame(adimla); const gecen = son ? now - son : 16, dt = Math.min(.04, gecen / 1000); son = now; t += dt; kare++; kirli--;
+    raf = requestAnimationFrame(adimla); if (erken(now, son)) return; const gecen = son ? now - son : 16, dt = Math.min(.04, gecen / 1000); son = now; t += dt; kare++; kirli--;
     fps.push(gecen); if (fps.length > 90) { const m = [...fps].sort((a, b) => a - b)[45]; fps.length = 0; if (m > 25 && kalite > .75) { kalite -= .15; boyut(); } }
     const T = yumusak(s.T), k = k0 * lerp(1, olcek, T), x = s.tx + s.gir, hiz = (x - onceki) / Math.max(dt, .001); onceki = x; const h = clamp(hiz / 9, -1, 1); s.hiz += (h - s.hiz) * .12;
     dunya.scale.setScalar(k); dunya.position.set(lerp(sA, sB, T) - s.tx * k, tabanY, 0); yay.v += (-yay.y * 190 - yay.v * 9) * dt; yay.y += yay.v * dt; const git = Math.min(1, Math.abs(s.hiz) * 2);
@@ -113,8 +114,8 @@ export async function createKamyon(kok) {
     renderer.shadowMap.needsUpdate = kare % 2 === 0 || kirli > 0; renderer.render(scene, camera);
   }
   const isle = () => { const calis = acik && gorunuyor && !document.hidden; if (calis && !raf) { son = 0; fps.length = 0; boya(); raf = requestAnimationFrame(adimla); } else if (!calis && raf) { cancelAnimationFrame(raf); raf = 0; } };
-  boyut(); new IntersectionObserver((es) => { gorunuyor = es.at(-1).isIntersecting; isle(); }).observe(kok); document.addEventListener('visibilitychange', isle); new ResizeObserver(boyut).observe(kok); document.fonts.ready.then(boyut);
-  let gorundu = false; new IntersectionObserver((e, io) => { if (e.some((q) => q.isIntersecting)) { io.disconnect(); gorundu = true; basla(); } }, { rootMargin: `0px 0px ${W > 1000 ? 220 : 0}px 0px`, threshold: .04 }).observe($('.yolda', kok)); renderer.compile(scene, camera);
+  boyut(); await hazirla(renderer, scene, camera); new IntersectionObserver((es) => { gorunuyor = es.at(-1).isIntersecting; isle(); }).observe(kok); document.addEventListener('visibilitychange', isle); new ResizeObserver(boyut).observe(kok); document.fonts.ready.then(boyut);
+  let gorundu = false; new IntersectionObserver((e, io) => { if (e.some((q) => q.isIntersecting)) { io.disconnect(); gorundu = true; basla(); } }, { rootMargin: `0px 0px ${W > 1000 ? 220 : 0}px 0px`, threshold: .04 }).observe($('.yolda', kok));
   return {
     kitap, gonder, geri, yuk: () => sek(.45), ac(on) { if (acik === on) return; acik = on; if (on) { boyut(); if (gorundu) basla(); } isle(); },
     durum: () => ({ hazir, basladi, acik, tx: +s.tx.toFixed(2), XT: +XT.toFixed(2), kapak: +s.kapak.toFixed(2), yuk: yuk().length, ucan, kalite, bitki: bitkiler.length, ucgen: renderer.info.render.triangles, cagri: renderer.info.render.calls }),

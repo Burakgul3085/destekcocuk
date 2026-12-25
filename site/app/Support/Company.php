@@ -37,10 +37,10 @@ class Company
         return $values ? strtr($text, $values) : $text;
     }
 
-    /** @return Collection<int, Page> Bu bilginin geçtiği yayındaki yasal sayfalar */
-    public static function pages(string $key): Collection
+    /** @return Collection<int, Page> Bu bilginin geçtiği yayındaki yasal sayfalar (sayfalar eldeyse $in ile verilir) */
+    public static function pages(string $key, ?Collection $in = null): Collection
     {
-        return Legal::live()->filter(fn (Page $page) => self::has($page, $key))->values();
+        return ($in ?? Legal::live())->filter(fn (Page $page) => self::has($page, $key))->values();
     }
 
     /** Yasal sayfalarda yeri olup da girilmemiş bilgi var mı? */

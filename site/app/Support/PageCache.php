@@ -15,12 +15,12 @@ class PageCache
 
     public static function version(): string
     {
-        return Cache::rememberForever(self::VERSION, fn () => bin2hex(random_bytes(8)));
+        return Cache::memo()->rememberForever(self::VERSION, fn () => bin2hex(random_bytes(8)));
     }
 
     public static function flush(): void
     {
-        Cache::forever(self::VERSION, bin2hex(random_bytes(8)));
+        Cache::memo()->forever(self::VERSION, bin2hex(random_bytes(8)));
     }
 
     /** Saniye: en çok bir gün; ileri tarihli blog yazısı varsa onun yayın anına kadar */
@@ -35,14 +35,14 @@ class PageCache
     public static function remember(string $key, callable $make, int $seconds = 86400): mixed
     {
         $version = self::version();
-        $saved = Cache::get($key);
+        $saved = Cache::memo()->get($key);
 
         if (is_array($saved) && ($saved['v'] ?? null) === $version) {
             return $saved['d'];
         }
 
         $data = $make();
-        Cache::put($key, ['v' => $version, 'd' => $data], min($seconds, self::lifetime()));
+        Cache::memo()->put($key, ['v' => $version, 'd' => $data], min($seconds, self::lifetime()));
 
         return $data;
     }

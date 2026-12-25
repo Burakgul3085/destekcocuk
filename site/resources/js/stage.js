@@ -3,6 +3,7 @@
 // Ne çizileceği panelden gelir (App\Support\Scene): veri.sayfalar[].parcalar kitabın üstünde, .cevre etrafında durur.
 // parça: u görselin adresi · r boy/en · x,z yeri · w genişliği · y yerden yüksekliği · stem çubuk · sway, drift, slide, bob, spin hareketleri · href gittiği sayfa
 import * as THREE from 'three';
+import { cizici, erken, hazirla, isit, onceDerle } from './cizim.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import gsap from 'gsap';
 import { makeDuck } from './duck.js';
@@ -14,10 +15,10 @@ const rnd = (s) => () => { s = s * 16807 % 2147483647; return (s - 1) / 21474836
 
 export async function createStage(canvas, { veri, motion = true, small = false, onLink = () => {}, duzen = null, oran = 0, engel = null } = {}) {
   const spreads = veri.sayfalar.map((s) => ({ ...s })), baslik = getComputedStyle(document.documentElement).getPropertyValue('--baslik') || 'sans-serif';
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+  const renderer = cizici({ canvas, antialias: true, powerPreference: 'high-performance' });
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap;
   const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(30, 1, 0.5, 160); scene.add(camera);
-  const pm = new THREE.PMREMGenerator(renderer), env = pm.fromScene(new RoomEnvironment(), 0.04).texture;
+  const pm = new THREE.PMREMGenerator(renderer), oda = new RoomEnvironment(), env = (await onceDerle(renderer, () => pm.fromScene(oda, 0.04))).texture;
 
   /* ---- resimler ---- */
   const bos = () => { const c = document.createElement('canvas'); c.width = c.height = 2; return new THREE.CanvasTexture(c); }; // yüklenemeyen görsel sahneyi durdurmaz
@@ -119,7 +120,7 @@ export async function createStage(canvas, { veri, motion = true, small = false, 
     }));
     const w = new THREE.Group(); w.visible = false; scene.add(w); const list = small && !duzen ? sp.cevre.filter((c, i) => c.href || i % 3 !== 2) : sp.cevre;
     w.userData.items = await Promise.all(list.map(async (D, i) => { const t = await doku(D), h = D.w * D.r, m = cut(t, D.w, h, D.flip, .03, D.z < -5 ? 1 : 2), hg = new THREE.Group(); m.castShadow = D.hava === undefined && D.z > -5; m.receiveShadow = false; if (parlak(D)) m.material = new THREE.MeshBasicMaterial({ map: t, alphaTest: .5, fog: false }); const step = D.hava === undefined && D.y === undefined ? [5.0, 6.5, 8, 9.5, 11, 12.5].filter((r, k) => (D.x / r) ** 2 + ((D.z - .1) / (3.75 + k * .95)) ** 2 > 1).length * .19 : 0; hg.position.set(D.x, step + (D.y || 0), D.z); hg.add(m); w.add(hg); hg.scale.setScalar(.001); const o = { ...D, i, hg, m, mesh: m, inner: m, tur: 'cevre', adim: step }; if (D.href || duzen) { m.userData.layer = o; m.userData.si = si; pickable.push(m); } return o; }));
-    for (const o of [g, w]) renderer.initTexture && o.traverse((q) => q.material?.map && renderer.initTexture(q.material.map));
+    if (renderer.userData.hazir) for (const o of [g, w]) await isit(renderer, scene, camera, o); // ilk sayfa bütün sahneyle birlikte hazırlanır
     groups[si] = g; around[si] = w;
   }
 
@@ -168,7 +169,7 @@ export async function createStage(canvas, { veri, motion = true, small = false, 
 
   /* ---- akış ---- */
   let cur = -1, target = 0, busy = false, still = !motion, dirty = true, visible = true, dead = false; const look = { x: 0, y: 0 }, ready = spreads.map(() => null);
-  ready[0] = buildSpread(0); paint(0, 0, 0); await ready[0]; const later = (async () => { for (let i = 1; i < spreads.length; i++) { ready[i] = buildSpread(i); await ready[i]; } })();
+  ready[0] = buildSpread(0); paint(0, 0, 0); await ready[0]; let acildi; const ilk = new Promise((r) => { acildi = r; }), later = (async () => { await ilk; for (let i = 1; i < spreads.length; i++) { ready[i] = buildSpread(i); await ready[i]; } })();
   function pop(i, fast) {
     const g = groups[i]; g.visible = true; around[i].visible = true; dallar[i].visible = true;
     for (const o of g.userData.layers) { gsap.killTweensOf(o.fold); if (still) { setFold(o, 0); continue; } tw(o.fold, { v: 0, duration: fast ? 0.35 : 1.05, delay: fast ? 0 : (o.z + 2) * 0.13 + (o.i % 3) * 0.05, ease: fast ? 'power2.out' : 'elastic.out(1,0.66)', onUpdate: () => setFold(o, o.fold.v) }); }
@@ -224,7 +225,7 @@ export async function createStage(canvas, { veri, motion = true, small = false, 
   const t0 = performance.now(); let blinkAt = 2, raf, fps = [], lastT = 0;
   function live(o, t, node, base) { const k = o.i * 1.7; if (o.sway) node.rotation.z = Math.sin(t * 1.1 + k) * o.sway; if (o.drift) base.position.x = o.x + Math.sin(t * .35 + k) * o.drift; if (o.slide) base.position.x = o.x + Math.sin(t * .8 + k) * o.slide; if (o.hava) base.position.x = o.x + Math.sin(t * .12 * o.hava + k) * 1.1; }
   function frame(now) {
-    raf = requestAnimationFrame(frame); if (!visible || document.hidden) { lastT = 0; return; } if (still && !dirty) return; dirty = false;
+    raf = requestAnimationFrame(frame); if (!oran && erken(now, lastT)) return; if (!visible || document.hidden) { lastT = 0; return; } if (still && !dirty) return; dirty = false;
     const t = (now - t0) / 1000; if (lastT) { fps.push(now - lastT); if (fps.length > 120) fps.shift(); } lastT = now;
     if (!still) {
       look.x += (gaze.x - look.x) * .045; look.y += (gaze.y - look.y) * .045; cam.yaw = Math.sin(t * .22) * .035;
@@ -239,7 +240,7 @@ export async function createStage(canvas, { veri, motion = true, small = false, 
     placeCam(); kare++; renderer.shadowMap.needsUpdate = still || busy || kare % 3 === 0; renderer.render(scene, camera);
     if (busy || cur < 0) fps.length = 0; else if (kare % 60 === 0 && fps.length >= 110) { const a = [...fps].sort((p, q) => p - q)[fps.length >> 1]; if (!oran && a > 24 && kalite > .75) { kalite -= .1; fps.length = 0; resize(); } }
   }
-  renderer.shadowMap.autoUpdate = false; const io = new IntersectionObserver((es) => { visible = es.at(-1).isIntersecting; dirty = true; }); io.observe(canvas); const ro = new ResizeObserver(resize); ro.observe(canvas.parentElement); resize(); placeCam(); renderer.compile(scene, camera); raf = requestAnimationFrame(frame);
+  renderer.shadowMap.autoUpdate = false; const io = new IntersectionObserver((es) => { visible = es.at(-1).isIntersecting; dirty = true; }); io.observe(canvas); const ro = new ResizeObserver(resize); ro.observe(canvas.parentElement); resize(); placeCam(); await hazirla(renderer, scene, camera); acildi(); raf = requestAnimationFrame(frame);
   return {
     open, goTo(i) { target = Math.max(0, Math.min(last, i)); if (cur >= 0) run(); }, get spread() { return cur; },
     setMotion(on) { still = !on; if (still && cur >= 0 && !busy) { groups[cur].userData.layers.forEach((o) => { gsap.killTweensOf(o.fold); setFold(o, 0); }); moveDuck(cur); } dirty = true; },

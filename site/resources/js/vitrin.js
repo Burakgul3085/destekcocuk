@@ -1,5 +1,6 @@
 // Kitapçı rafı: setlerin kitapları sırtları görünerek durur; sete gelince raftan çekilip kapaklarını gösterir. Yerler sayfadaki listeden gelir, tıklama ve klavye tarayıcınındır.
 import * as THREE from 'three';
+import { cizici, erken, hazirla } from './cizim.js';
 import gsap from 'gsap';
 import { $, $$ } from './ortak.js';
 import { PI, TUT, isiklar, kadraj, kitaplik, lerp, yumusak } from './takim-parca.js';
@@ -7,7 +8,7 @@ import { PI, TUT, isiklar, kadraj, kitaplik, lerp, yumusak } from './takim-parca
 const P = 100;
 export async function createVitrin(kok) {
   const tuval = $('canvas', kok), linkler = $$('.vset', kok), kucuk = innerWidth < 760, dokunma = matchMedia('(hover:none)').matches;
-  const renderer = new THREE.WebGLRenderer({ canvas: tuval, antialias: true, alpha: true, powerPreference: 'high-performance' }); renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap; renderer.shadowMap.autoUpdate = false;
+  const renderer = cizici({ canvas: tuval, antialias: true, alpha: true, powerPreference: 'high-performance' }); renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap; renderer.shadowMap.autoUpdate = false;
   const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(), gun = isiklar(scene, kucuk), K = await kitaplik(renderer), raflar = new THREE.Group(); scene.add(raflar);
   const duvar = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.ShadowMaterial({ color: '#6B3F12', opacity: .15 })); duvar.receiveShadow = true; scene.add(duvar); const rafM = K.ahsapMat(3, .5), onM = K.ahsapMat(3, .12, '#E9C795');
   let W = 1, H = 1, CH = 1, off = 0, kalite = 1, kirli = 3, derin = 2.6; const boya = () => { kirli = 3; };
@@ -67,12 +68,12 @@ export async function createVitrin(kok) {
 
   let raf = 0, son = 0, kare = 0, fps = [], acik = false, gorunur = false;
   function adimla(now) {
-    raf = requestAnimationFrame(adimla); const gecen = son ? now - son : 16; son = now; kendi(Math.min(.1, gecen / 1000)); if (kirli <= 0) { fps.length = 0; return; } kirli--; kare++;
+    raf = requestAnimationFrame(adimla); if (erken(now, son)) return; const gecen = son ? now - son : 16; son = now; kendi(Math.min(.1, gecen / 1000)); if (kirli <= 0) { fps.length = 0; return; } kirli--; kare++;
     fps.push(gecen); if (fps.length > 60) { const m = [...fps].sort((a, b) => a - b)[30]; fps.length = 0; if (m > 26 && kalite > .7) { kalite -= .15; boyut(); } }
     dur(); renderer.shadowMap.needsUpdate = true; renderer.render(scene, camera);
   }
   const isle = () => { const calis = acik && gorunur && !document.hidden; if (calis && !raf) { son = 0; bekle = 1.4; yerles(true); raf = requestAnimationFrame(adimla); } else if (!calis && raf) { cancelAnimationFrame(raf); raf = 0; } };
-  boyut(); dur(); renderer.compile(scene, camera); renderer.shadowMap.needsUpdate = true; renderer.render(scene, camera);
+  boyut(); dur(); await hazirla(renderer, scene, camera); renderer.shadowMap.needsUpdate = true; renderer.render(scene, camera);
   new IntersectionObserver((e) => { gorunur = e.at(-1).isIntersecting; isle(); }).observe(kok); document.addEventListener('visibilitychange', isle); new ResizeObserver(boyut).observe(kok); addEventListener('scroll', () => raf && yerles(), { passive: true }); document.fonts.ready.then(boyut);
   return { ac(on) { acik = on; if (!on) { gsap.killTweensOf(setler.flatMap((s) => s.kitaplar)); for (const s of setler) { s.hedef = 0; s.a.classList.remove('acik'); s.kitaplar.forEach((b) => { b.u = 0; }); } } isle(); }, sec: (i) => { elde = setler[i] ?? null; bekle = 1e9; sec(elde); }, durum: () => ({ acik: setler.map((s) => s.hedef || 0), kalite, ucgen: renderer.info.render.triangles, cizim: renderer.info.render.calls, kare, off, CH, H }) };
 }

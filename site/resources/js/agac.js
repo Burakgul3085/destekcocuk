@@ -1,6 +1,7 @@
 // Yazarlar ve çizerler sayfasındaki hikâye ağacı. Evlerin yeri sayfadaki listeden (.agacev .ev) gelir; 100 piksel = 1 birim.
 // Kamera paralel bakar: ağaç ne kadar uzarsa uzasın her ev aynı açıdan görünür. Tuval ekrandan biraz uzundur, sayfa kaydıkça yerini değiştirir.
 import * as THREE from 'three';
+import { cizici, erken, hazirla } from './cizim.js';
 import gsap from 'gsap';
 import { aletler } from './arac.js';
 import { EV, EV_EN, ISIMA, KOL, PEN, dalGeometrisi, evGeometrisi, kemer, kureCiz, kureYeri, rastgele, yaprakGeometrisi } from './agac-parca.js';
@@ -11,7 +12,7 @@ const P = 100, EGIM = .2, CE = Math.cos(EGIM), SE = Math.sin(EGIM), PI = Math.PI
 
 export async function createAgac(kok) {
   const tuval = $('canvas', kok), govdeD = $('.agacgovde', kok), basD = $('.agacbas', kok), linkler = $$('.agacev', kok), small = innerWidth < 760;
-  const renderer = new THREE.WebGLRenderer({ canvas: tuval, antialias: true, alpha: true, powerPreference: 'high-performance' }); renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap; renderer.shadowMap.autoUpdate = false;
+  const renderer = cizici({ canvas: tuval, antialias: true, alpha: true, powerPreference: 'high-performance' }); renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap; renderer.shadowMap.autoUpdate = false;
   const scene = new THREE.Scene(), camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 1, 80); camera.position.set(0, SE * 40, CE * 40); camera.lookAt(0, 0, 0);
   scene.add(new THREE.HemisphereLight('#dfe3ff', '#8f7fc0', 2)); const ay = new THREE.DirectionalLight('#fff0d6', 1.9); ay.castShadow = true; ay.shadow.mapSize.setScalar(small ? 1024 : 2048); ay.shadow.bias = -.0009; ay.shadow.normalBias = .03; ay.shadow.radius = 4; scene.add(ay, ay.target);
   const alet = await aletler(renderer, ['cicek', 'mantar']), { mat, yaz, doku, ciz, blok, kagit, resimD: [cicekR, mantarR] } = alet;
@@ -120,14 +121,14 @@ export async function createAgac(kok) {
   }
   const ciziyor = () => renderer.render(scene, camera);
   function adimla(now) {
-    raf = requestAnimationFrame(adimla); const gecen = son ? now - son : 16, dt = Math.min(.04, gecen / 1000); son = now; t += dt; kare++; kirli--; yerles();
+    raf = requestAnimationFrame(adimla); if (erken(now, son)) return; const gecen = son ? now - son : 16, dt = Math.min(.04, gecen / 1000); son = now; t += dt; kare++; kirli--; yerles();
     fps.push(gecen); if (fps.length > 90) { const m = [...fps].sort((a, b) => a - b)[45]; fps.length = 0; if (m > 25 && kalite > .7) { kalite -= .15; boyut(); } }
     sahne(dt); renderer.shadowMap.needsUpdate = kirli > 0 || kare % 6 === 0; ciziyor();
   }
   const isle = () => { const calis = acik && gorunur && !document.hidden; if (calis && !raf) { son = 0; fps.length = 0; boya(); raf = requestAnimationFrame(adimla); } else if (!calis && raf) { cancelAnimationFrame(raf); raf = 0; } };
   new IntersectionObserver((es) => { gorunur = es.at(-1).isIntersecting; isle(); }).observe(kok); document.addEventListener('visibilitychange', isle);
   let bekle = 0, eskiW = 0, eskiH = 0, eskiV = 0; const yeniden = () => { clearTimeout(bekle); bekle = setTimeout(() => { const r = kok.getBoundingClientRect(); if (Math.abs(r.width - eskiW) < 1 && Math.abs(r.height - eskiH) < 1 && Math.abs(innerHeight - eskiV) < 140) return; eskiW = r.width; eskiH = r.height; eskiV = innerHeight; kur(); renderer.shadowMap.needsUpdate = true; ciziyor(); }, 120); }; new ResizeObserver(yeniden).observe(kok); addEventListener('resize', yeniden);
-  { const r = kok.getBoundingClientRect(); eskiW = r.width; eskiH = r.height; eskiV = innerHeight; } kur(); sahne(0); renderer.compile(scene, camera); renderer.shadowMap.needsUpdate = true; ciziyor();
+  { const r = kok.getBoundingClientRect(); eskiW = r.width; eskiH = r.height; eskiV = innerHeight; } kur(); sahne(0); await hazirla(renderer, scene, camera); renderer.shadowMap.needsUpdate = true; ciziyor();
 
   return {
     ac(on) { if (acik === on) return; acik = on; if (on) yerles(true); isle(); },

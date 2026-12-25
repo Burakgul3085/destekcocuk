@@ -12,14 +12,19 @@ function cone(px, py, pz, ax, ay, az, bx, by, bz, r1, r2) {
 }
 
 // Surface nets: f < 0 içeride
-function mesh(f, min, max, step) {
+const yapilan = new Map();
+/** Aynı parça bir sayfada bir kez hesaplanır; birkaç sahnedeki ördekler onu paylaşır */
+function mesh(f, min, max, step) { const y = yapilan.get(f) ?? new Map(); yapilan.set(f, y); if (!y.has(step)) y.set(step, yuzey(f, min, max, step)); return y.get(step); }
+function yuzey(f, min, max, step) {
   const n = [0, 1, 2].map((i) => Math.ceil((max[i] - min[i]) / step) + 1), [nx, ny, nz] = n;
   const v = new Float32Array(nx * ny * nz), id = (i, j, k) => i + nx * (j + ny * k);
   for (let k = 0; k < nz; k++) for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) v[id(i, j, k)] = f(min[0] + i * step, min[1] + j * step, min[2] + k * step);
   const cell = new Int32Array(v.length).fill(-1), pos = [], idx = [];
   const corners = []; for (let c = 0; c < 8; c++) corners.push([c & 1, (c >> 1) & 1, c >> 2]);
-  const edges = []; for (let a = 0; a < 8; a++) for (let b = a + 1; b < 8; b++) if ([1, 2, 4].includes(a ^ b)) edges.push([a, b]);
+  const yan = corners.map(([a, b, c]) => id(a, b, c)), edges = []; for (let a = 0; a < 8; a++) for (let b = a + 1; b < 8; b++) if ([1, 2, 4].includes(a ^ b)) edges.push([a, b]);
   for (let k = 0; k < nz - 1; k++) for (let j = 0; j < ny - 1; j++) for (let i = 0; i < nx - 1; i++) {
+    // Köşelerin hepsi içeride ya da hepsi dışarıdaysa burada yüzey yoktur
+    const o = id(i, j, k); let ic = 0; for (let c = 0; c < 8; c++) if (v[o + yan[c]] < 0) ic++; if (ic === 0 || ic === 8) continue;
     const g = corners.map(([a, b, c]) => v[id(i + a, j + b, k + c)]); let s = [0, 0, 0], m = 0;
     for (const [a, b] of edges) if ((g[a] < 0) !== (g[b] < 0)) { const t = g[a] / (g[a] - g[b]); for (let q = 0; q < 3; q++) s[q] += corners[a][q] + (corners[b][q] - corners[a][q]) * t; m++; }
     if (m) { cell[id(i, j, k)] = pos.length / 3; pos.push(min[0] + (i + s[0] / m) * step, min[1] + (j + s[1] / m) * step, min[2] + (k + s[2] / m) * step); }

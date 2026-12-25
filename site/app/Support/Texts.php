@@ -18,7 +18,7 @@ class Texts
     public static function get(string $key, ?string $locale = null): string
     {
         $locale ??= app()->getLocale();
-        $saved = Cache::rememberForever(self::CACHE, fn () => DB::table('ui_texts')->get(['key', 'tr', 'en'])->mapWithKeys(fn ($r) => [$r->key => ['tr' => $r->tr, 'en' => $r->en]])->all());
+        $saved = Cache::memo()->rememberForever(self::CACHE, fn () => DB::table('ui_texts')->get(['key', 'tr', 'en'])->mapWithKeys(fn ($r) => [$r->key => ['tr' => $r->tr, 'en' => $r->en]])->all());
         $default = self::definition($key) ?? [];
 
         // Sıra: panelden girilen → varsayılan → Türkçesi
@@ -37,6 +37,6 @@ class Texts
 
     public static function forget(): void
     {
-        Cache::forget(self::CACHE);
+        Cache::memo()->forget(self::CACHE);
     }
 }

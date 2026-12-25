@@ -2,6 +2,7 @@
 // Yerleşim sayfadaki listeden gelir: oda .oda düğmesinin, kapı .evkapi kutusunun üstünde durur. Tıklama, klavye ve balon ana.js'in işidir;
 // sahne yalnız kök öğedeki "oda" olayını dinler. 100 piksel = 1 birim.
 import * as THREE from 'three';
+import { cizici, erken, hazirla } from './cizim.js';
 import gsap from 'gsap';
 import { makeDuck } from './duck.js';
 import { $, $$ } from './ortak.js';
@@ -18,7 +19,7 @@ const DUVAR = ['#FFE09A', '#FFC9B5', '#BFE6CF', '#D3CCF2', '#FFD79C', '#BFE1EE']
 
 export async function createEv(kok, { motion = true } = {}) {
   const govde = $('.evgovde', kok), kapiD = $('.evkapi', kok), ogeler = $$('.odalar>li', kok), small = innerWidth < 760;
-  const renderer = new THREE.WebGLRenderer({ canvas: $('canvas', kok), antialias: true, alpha: true, powerPreference: 'high-performance' }); renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap; renderer.shadowMap.autoUpdate = false;
+  const renderer = cizici({ canvas: $('canvas', kok), antialias: true, alpha: true, powerPreference: 'high-performance' }); renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap; renderer.shadowMap.autoUpdate = false;
   const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(20, 1, 5, 60); scene.add(new THREE.HemisphereLight('#ffffff', '#c9c4ff', 2.1));
   const ay = new THREE.DirectionalLight('#fff1d8', 1.7); ay.position.set(6, 9, 14); ay.castShadow = true; ay.shadow.mapSize.setScalar(small ? 1024 : 2048); ay.shadow.bias = -.0008; ay.shadow.normalBias = .03; ay.shadow.radius = 5; scene.add(ay);
   let still = !motion, kirli = 3, golge = 3; const boya = () => { kirli = 3; golge = 3; };
@@ -157,11 +158,11 @@ export async function createEv(kok, { motion = true } = {}) {
     if (golge > 0 || kare % 12 === 0) { renderer.shadowMap.needsUpdate = true; golge--; } renderer.render(scene, camera);
   }
   function adimla(now) {
-    raf = requestAnimationFrame(adimla); const gecen = sonra ? now - sonra : 16; sonra = now; if (still && kirli <= 0) return; kirli--; const dt = still ? 0 : Math.min(.04, gecen / 1000); t += dt; kare++;
+    raf = requestAnimationFrame(adimla); if (erken(now, sonra)) return; const gecen = sonra ? now - sonra : 16; sonra = now; if (still && kirli <= 0) return; kirli--; const dt = still ? 0 : Math.min(.04, gecen / 1000); t += dt; kare++;
     if (!still) { fps.push(gecen); if (fps.length > 90) { const m = [...fps].sort((a, b) => a - b)[45]; fps.length = 0; if (m > 25 && kalite > .7) { kalite -= .15; kur(); } } } ciz_(dt);
   }
   const isle = () => { const calis = gorunuyor && !document.hidden; if (calis && !raf) { sonra = 0; fps.length = 0; boya(); raf = requestAnimationFrame(adimla); } else if (!calis && raf) { cancelAnimationFrame(raf); raf = 0; } };
-  kok.classList.add('uc'); kur(); { const s = still; still = true; odalar.forEach((o) => o.li.classList.contains('yandi') && oda(o, true)); still = s; } new IntersectionObserver((es) => { gorunuyor = es.at(-1).isIntersecting; isle(); }).observe(kok); document.addEventListener('visibilitychange', isle);
+  kok.classList.add('uc'); kur(); kok.classList.remove('uc'); await hazirla(renderer, scene, camera); kok.classList.add('uc'); kur(); { const s = still; still = true; odalar.forEach((o) => o.li.classList.contains('yandi') && oda(o, true)); still = s; } new IntersectionObserver((es) => { gorunuyor = es.at(-1).isIntersecting; isle(); }).observe(kok); document.addEventListener('visibilitychange', isle);
   let en = 0, boy = 0; new ResizeObserver(() => { const r = kok.getBoundingClientRect(); if (Math.abs(r.width - en) > .5 || Math.abs(r.height - boy) > .5) { en = r.width; boy = r.height; kur(); } }).observe(kok); document.fonts.ready.then(kur);
   return {
     setMotion(on) { still = !on; if (still) { gsap.killTweensOf(kd); up.forEach((p) => { p.o = 0; }); ucan.visible = false; odalar.forEach((o) => { gsap.killTweensOf(o); Object.assign(o, { L: +o.uyandi, el: +o.uyandi, zip: 0, salla: 0, one: 0 }); if (o.yuzM) o.yuzM.map = o.uyandi ? o.yuz.uyanik : o.yuz.uyku; }); kd.a = kd.o = +bitti; } boya(); },

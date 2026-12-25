@@ -1,6 +1,7 @@
 // Kişi sayfası: ağaç evin içi. Masada mesleğin eşyaları durur: daktilo kişinin sözünü yazar, sehpadaki resim kitabının kapağına dönüşür, küre iki dilde söz söyler.
 // Eşyaların üstünde sayfanın gerçek düğmeleri (.odadugme) durur; klavyeyle de çalışır.
 import * as THREE from 'three';
+import { cizici, erken, hazirla } from './cizim.js';
 import gsap from 'gsap';
 import { aletler } from './arac.js';
 import { ISIMA, KALEM, KOL, Yigin, kalem, kalip, kemer, kureCiz, yaprakGeometrisi } from './agac-parca.js';
@@ -10,7 +11,7 @@ const FOV = 28, EN = 8.4, BOY = 6.72, PI = Math.PI, lerp = THREE.MathUtils.lerp,
 
 export async function createOda(kok, veri, { tuval = $('canvas', kok), olcu = null } = {}) {
   const { roller, sakin, foto, yazi, kitaplar } = veri, var_ = (r) => roller.includes(r), baslik = getComputedStyle(document.documentElement).getPropertyValue('--baslik') || 'sans-serif';
-  const renderer = new THREE.WebGLRenderer({ canvas: tuval, antialias: true, alpha: true, powerPreference: 'high-performance', preserveDrawingBuffer: !!olcu }); renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap; renderer.shadowMap.autoUpdate = false;
+  const renderer = cizici({ canvas: tuval, antialias: true, alpha: true, powerPreference: 'high-performance', preserveDrawingBuffer: !!olcu }); renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap; renderer.shadowMap.autoUpdate = false;
   let raf = 0, kirli = 3; const boya = () => { kirli = 3; if (!raf) ciziyor(); }, scene = new THREE.Scene(), uzak = BOY / 2 / Math.tan(FOV * PI / 360), camera = new THREE.PerspectiveCamera(FOV, EN / BOY, 1, 40);
   const gok = new THREE.HemisphereLight('#fff4e0', '#c9986f', 1.75), gun = new THREE.DirectionalLight('#fff3df', 1.35); gun.position.set(-3.4, 6.2, 8); gun.castShadow = true; gun.shadow.mapSize.setScalar(innerWidth < 760 ? 1024 : 2048); Object.assign(gun.shadow.camera, { left: -5, right: 5, top: 5, bottom: -4, near: 1, far: 20 }); gun.shadow.bias = -.0008; gun.shadow.normalBias = .02; gun.shadow.radius = 5; const lambaI = new THREE.PointLight('#FFC765', 9, 7, 1.4); lambaI.position.set(0, 3.55, -1); scene.add(gok, gun, lambaI);
   const alet = await aletler(renderer, []), { mat, yaz, doku, ciz, blok, kalin, yuvar, kagit } = alet, k = (color, o) => mat({ color, map: kagit, ...o }), topluM = mat({ vertexColors: true, map: kagit }), koy = (g, x = 0, y = 0, z = 0, ust = scene) => { g.position.set(x, y, z); ust.add(g); return g; };
@@ -92,12 +93,12 @@ export async function createOda(kok, veri, { tuval = $('canvas', kok), olcu = nu
     for (const e of Object.values(esya)) { e.adim?.(dt); if (e.g) { e.b += (e.u - e.b) * Math.min(1, dt * 9); e.taban ??= e.g.scale.x; e.g.scale.setScalar(e.taban * (1 + e.b * .05)); } }
   }
   function adimla(now) {
-    raf = requestAnimationFrame(adimla); const gecen = son ? now - son : 16, dt = Math.min(.04, gecen / 1000); son = now; t += dt; kare++; kirli--; fps.push(gecen); if (fps.length > 90) { const m = [...fps].sort((a, b) => a - b)[45]; fps.length = 0; if (m > 25 && kalite > .7) { kalite -= .15; boyut(); } }
+    raf = requestAnimationFrame(adimla); if (erken(now, son)) return; const gecen = son ? now - son : 16, dt = Math.min(.04, gecen / 1000); son = now; t += dt; kare++; kirli--; fps.push(gecen); if (fps.length > 90) { const m = [...fps].sort((a, b) => a - b)[45]; fps.length = 0; if (m > 25 && kalite > .7) { kalite -= .15; boyut(); } }
     sahne(dt); renderer.shadowMap.needsUpdate = kirli > 0 || kare % 3 === 0; renderer.render(scene, camera);
   }
   const isle = () => { const calis = acik && gorunur && !document.hidden; if (calis && !raf) { son = 0; fps.length = 0; raf = requestAnimationFrame(adimla); if (!basladi) { basladi = true; gsap.delayedCall(.7, () => { selam(); esya[{ yazar: 'daktilo', cizer: 'resim', cevirmen: 'kure' }[roller[0]]]?.oyna(); }); } } else if (!calis && raf) { cancelAnimationFrame(raf); raf = 0; } };
   boyut(); bak(); sahne(0); if (olcu) { ciziyor(); return { url: () => { ciziyor(); return tuval.toDataURL('image/png'); }, kapat: () => renderer.dispose() }; }
-  esya.daktilo?.son(); renderer.compile(scene, camera); ciziyor(); new IntersectionObserver((es) => { gorunur = es.at(-1).isIntersecting; isle(); }).observe(kok); document.addEventListener('visibilitychange', isle); new ResizeObserver(() => { boyut(); if (!raf) ciziyor(); }).observe(tuval);
+  esya.daktilo?.son(); await hazirla(renderer, scene, camera); ciziyor(); new IntersectionObserver((es) => { gorunur = es.at(-1).isIntersecting; isle(); }).observe(kok); document.addEventListener('visibilitychange', isle); new ResizeObserver(() => { boyut(); if (!raf) ciziyor(); }).observe(tuval);
   kok.closest('section').addEventListener('pointermove', (e) => { const r = kok.getBoundingClientRect(); f.x = clamp((e.clientX - r.left - r.width / 2) / r.width, -1, 1); f.y = clamp((e.clientY - r.top - r.height / 2) / r.height, -1, 1); }, { passive: true });
   return {
     ac(on) { if (acik === on) return; acik = on; isle(); if (!on) { for (const e of Object.values(esya)) e.son?.(); ciziyor(); } }, uzerinde(ad, on) { if (esya[ad]) esya[ad].u = on ? 1 : 0; }, oyna(ad) { if (ad === 'lamba') isik.acik = !isik.acik; else esya[ad]?.oyna(); },

@@ -2,6 +2,7 @@
 // Kitabın kendisi viewer.js'tedir ve ayrı bir tuvalde, bunun üstünde durur; burası yalnız arkasını çizer.
 // Kitapla konuşma: kutu 'kitap' olayıyla sayfasını bildirir (kitap.js), sahne de kitabın ışığını ve payını ayarlar.
 import * as THREE from 'three';
+import { cizici, erken, hazirla } from './cizim.js';
 import gsap from 'gsap';
 import { makeDuck } from './duck.js';
 import { $, json } from './ortak.js';
@@ -18,7 +19,7 @@ const TEMA = {
 export async function createOkuma(kok, { motion = true } = {}) {
   const veri = json('okuma-veri'), kutu = $('.inceleme', kok), masa = $('.masa', kok), fenerD = $('.okumafener', kok), ordekD = $('.okumaordek', kok), notu = $('.okumanot', kok), bastan = $('.bastan', kok), dizi = $('.yildizlik', kok), bolum = kok.parentElement;
   const small = innerWidth < 760, zemin = new THREE.Color(getComputedStyle(bolum).getPropertyValue('--r').trim() || '#E6F5F2');
-  const renderer = new THREE.WebGLRenderer({ canvas: $('.ormanlik', kok), antialias: true, alpha: true, powerPreference: 'high-performance' }); renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap; renderer.shadowMap.autoUpdate = false;
+  const renderer = cizici({ canvas: $('.ormanlik', kok), antialias: true, alpha: true, powerPreference: 'high-performance' }); renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap; renderer.shadowMap.autoUpdate = false;
   const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(FOV, 1, 1, 60), hemi = new THREE.HemisphereLight('#ffffff', '#cfe6cf', 2.2), gunesI = new THREE.DirectionalLight('#fff1d8', 2.2); scene.add(hemi, gunesI, gunesI.target);
   gunesI.position.set(-6, 9, 12); gunesI.castShadow = true; gunesI.shadow.mapSize.setScalar(small ? 1024 : 2048); gunesI.shadow.bias = -0.0008; gunesI.shadow.normalBias = 0.03; gunesI.shadow.radius = 5;
   let still = !motion, kirli = 3; const sure = (s) => still ? 0 : s, boya = () => { kirli = 3; }, git = (o, { duration, delay = 0, ease, ...v }) => { if (still) { gsap.killTweensOf(o); Object.assign(o, v); boya(); return Promise.resolve(); } return gsap.to(o, { ...v, duration, delay, ease, onUpdate: boya }); }; // hareket kapalıyken her şey doğrudan yerine geçer
@@ -28,7 +29,7 @@ export async function createOkuma(kok, { motion = true } = {}) {
   const yukle = (ad) => { if (!cache.has(ad)) cache.set(ad, loader.loadAsync(`/gorsel/${ad}.webp`).then((t) => { t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = aniso; return t; }).catch(() => null)); return cache.get(ad); };
   const kagit = await yukle('kagit'); if (kagit) { kagit.wrapS = kagit.wrapT = THREE.RepeatWrapping; kagit.repeat.setScalar(.22); }
   const bicim = new THREE.PlaneGeometry(1, 1).translate(0, .5, 0); // tabanı yerde, boyu 1
-  const hazirla = await Promise.all([...new Set(['agac1', 'agac2', 'cam1', 'cam2', 'cali', 'cicek', 'mantar', 'cimen', 'dal1', 'gunes', 'ay', 'bulut1', 'bulut2', 'tilki', 'baykus', ...(TEMA[veri.tema] ?? TEMA.orman).map(([a]) => a)])].map(async (a) => [a, await yukle(`sahne/${a}`)])), doku = Object.fromEntries(hazirla);
+  const resimler = await Promise.all([...new Set(['agac1', 'agac2', 'cam1', 'cam2', 'cali', 'cicek', 'mantar', 'cimen', 'dal1', 'gunes', 'ay', 'bulut1', 'bulut2', 'tilki', 'baykus', ...(TEMA[veri.tema] ?? TEMA.orman).map(([a]) => a)])].map(async (a) => [a, await yukle(`sahne/${a}`)])), doku = Object.fromEntries(resimler);
   const parca = (ad, golge = true) => { const t = doku[ad], m = new THREE.Mesh(bicim, mat({ map: t, transparent: true, alphaTest: .3, side: THREE.DoubleSide, visible: !!t })); m.castShadow = golge; m.receiveShadow = false; m.userData.en = t ? t.image.width / t.image.height : 1; scene.add(m); return m; };
   const boyla = (m, h, ayna = 1) => m.scale.set(h * m.userData.en * ayna, h, 1);
 
@@ -139,7 +140,7 @@ export async function createOkuma(kok, { motion = true } = {}) {
   /* ---- döngü ---- */
   let raf = 0, son = 0, t = 0, kare = 0, fps = [], kirp = 2, etkin = false, gorunuyor = false;
   function adim(now) {
-    raf = requestAnimationFrame(adim); const gecen = son ? now - son : 16; son = now; if (still && kirli <= 0) return; kirli--; const dt = still ? 0 : Math.min(.04, gecen / 1000); t += dt; kare++;
+    raf = requestAnimationFrame(adim); if (erken(now, son)) return; const gecen = son ? now - son : 16; son = now; if (still && kirli <= 0) return; kirli--; const dt = still ? 0 : Math.min(.04, gecen / 1000); t += dt; kare++;
     if (!still) { fps.push(gecen); if (fps.length > 90) { const m = [...fps].sort((a, b) => a - b)[45]; fps.length = 0; if (m > 25 && kalite > .7) { kalite -= .15; boyut(); } } }
     bak.x += (still ? 0 : bak.hx - bak.x) * .05; bak.y += (still ? 0 : bak.hy - bak.y) * .05; camera.position.set(bak.x * .45, -bak.y * .2, uzak); camera.lookAt(0, 0, 0);
     for (const a of orman) a.m.rotation.z = Math.sin(t * .8 + a.f) * (a.z > -1 ? .03 : .012); for (const { m, a } of dallar.map((d) => ({ m: d.m, a: d.a }))) m.rotation.z = Math.sin(t * .7 + a) * .02;
@@ -153,8 +154,9 @@ export async function createOkuma(kok, { motion = true } = {}) {
     renderer.shadowMap.needsUpdate = still || kare % 2 === 0; renderer.render(scene, camera);
   }
   const isle = () => { const calis = etkin && gorunuyor && !document.hidden && !document.body.classList.contains('buyuk'); if (calis && !raf) { son = 0; fps.length = 0; boya(); raf = requestAnimationFrame(adim); } else if (!calis && raf) { cancelAnimationFrame(raf); raf = 0; } };
+  await hazirla(renderer, scene, camera);
   new IntersectionObserver((es) => { gorunuyor = es.at(-1).isIntersecting; isle(); }).observe(kok); document.addEventListener('visibilitychange', isle); new ResizeObserver(boyut).observe(kok); document.fonts.ready.then(boyut);
-  etkin = true; boyut(); isik(); kitap(); fenerD.hidden = ordekD.hidden = false; kok.classList.add('kuruldu'); renderer.compile(scene, camera); isle();
+  etkin = true; boyut(); isik(); kitap(); fenerD.hidden = ordekD.hidden = false; kok.classList.add('kuruldu'); isle();
   return {
     setMotion(on) { still = !on; if (still) { kp.forEach((p) => { p.o = 0; }); konfeti.visible = false; } boya(); },
     durum: () => ({ sayfa: onceki, bulunan, toplam: yildizlar.length, acikYildiz: yildizlar.filter((y) => y.durum === 1).length, gece: hv.g, bitti, dar, kalite, ucgen: renderer.info.render.triangles, cagri: renderer.info.render.calls, ayakta: ayakta.filter((p) => p.m.visible).length }),

@@ -1,6 +1,7 @@
 // Ana sayfadaki bülten: kâğıt denizde yüzen cam şişe. Dokununca mektubu çıkar; üye olununca mektup şişeye girer, şişe fenere yüzer.
 // Düğme, mektup kutusu ve form ana.js ile sayfanındır; sahne yalnız çizer. Şişe .sisedokun düğmesinin, fener .siseyer alanının sağında durur.
 import * as THREE from 'three';
+import { cizici, erken, hazirla } from './cizim.js';
 import gsap from 'gsap';
 import { makeDuck } from './duck.js';
 import { $ } from './ortak.js';
@@ -10,7 +11,7 @@ const EGIK = -1.08, BOY = 3.1, SZ = -.6, FZ = -3.2, HZ = 2.6; // şişenin yatı
 
 export async function createSise(kok) {
   const dokunD = $('.sisedokun', kok), yerD = $('.siseyer', kok), small = innerWidth < 760, zemin = new THREE.Color(getComputedStyle(kok.parentElement).getPropertyValue('--r').trim() || '#3DA5B8');
-  const renderer = new THREE.WebGLRenderer({ canvas: $('canvas', kok), antialias: true, alpha: true, powerPreference: 'high-performance' }); renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap; renderer.shadowMap.autoUpdate = false;
+  const renderer = cizici({ canvas: $('canvas', kok), antialias: true, alpha: true, powerPreference: 'high-performance' }); renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap; renderer.shadowMap.autoUpdate = false;
   const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(FOV, 1, 1, 80); camera.position.set(0, 0, uzak); scene.add(new THREE.HemisphereLight('#ffffff', '#cfeef2', 2.2));
   const isik = new THREE.DirectionalLight('#fff3dc', 2.1); isik.position.set(-6, 10, 12); isik.castShadow = true; isik.shadow.mapSize.setScalar(small ? 1024 : 2048); isik.shadow.bias = -.0007; isik.shadow.normalBias = .025; isik.shadow.radius = 6; scene.add(isik);
   const mat = (o) => new THREE.MeshLambertMaterial(o), karis = (a, b, t) => new THREE.Color(a).lerp(new THREE.Color(b), t), aniso = Math.min(8, renderer.capabilities.getMaxAnisotropy()), yaz_ = (m) => { m.castShadow = m.receiveShadow = true; return m; };
@@ -100,12 +101,12 @@ export async function createSise(kok) {
     ord.visible = s.ord > .01; if (ord.visible) { const k = olcek * .62; ord.scale.setScalar(k); ord.position.set(ox, su * oran(-.9) - k * .55 - (1 - s.ord) * 2.4 * k + Math.sin(t * 1.3 + 1) * .07, -.9); ord.rotation.set(0, -.75, Math.sin(t * 1.1) * .04); }
   }
   function adimla(now) {
-    raf = requestAnimationFrame(adimla); const gecen = son ? now - son : 16; son = now; t += Math.min(.04, gecen / 1000); kare++; kirli--;
+    raf = requestAnimationFrame(adimla); if (erken(now, son)) return; const gecen = son ? now - son : 16; son = now; t += Math.min(.04, gecen / 1000); kare++; kirli--;
     fps.push(gecen); if (fps.length > 90) { const m = [...fps].sort((a, b) => a - b)[45]; fps.length = 0; if (m > 25 && kalite > .75) { kalite -= .15; boyut(); } }
     if (ord.visible) { ordek.look(Math.sin(t * .7) * .3, .04); if (t > kirp) { ordek.blink(); kirp = t + 2 + Math.random() * 3; } } ciz(); renderer.shadowMap.needsUpdate = kare % 2 === 0 || kirli > 0; renderer.render(scene, camera);
   }
   const isle = () => { const calis = acik && gorunuyor && !document.hidden; if (calis && !raf) { son = 0; fps.length = 0; boya(); raf = requestAnimationFrame(adimla); } else if (!calis && raf) { cancelAnimationFrame(raf); raf = 0; } };
-  boyut(); new IntersectionObserver((es) => { gorunuyor = es.at(-1).isIntersecting; isle(); }).observe(kok); document.addEventListener('visibilitychange', isle); new ResizeObserver(boyut).observe(kok); document.fonts.ready.then(boyut); renderer.compile(scene, camera);
+  boyut(); await hazirla(renderer, scene, camera); new IntersectionObserver((es) => { gorunuyor = es.at(-1).isIntersecting; isle(); }).observe(kok); document.addEventListener('visibilitychange', isle); new ResizeObserver(boyut).observe(kok); document.fonts.ready.then(boyut);
   return {
     yaz, mektup, gonder, birak: () => { mek.visible = false; ucus(false); },
     ac(on) { if (acik === on) return; acik = on; if (on) boyut(); else akis?.progress(1); isle(); },

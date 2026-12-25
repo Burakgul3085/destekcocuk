@@ -1,6 +1,7 @@
 // Set sayfasının masası: kitaplar yığından (ya da kutusundan) kalkıp dizilir, seçilen öne gelir ve yerini 3D kitaba (kitap.js) bırakır.
 // Dizilişin yeri ve ölçüsü sayfadaki .takim listesidir; tıklama ve klavye oradaki bağlantılarındır.
 import * as THREE from 'three';
+import { cizici, erken, hazirla } from './cizim.js';
 import gsap from 'gsap';
 import { $, $$ } from './ortak.js';
 import { PI, UZAK, clamp, isiklar, kadraj, kitaplik, lerp, yumusak } from './takim-parca.js';
@@ -8,7 +9,7 @@ import { PI, UZAK, clamp, isiklar, kadraj, kitaplik, lerp, yumusak } from './tak
 const P = 100;
 export async function createTakim(kok) {
   const tuval = $('.takimtuval', kok), liste = $('.takim', kok), linkler = $$('a', liste), v = JSON.parse(kok.dataset.takim), kucuk = innerWidth < 760;
-  const renderer = new THREE.WebGLRenderer({ canvas: tuval, antialias: true, alpha: true, powerPreference: 'high-performance' }); renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap; renderer.shadowMap.autoUpdate = false;
+  const renderer = cizici({ canvas: tuval, antialias: true, alpha: true, powerPreference: 'high-performance' }); renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap; renderer.shadowMap.autoUpdate = false;
   const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(), gun = isiklar(scene, kucuk), K = await kitaplik(renderer);
   const duvar = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.ShadowMaterial({ color: '#6B3F12', opacity: .16 })); duvar.receiveShadow = true; const masa = new THREE.Group(), masaM = K.ahsapMat(2.4, 2.2), onM = K.ahsapMat(3, .15, '#E9C795'); scene.add(duvar, masa);
   let W = 1, H = 1, yT = -5, kalite = 1, kirli = 3, one = 1, arka = -3.4; const yan = { t: 0, k: 1 }; const boya = () => { kirli = 3; };
@@ -55,12 +56,12 @@ export async function createTakim(kok) {
 
   let raf = 0, son = 0, kare = 0, fps = [], acik = false, gorunur = false, basladi = false;
   function adimla(now) {
-    raf = requestAnimationFrame(adimla); const gecen = son ? now - son : 16; son = now; if (kirli <= 0) { fps.length = 0; return; } kirli--; kare++;
+    raf = requestAnimationFrame(adimla); if (erken(now, son)) return; const gecen = son ? now - son : 16; son = now; if (kirli <= 0) { fps.length = 0; return; } kirli--; kare++;
     fps.push(gecen); if (fps.length > 60) { const m = [...fps].sort((a, b) => a - b)[30]; fps.length = 0; if (m > 26 && kalite > .7) { kalite -= .15; boyut(); } }
     dur(); renderer.shadowMap.needsUpdate = true; renderer.render(scene, camera);
   }
   const isle = () => { const calis = acik && gorunur && !document.hidden; if (calis && !raf) { son = 0; boya(); raf = requestAnimationFrame(adimla); if (!basladi) { basladi = true; diz(.35); } } else if (!calis && raf) { cancelAnimationFrame(raf); raf = 0; } };
-  boyut(); dur(); renderer.compile(scene, camera); renderer.shadowMap.needsUpdate = true; renderer.render(scene, camera);
+  boyut(); dur(); await hazirla(renderer, scene, camera); renderer.shadowMap.needsUpdate = true; renderer.render(scene, camera);
   new IntersectionObserver((e) => { gorunur = e.at(-1).isIntersecting; isle(); }).observe(kok); document.addEventListener('visibilitychange', isle); new ResizeObserver(boyut).observe(kok); document.fonts.ready.then(boyut);
   return {
     ac(on) { acik = on; if (!on && basladi) { gsap.killTweensOf([yan, ...kitaplar]); yan.t = secili ? 1 : 0; kitaplar.forEach((b) => { b.u = secili ? 0 : 1; b.e = b === secili ? 1 : 0; b.ust = 0; }); } isle(); },

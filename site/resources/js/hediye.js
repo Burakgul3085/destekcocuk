@@ -1,6 +1,7 @@
 // Ana sayfadaki setler: her set kurdeleli bir hediye kutusu; dokununca açılır, kitapları dışarı fırlar.
 // Yerleşim sayfadaki listeden gelir: kutu .hkutu düğmesinin, kitaplar .hkitap bağlantılarının üstünde durur. Tıklama ve klavye tarayıcınındır.
 import * as THREE from 'three';
+import { cizici, erken, hazirla } from './cizim.js';
 import gsap from 'gsap';
 import { makeDuck } from './duck.js';
 import { $, $$ } from './ortak.js';
@@ -11,7 +12,7 @@ const RENK = ['#FFB900', '#F2674A', '#3DA5B8', '#7C5CB8', '#5CB878', '#FF8FA3'];
 
 export async function createHediye(kok, { motion = true } = {}) {
   const liste = $('.hediyeler', kok), ogeler = $$('li', liste), small = innerWidth < 760, stil = getComputedStyle(kok), zemin = new THREE.Color(getComputedStyle(kok.parentElement).getPropertyValue('--r').trim() || '#FFE3D3'), baslik = stil.getPropertyValue('--baslik') || 'sans-serif', beyaz = new THREE.Color('#fff');
-  const renderer = new THREE.WebGLRenderer({ canvas: $('canvas', kok), antialias: true, alpha: true, powerPreference: 'high-performance' }); renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap; renderer.shadowMap.autoUpdate = false;
+  const renderer = cizici({ canvas: $('canvas', kok), antialias: true, alpha: true, powerPreference: 'high-performance' }); renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap; renderer.shadowMap.autoUpdate = false;
   const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(FOV, 1, 1, 60); scene.add(new THREE.HemisphereLight('#ffffff', '#ffd9c4', 2.2));
   const isik = new THREE.DirectionalLight('#fff3dc', 2.1); isik.position.set(-5, 9, 12); isik.castShadow = true; isik.shadow.mapSize.setScalar(small ? 1024 : 2048); isik.shadow.bias = -0.0007; isik.shadow.normalBias = 0.025; isik.shadow.radius = 5; scene.add(isik);
   let still = !motion, kirli = 3; const boya = () => { kirli = 3; };
@@ -95,7 +96,7 @@ export async function createHediye(kok, { motion = true } = {}) {
   const bak = { x: 0, y: 0, hx: 0, hy: 0 }; kok.addEventListener('pointermove', (e) => { if (e.pointerType !== 'mouse') return; const r = kok.getBoundingClientRect(); bak.hx = (e.clientX - r.left) / r.width * 2 - 1; bak.hy = (e.clientY - r.top) / r.height * 2 - 1; });
   let raf = 0, son = 0, t = 0, kare = 0, fps = [], kirp = 2, gorunuyor = false;
   function adimla(now) {
-    raf = requestAnimationFrame(adimla); const gecen = son ? now - son : 16; son = now; if (still && kirli <= 0) return; kirli--; const dt = still ? 0 : Math.min(.04, gecen / 1000); t += dt; kare++;
+    raf = requestAnimationFrame(adimla); if (erken(now, son)) return; const gecen = son ? now - son : 16; son = now; if (still && kirli <= 0) return; kirli--; const dt = still ? 0 : Math.min(.04, gecen / 1000); t += dt; kare++;
     if (!still) { fps.push(gecen); if (fps.length > 90) { const m = [...fps].sort((a, b) => a - b)[45]; fps.length = 0; if (m > 25 && kalite > .75) { kalite -= .15; boyut(); } } }
     bak.x += (still ? 0 : bak.hx - bak.x) * .05; bak.y += (still ? 0 : bak.hy - bak.y) * .05; camera.position.set(bak.x * .5, .25 - bak.y * .25, uzak); camera.lookAt(0, 0, 0);
     for (const { m, i } of flamalar) m.rotation.x = Math.sin(t * 1.4 + i * .5) * .22;
@@ -114,8 +115,8 @@ export async function createHediye(kok, { motion = true } = {}) {
     renderer.shadowMap.needsUpdate = still || kare % 2 === 0; renderer.render(scene, camera);
   }
   const isle = () => { const calis = gorunuyor && !document.hidden; if (calis && !raf) { son = 0; fps.length = 0; boya(); raf = requestAnimationFrame(adimla); } else if (!calis && raf) { cancelAnimationFrame(raf); raf = 0; } };
-  kok.classList.add('uc'); boyut(); new IntersectionObserver((es) => { gorunuyor = es.at(-1).isIntersecting; isle(); }).observe(kok); document.addEventListener('visibilitychange', isle); new ResizeObserver(boyut).observe(kok); document.fonts.ready.then(boyut); liste.addEventListener('scroll', boya, { passive: true });
-  new IntersectionObserver((e, io) => { if (e.some((q) => q.isIntersecting)) { io.disconnect(); basla(); } }, { threshold: .3 }).observe(liste); renderer.compile(scene, camera);
+  await hazirla(renderer, scene, camera); kok.classList.add('uc'); boyut(); new IntersectionObserver((es) => { gorunuyor = es.at(-1).isIntersecting; isle(); }).observe(kok); document.addEventListener('visibilitychange', isle); new ResizeObserver(boyut).observe(kok); document.fonts.ready.then(boyut); liste.addEventListener('scroll', boya, { passive: true });
+  new IntersectionObserver((e, io) => { if (e.some((q) => q.isIntersecting)) { io.disconnect(); basla(); } }, { threshold: .3 }).observe(liste);
   return {
     setMotion(on) { still = !on; if (still) { kp.forEach((p) => { p.o = 0; }); konfeti.visible = false; setler.forEach((s) => { gsap.killTweensOf(s); s.dus = 0; s.kitaplar.forEach((b) => gsap.killTweensOf(b)); if (s.acik) { Object.assign(s, { L: 1, S: 1, O: evi === s ? 1 : 0 }); s.kitaplar.forEach((b) => { b.u = 1; }); } else ac(s, true); }); } boya(); },
     durum: () => ({ basladi, set: setler.length, acik: setler.filter((s) => s.acik).map((s) => s.i), kitap: setler.map((s) => s.kitaplar.filter((b) => b.m.visible).length), ordek: evi?.i ?? null, kalite, ucgen: renderer.info.render.triangles, cagri: renderer.info.render.calls }),

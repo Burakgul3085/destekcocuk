@@ -15,14 +15,29 @@ class Settings
     /** @return array<string, mixed> */
     public static function all(): array
     {
-        $saved = Cache::rememberForever(self::CACHE, fn () => Setting::all()->pluck('value', 'key')->all());
-
-        return array_intersect_key($saved, config('ayarlar')) + array_map(fn ($s) => $s['default'], config('ayarlar'));
+        return array_intersect_key(self::saved(), config('ayarlar')) + array_map(fn ($s) => $s['default'], config('ayarlar'));
     }
 
     public static function get(string $key): mixed
     {
-        return self::all()[$key] ?? null;
+        $definition = config('ayarlar')[$key] ?? null;
+        $saved = self::saved();
+
+        return match (true) {
+            $definition === null => null,
+            array_key_exists($key, $saved) => $saved[$key], // panelden boşaltılan bilgi boş kalır, varsayılana dönmez
+            default => $definition['default'],
+        };
+    }
+
+    /**
+     * Bir sayfa çizilirken yüzlerce kez sorulur; önbelleğe istek başına bir kez gidilir.
+     *
+     * @return array<string, mixed>
+     */
+    private static function saved(): array
+    {
+        return Cache::memo()->rememberForever(self::CACHE, fn () => Setting::all()->pluck('value', 'key')->all());
     }
 
     /** {"tr","en"} tutan ayarlar için; İngilizcesi boşsa Türkçesi */
@@ -63,6 +78,6 @@ class Settings
             }
         });
 
-        Cache::forget(self::CACHE);
+        Cache::memo()->forget(self::CACHE);
     }
 }

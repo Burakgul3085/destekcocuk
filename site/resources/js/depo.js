@@ -1,6 +1,7 @@
 // Toplu alım sayfasındaki depo: raftan seçilen kitaplar koliye girip 3D kamyona dizilir, istek ulaşınca kamyon yola çıkar.
 // Tek sahne, iki görüntü: sayfanın girişi ile formun yanı aynı kamyonu gösterir. Seçim ve liste toplu.js'in işidir; sahne yalnız çizer.
 import * as THREE from 'three';
+import { cizici, erken, hazirla } from './cizim.js';
 import gsap from 'gsap';
 import { aletler, KASA, korna, makeArac, RENK, TEKER } from './arac.js';
 
@@ -9,7 +10,7 @@ const FOV = 24, EN = 9.4, EGIM = .13, YER = 1, lerp = THREE.MathUtils.lerp, clam
 // gorusler: [{ kanvas, yer }]; yer: resmin durduğu kutu, 1 birimin kaç piksel olduğunu o belirler
 export async function createDepo(gorusler, { tabela }) {
   const small = innerWidth < 760, baslik = getComputedStyle(document.documentElement).getPropertyValue('--baslik') || 'sans-serif';
-  const gl = document.createElement('canvas'), renderer = new THREE.WebGLRenderer({ canvas: gl, antialias: true, alpha: true, powerPreference: 'high-performance' }); renderer.setPixelRatio(1); renderer.setScissorTest(true); renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap; renderer.shadowMap.autoUpdate = false;
+  const gl = document.createElement('canvas'), renderer = cizici({ canvas: gl, antialias: true, alpha: true, powerPreference: 'high-performance' }); renderer.setPixelRatio(1); renderer.setScissorTest(true); renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap; renderer.shadowMap.autoUpdate = false;
   const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(FOV, 1, 1, 90); scene.add(new THREE.HemisphereLight('#ffffff', '#ffd9c4', 2.2));
   const isik = new THREE.DirectionalLight('#fff3dc', 2.1); isik.position.set(-6, 11, 12); isik.castShadow = true; isik.shadow.mapSize.setScalar(small ? 1024 : 2048); Object.assign(isik.shadow.camera, { left: -9, right: 9, top: 9, bottom: -5, near: 1, far: 40 }); isik.shadow.bias = -.0007; isik.shadow.normalBias = .025; isik.shadow.radius = 5; scene.add(isik);
   const alet = await aletler(renderer, ['ordek']), { mat, karis, ciz, blok, silindir, kalin, yaz, resim, kagit, resimD: [ordekR] } = alet, dunya = new THREE.Group(); dunya.rotation.x = EGIM; scene.add(dunya);
@@ -98,13 +99,13 @@ export async function createDepo(gorusler, { tabela }) {
     ordek.look(-.5 * (1 - git) + Math.sin(t * .7) * .25, .03); if (t > kirp) { ordek.blink(); kirp = t + 2 + Math.random() * 3; } ordek.root.position.y = 1.36 + Math.sin(t * 31) * .008 * git;
   }
   function adimla(now) {
-    raf = requestAnimationFrame(adimla); const gecen = son ? now - son : 16, dt = Math.min(.04, gecen / 1000); son = now; t += dt; kare++; kirli--;
+    raf = requestAnimationFrame(adimla); if (erken(now, son)) return; const gecen = son ? now - son : 16, dt = Math.min(.04, gecen / 1000); son = now; t += dt; kare++; kirli--;
     fps.push(gecen); if (fps.length > 90) { const m = [...fps].sort((a, b) => a - b)[45]; fps.length = 0; if (m > 25 && kalite > .7) { kalite -= .15; boyut(); } }
     sahne(dt); renderer.shadowMap.needsUpdate = kare % 2 === 0 || kirli > 0; for (const g of G) if (g.acik) cek(g);
   }
   const isle = () => { const calis = acik && !document.hidden && G.some((g) => g.acik); if (calis && !raf) { son = 0; fps.length = 0; boya(); raf = requestAnimationFrame(adimla); akis?.play(); } else if (!calis && raf) { cancelAnimationFrame(raf); raf = 0; akis?.pause(); } };
   const io = new IntersectionObserver((es) => { for (const e of es) { const g = G.find((q) => q.kanvas === e.target); if (g) g.acik = e.isIntersecting; } boyut(); isle(); }); for (const g of G) io.observe(g.kanvas); document.addEventListener('visibilitychange', isle); const ro = new ResizeObserver(boyut); for (const g of G) { ro.observe(g.kanvas); ro.observe(g.yer); } document.fonts.ready.then(boyut);
-  boyut(); sahne(0); renderer.compile(scene, camera); renderer.shadowMap.needsUpdate = true; G.forEach(cek);
+  boyut(); sahne(0); await hazirla(renderer, scene, camera); renderer.shadowMap.needsUpdate = true; G.forEach(cek);
   return {
     yukle, gonder, geri, ac(on) { if (acik === on) return; acik = on; if (on) boyut(); isle(); if (!on && akis) akis.progress(1); },
     // Kitap kapağının uçacağı yer: kasanın ekrandaki ortası

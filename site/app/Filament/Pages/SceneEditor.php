@@ -157,7 +157,7 @@ class SceneEditor extends Page
 
     private static function describe(Media $media): ?array
     {
-        $picture = Scene::picture("medya:{$media->id}");
+        $picture = Scene::picture("medya:{$media->id}", $media);
 
         return $picture ? ['ad' => $media->name, 'grup' => 'Yüklediklerim'] + $picture : null;
     }

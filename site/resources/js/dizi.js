@@ -1,5 +1,6 @@
 // Seri sayfasının açılışı: kitaplar sırayla ayağa kalkar, kumaş ayraç şeridi birinciden sonuncuya hepsinin önünden geçip aşağıdaki okuma yoluna iner.
 import * as THREE from 'three';
+import { cizici, erken, hazirla } from './cizim.js';
 import gsap from 'gsap';
 import { $, $$ } from './ortak.js';
 import { dongu } from './kurulu.js';
@@ -8,7 +9,7 @@ import { UZAK, clamp, isiklar, kadraj, kitaplik, lerp, yumusak } from './takim-p
 const P = 100, BOL = 420, EN = .3, ON = .62; // EN: şeridin eni, ON: kitapların önünden geçtiği derinlik
 export async function createDizi(kok, cikis) {
   const tuval = $('canvas', kok), liste = $('.dizi', kok), linkler = $$('a', liste), v = JSON.parse(kok.dataset.dizi), kucuk = innerWidth < 760, v3 = (x, y, z) => new THREE.Vector3(x, y, z);
-  const renderer = new THREE.WebGLRenderer({ canvas: tuval, antialias: true, alpha: true, powerPreference: 'high-performance' }); renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap; renderer.shadowMap.autoUpdate = false;
+  const renderer = cizici({ canvas: tuval, antialias: true, alpha: true, powerPreference: 'high-performance' }); renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap; renderer.shadowMap.autoUpdate = false;
   const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(), gun = isiklar(scene, kucuk), K = await kitaplik(renderer), golge = () => { const m = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.ShadowMaterial({ color: '#4A3520', opacity: .17 })); m.receiveShadow = true; return m; }, duvar = golge(), yer = golge(), raflar = new THREE.Group(); scene.add(duvar, yer, raflar); const rafM = K.mat({ color: '#FFF9EA', map: K.kagit });
   const kitaplar = await Promise.all(linkler.map(async (a, i) => { const b = await K.kitap(v.kitaplar[i], 1), t = new THREE.Group(); b.g.position.y = .5; t.add(b.g); scene.add(t); return { ...b, a, t, i, li: a.parentElement, u: 0, ust: 0, o: 0 }; }));
 
@@ -47,6 +48,6 @@ export async function createDizi(kok, cikis) {
   // Şerit ilerler, uğradığı kitap ayağa kalkar
   const s = dongu(kok, { ciz, boyut, basla() { const sure = 1.5 + kitaplar.length * .12; git(yol, { u: 1, duration: sure, delay: .25, ease: 'none', onComplete: () => kok.classList.add('bagli') }); for (const b of kitaplar) git(b, { u: 1, duration: .8, delay: .1 + b.o * sure * .8, ease: 'back.out(1.35)' }); } });
   for (const b of kitaplar) for (const [o, d] of [['pointerenter', 1], ['focus', 1], ['pointerleave', 0], ['blur', 0]]) b.a.addEventListener(o, () => git(b, { ust: d, duration: .4, ease: 'power2.out', overwrite: 'auto' }));
-  boyut(); ciz(); renderer.compile(scene, camera); s.izle();
+  boyut(); await hazirla(renderer, scene, camera); ciz(); s.izle();
   return { ac(on) { if (!on && s.durum().basladi) { gsap.killTweensOf([yol, ...kitaplar]); yol.u = 1; kok.classList.add('bagli'); kitaplar.forEach((b) => { b.u = 1; b.ust = 0; }); } s.ac(on); }, boyut, durum: () => ({ ...s.durum(), serit: yol.u, u: kitaplar.map((b) => +b.u.toFixed(2)), ucgen: renderer.info.render.triangles }) };
 }

@@ -1,27 +1,29 @@
 // Ana sayfa: açılan kitap sahnesi, kitap rafı, sayfaları çevrilen kitap
-import { $, $$, motionOn, json } from './ortak.js';
+import { $, $$, motionOn, json, sirayla, uc3 } from './ortak.js';
 
-const behavior = () => motionOn() ? 'smooth' : 'instant', gl = (() => { try { return !!document.createElement('canvas').getContext('webgl2'); } catch { return false; } })();
+// Sahneler ekrana bu kadar kala hazırlanmaya başlar: teker teker kuruldukları için erken davranılır
+const YAKIN = '2200px', behavior = () => motionOn() ? 'smooth' : 'instant';
 
 /* ---- sahne ---- */
 const sc = $('.sahne');
 if (sc) {
   const veri = json('sahne-veri'), sayfalar = veri.sayfalar, n = sayfalar.length, sabit = $('.sabit'); let stage = null, shown = 0;
-  const bosluk = () => sc.offsetHeight - innerHeight;
+  // Ölçüler her kaydırmada yeniden alınmaz (sayfaya baştan yerleşim yaptırır), yalnız boy değişince
+  let bas = 0, boy = 0; const olc = () => { bas = sc.offsetTop; boy = sc.offsetHeight; }, bosluk = () => boy - innerHeight; olc();
   function show(i) {
     if (document.body.classList.contains('sahnesiz')) i = 0; if (i === shown) return; shown = i; const s = sayfalar[i]; sc.style.setProperty('--zemin', s.renk.orta); document.body.classList.toggle('koyu', s.koyu);
     $$('.yazi', sc).forEach((e, k) => e.classList.toggle('acik', k === i)); $$('.ayrac button').forEach((b, k) => k === i ? b.setAttribute('aria-current', 'true') : b.removeAttribute('aria-current'));
   }
-  const onScroll = () => { const span = bosluk(), p = span > 0 ? Math.min(1, Math.max(0, (scrollY - sc.offsetTop) / span)) : 0, i = Math.min(n - 1, Math.floor(p * n * .999)); show(i); stage?.goTo(i); document.body.classList.toggle('ustsuz', scrollY < sc.offsetTop + Math.max(span, 0) + 24); };
-  addEventListener('scroll', onScroll, { passive: true }); addEventListener('resize', onScroll); onScroll();
-  const hedef = (i) => sc.offsetTop + bosluk() * (i + .5) / n;
+  const onScroll = () => { const span = bosluk(), p = span > 0 ? Math.min(1, Math.max(0, (scrollY - bas) / span)) : 0, i = Math.min(n - 1, Math.floor(p * n * .999)); show(i); stage?.goTo(i); document.body.classList.toggle('ustsuz', scrollY < bas + Math.max(span, 0) + 24); };
+  addEventListener('scroll', onScroll, { passive: true }); addEventListener('resize', () => { olc(); onScroll(); }); new ResizeObserver(() => { olc(); onScroll(); }).observe(document.body); onScroll();
+  const hedef = (i) => bas + bosluk() * (i + .5) / n;
   document.addEventListener('click', (e) => { const g = e.target.closest('[data-git]'); if (g) scrollTo({ top: hedef(+g.dataset.git), behavior: behavior() }); });
   // Fare tekerleği ve dokunmatik yüzey: sahnedeyken her dürtü bir sonraki (ya da önceki) sahneye geçirir.
   // Geçişten sonra gelen kayma artığı yutulur; ilk ya da son sahnenin dışına doğru kaydırınca sayfa olağan biçimde akar.
   let adim = -1e4, son = 0;
   addEventListener('wheel', (e) => {
     if (n < 2 || e.ctrlKey || document.body.classList.contains('sahnesiz')) return;
-    const span = bosluk(), y = scrollY - sc.offsetTop, simdi = performance.now(), sessiz = simdi - son > 200; son = simdi;
+    const span = bosluk(), y = scrollY - bas, simdi = performance.now(), sessiz = simdi - son > 200; son = simdi;
     if (span <= 0 || y < -2 || y > span + 2 || Math.abs(e.deltaY) < Math.abs(e.deltaX)) return;
     if (simdi - adim < 650 || (!sessiz && simdi - adim < 1400)) { e.preventDefault(); return; }
     const i = Math.min(n - 1, Math.floor(Math.max(0, y / span) * n * .999)), j = i + Math.sign(e.deltaY);
@@ -37,9 +39,9 @@ if (sc) {
   const git = (o) => { if (o.dis) open(o.href, '_blank', 'noopener'); else location.href = o.href; };
   (async () => {
     try {
-      if (!gl) throw new Error('3D desteklenmiyor'); const { createStage } = await import('./stage.js'); await document.fonts.load(`800 40px ${getComputedStyle(document.documentElement).getPropertyValue('--baslik')}`, 'A').catch(() => {});
-      stage = await createStage($('canvas', sabit), { veri, motion: motionOn(), small: innerWidth < 760, onLink: git, engel }); sabit.classList.add('hazir'); stage.open(); onScroll(); window.__stage = stage;
-    } catch (h) { if (gl) console.error(h); $$('.ilk source, .ilk img').forEach((e) => { const k = e.matches('img') ? 'src' : 'srcset'; e[k] = e[k].replace('-kapali.', '-acik.'); }); document.body.classList.add('sahnesiz'); show(0); } // 3D yoksa açık kitabın resmi durur
+      if (!uc3()) throw new Error('3D desteklenmiyor'); const { createStage } = await import('./stage.js'); await document.fonts.load(`800 40px ${getComputedStyle(document.documentElement).getPropertyValue('--baslik')}`, 'A').catch(() => {});
+      stage = await sirayla(sc, () => createStage($('canvas', sabit), { veri, motion: motionOn(), small: innerWidth < 760, onLink: git, engel })); sabit.classList.add('hazir'); stage.open(); onScroll(); window.__stage = stage;
+    } catch (h) { if (uc3()) console.error(h); $$('.ilk source, .ilk img').forEach((e) => { const k = e.matches('img') ? 'src' : 'srcset'; e[k] = e[k].replace('-kapali.', '-acik.'); }); document.body.classList.add('sahnesiz'); show(0); } // 3D yoksa açık kitabın resmi durur
   })();
 }
 
@@ -57,11 +59,17 @@ for (const raf of $$('.raf')) {
 
 /* ---- sayfaları çevrilen kitap yaklaşınca yüklenir ---- */
 const ic = $('.icine');
-if (ic) { const io = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { io.disconnect(); import('./kitap.js').catch(console.error); orman(); } }, { rootMargin: '900px' }); io.observe(ic); }
+// Orman gelince eklenecek yıldızlarla ipucunun yeri baştan ayrılır; yoksa bölüm sonradan uzayıp altındaki sayfayı iter
+const yerAc = (ac) => {
+  const kok = $('.okuma', ic), veri = json('okuma-veri'), dizi = $('.yildizlik', kok); if (!kok || !veri.oyun) return;
+  kok.classList.toggle('yerli', ac); $('.okumanot', kok).textContent = ac ? veri.metin.ipucu : ''; dizi.hidden = !ac; dizi.replaceChildren(...(ac ? [document.createElement('li')] : []));
+};
+if (ic && uc3()) yerAc(true);
+if (ic) { const io = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { io.disconnect(); import('./kitap.js').catch(console.error); orman(); } }, { rootMargin: YAKIN }); io.observe(ic); }
 // Kitabın çevresindeki orman ayrı yüklenir; kurulamazsa kitap yine çalışır
 async function orman() {
-  const kok = $('.okuma', ic); if (!kok || !gl) return;
-  try { const { createOkuma } = await import('./okuma.js'), o = await createOkuma(kok, { motion: motionOn() }); kok.sahne = o; addEventListener('hareket', (e) => o.setMotion(e.detail)); } catch (h) { console.error(h); }
+  const kok = $('.okuma', ic); if (!kok || !uc3()) return;
+  try { const { createOkuma } = await import('./okuma.js'), o = await sirayla(kok, () => createOkuma(kok, { motion: motionOn() })); kok.sahne = o; addEventListener('hareket', (e) => o.setMotion(e.detail)); } catch (h) { console.error(h); yerAc(false); }
 }
 
 /* ---- sığmayan liste oklarla da gezilir (parmakla ve klavyeyle zaten kayar) ---- */
@@ -75,19 +83,19 @@ for (const kok of $$('[data-yuzen]')) {
   let sahne = null, yolda = false, yakin = false;
   kayan($('.yuzenler', kok), $('.yuzenok', kok));
   const kur = async () => {
-    if (sahne) return sahne.ac(motionOn()); if (yolda || !yakin || !gl || !motionOn()) return; yolda = true;
-    try { await document.fonts.load(`800 40px ${getComputedStyle(document.documentElement).getPropertyValue('--baslik')}`, 'A').catch(() => {}); const { createYuzen } = await import('./yuzen.js'); sahne = await createYuzen(kok); kok.sahne = sahne; sahne.ac(motionOn()); } catch (h) { console.error(h); kok.classList.remove('uc'); }
+    if (sahne) return sahne.ac(motionOn()); if (yolda || !yakin || !uc3() || !motionOn()) return; yolda = true;
+    try { await document.fonts.load(`800 40px ${getComputedStyle(document.documentElement).getPropertyValue('--baslik')}`, 'A').catch(() => {}); const { createYuzen } = await import('./yuzen.js'); sahne = await sirayla(kok, () => createYuzen(kok)); kok.sahne = sahne; sahne.ac(motionOn()); } catch (h) { console.error(h); kok.classList.remove('uc'); }
   };
-  new IntersectionObserver((es, io) => { if (es.some((e) => e.isIntersecting)) { io.disconnect(); yakin = true; kur(); } }, { rootMargin: '1000px' }).observe(kok); addEventListener('hareket', kur);
+  new IntersectionObserver((es, io) => { if (es.some((e) => e.isIntersecting)) { io.disconnect(); yakin = true; kur(); } }, { rootMargin: YAKIN }).observe(kok); addEventListener('hareket', kur);
 }
 
 /* ---- hediye kutuları: 3D sahne yaklaşınca yüklenir; hareket kapalıysa kutular açık ve sabit durur ---- */
 for (const kok of $$('[data-hediye]')) {
-  kayan($('.hediyeler', kok), $('.oklar', kok)); if (!gl) continue;
+  kayan($('.hediyeler', kok), $('.oklar', kok)); if (!uc3()) continue;
   new IntersectionObserver(async ([e], io) => {
     if (!e.isIntersecting) return; io.disconnect();
-    try { await document.fonts.load(`800 40px ${getComputedStyle(document.documentElement).getPropertyValue('--baslik')}`, 'A').catch(() => {}); const { createHediye } = await import('./hediye.js'), o = await createHediye(kok, { motion: motionOn() }); kok.sahne = o; addEventListener('hareket', (x) => o.setMotion(x.detail)); } catch (h) { console.error(h); kok.classList.remove('uc'); }
-  }, { rootMargin: '1000px' }).observe(kok);
+    try { await document.fonts.load(`800 40px ${getComputedStyle(document.documentElement).getPropertyValue('--baslik')}`, 'A').catch(() => {}); const { createHediye } = await import('./hediye.js'), o = await sirayla(kok, () => createHediye(kok, { motion: motionOn() })); kok.sahne = o; addEventListener('hareket', (x) => o.setMotion(x.detail)); } catch (h) { console.error(h); kok.classList.remove('uc'); }
+  }, { rootMargin: YAKIN }).observe(kok);
 }
 
 /* ---- masal evi: ışıklar ve balonlar 3D olmadan da çalışır; sahne "oda" olayını dinler ---- */
@@ -99,11 +107,11 @@ for (const kok of $$('[data-ev]')) {
   const hepsini = (yan) => { odalar.forEach((li, i) => isik(li, yan, motionOn() ? i * .16 : 0)); yaz(); };
   kok.addEventListener('click', (e) => { const li = e.target.closest('.oda')?.closest('li'); if (li) { isik(li, true); balon(li === acik ? null : li); yaz(); } else if (e.target.closest('.hepsi')) { balon(null); hepsini(!hepsi.classList.contains('tamam')); } });
   document.addEventListener('click', (e) => { if (acik && !e.target.closest('.balon,.oda')) balon(null); }); document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && acik) { const d = dugme(acik), icte = acik.contains(document.activeElement); balon(null); if (icte) d.focus(); } });
-  kok.classList.add('canli'); if (!motionOn()) hepsini(true); let o = null; addEventListener('hareket', (x) => { o?.setMotion(x.detail); if (!x.detail) hepsini(true); }); if (!gl) continue;
+  kok.classList.add('canli'); if (!motionOn()) hepsini(true); let o = null; addEventListener('hareket', (x) => { o?.setMotion(x.detail); if (!x.detail) hepsini(true); }); if (!uc3()) continue;
   new IntersectionObserver(async ([e], io) => {
     if (!e.isIntersecting) return; io.disconnect();
-    try { const { createEv } = await import('./ev.js'); o = await createEv(kok, { motion: motionOn() }); kok.sahne = o; o.setMotion(motionOn()); } catch (h) { console.error(h); kok.classList.remove('uc'); }
-  }, { rootMargin: '1000px' }).observe(kok);
+    try { const { createEv } = await import('./ev.js'); o = await sirayla(kok, () => createEv(kok, { motion: motionOn() })); kok.sahne = o; o.setMotion(motionOn()); } catch (h) { console.error(h); kok.classList.remove('uc'); }
+  }, { rootMargin: YAKIN }).observe(kok);
 }
 
 /* ---- okuma köşesi: kartlar bölüme gelince sırayla yerine oturur; betik yoksa ya da hareket kapalıysa hep yerindedir ---- */
@@ -135,10 +143,10 @@ for (const kok of $$('[data-kamyon]')) {
   $('.kyeni', kok).addEventListener('click', () => { basa(); kitaplar[0].focus({ preventScroll: true }); });
   // Hareket kapanınca resimli kamyona dönülür; seçilen kitaplar kalır
   const kur = async () => {
-    const on = gl && motionOn(); kok.classList.toggle('canli', on); if (!on) basa(); sahne?.ac(on); guncelle(); if (sahne || yukleniyor || !yakin || !on) return; yukleniyor = true;
-    try { await document.fonts.load(`800 40px ${getComputedStyle(document.documentElement).getPropertyValue('--baslik')}`, 'A').catch(() => {}); const { createKamyon } = await import('./kamyon.js'); sahne = await createKamyon(kok); kok.sahne = sahne; secili().forEach((k) => sahne.kitap(k, true)); sahne.ac(motionOn()); guncelle(); } catch (h) { console.error(h); sahne = null; kok.classList.remove('canli'); guncelle(); }
+    const on = uc3() && motionOn(); kok.classList.toggle('canli', on); if (!on) basa(); sahne?.ac(on); guncelle(); if (sahne || yukleniyor || !yakin || !on) return; yukleniyor = true;
+    try { await document.fonts.load(`800 40px ${getComputedStyle(document.documentElement).getPropertyValue('--baslik')}`, 'A').catch(() => {}); const { createKamyon } = await import('./kamyon.js'); sahne = await sirayla(kok, () => createKamyon(kok)); kok.sahne = sahne; secili().forEach((k) => sahne.kitap(k, true)); sahne.ac(motionOn()); guncelle(); } catch (h) { console.error(h); sahne = null; kok.classList.remove('canli'); guncelle(); }
   };
-  kur(); addEventListener('hareket', kur); new IntersectionObserver((es, io) => { if (es.some((e) => e.isIntersecting)) { io.disconnect(); yakin = true; kur(); } }, { rootMargin: '1000px' }).observe(kok);
+  kur(); addEventListener('hareket', kur); new IntersectionObserver((es, io) => { if (es.some((e) => e.isIntersecting)) { io.disconnect(); yakin = true; kur(); } }, { rootMargin: YAKIN }).observe(kok);
 }
 
 /* ---- şişedeki mektup: mektup ve form 3D olmadan da çalışır; kaydı site.js gönderir, şişe yalnız kayıt gerçekten alınınca yola çıkar ---- */
@@ -154,8 +162,8 @@ for (const kok of $$('[data-sise]')) {
   posta.addEventListener('input', () => sahne?.yaz(posta.value.length / 20));
   form.addEventListener('temizlendi', () => { const r = kart.getBoundingClientRect(); if (acik) { acik = false; goster(false); dokun.setAttribute('aria-expanded', 'false'); dokun.setAttribute('aria-label', dokun.dataset.ac); } if (canli()) sahne.gonder(r); });
   const kur = async () => {
-    const on = gl && motionOn(); kok.classList.toggle('canli', on); sahne?.ac(on); if (sahne || yukleniyor || !yakin || !on) return; yukleniyor = true;
-    try { const { createSise } = await import('./sise.js'); sahne = await createSise(kok); kok.sahne = sahne; sahne.yaz(posta.value.length / 20); sahne.ac(motionOn()); } catch (h) { console.error(h); sahne = null; kok.classList.remove('canli'); }
+    const on = uc3() && motionOn(); kok.classList.toggle('canli', on); sahne?.ac(on); if (sahne || yukleniyor || !yakin || !on) return; yukleniyor = true;
+    try { const { createSise } = await import('./sise.js'); sahne = await sirayla(kok, () => createSise(kok)); kok.sahne = sahne; sahne.yaz(posta.value.length / 20); sahne.ac(motionOn()); } catch (h) { console.error(h); sahne = null; kok.classList.remove('canli'); }
   };
-  kur(); addEventListener('hareket', kur); new IntersectionObserver((es, io) => { if (es.some((e) => e.isIntersecting)) { io.disconnect(); yakin = true; kur(); } }, { rootMargin: '1000px' }).observe(kok);
+  kur(); addEventListener('hareket', kur); new IntersectionObserver((es, io) => { if (es.some((e) => e.isIntersecting)) { io.disconnect(); yakin = true; kur(); } }, { rootMargin: YAKIN }).observe(kok);
 }

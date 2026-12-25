@@ -1,6 +1,7 @@
 // İletişim sayfasındaki posta kutusu: form doldukça mektup yazılır; mesaj alınınca mektup katlanıp zarfa girer, zarf kutuya atlar, kuş alıp götürür.
 // Formla bağlantı iletisim.js'te; sahne yalnız çizer. Her şey .postayer kutusunun içine göre ölçeklenir (6,4 birim), kuş için tuval daha geniştir.
 import * as THREE from 'three';
+import { cizici, erken, hazirla } from './cizim.js';
 import gsap from 'gsap';
 import { makeDuck } from './duck.js';
 import { $ } from './ortak.js';
@@ -10,7 +11,7 @@ const YER = V(.12, .92, 1.7), AGIZ = V(.02, 3.02, 1.75); // zarfın kütük üst
 
 export async function createPosta(kok) {
   const yerD = $('.postayer', kok), canvas = $('canvas', kok), small = innerWidth < 760;
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' }); renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap; renderer.shadowMap.autoUpdate = false;
+  const renderer = cizici({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' }); renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap; renderer.shadowMap.autoUpdate = false;
   const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(FOV, 1, 1, 90), dunya = new THREE.Group(); scene.add(dunya, new THREE.HemisphereLight('#ffffff', '#d9efc9', 2.15));
   const isik = new THREE.DirectionalLight('#fff3dc', 2.2); isik.position.set(-5, 9, 11); isik.castShadow = true; isik.shadow.mapSize.setScalar(small ? 1024 : 2048); Object.assign(isik.shadow.camera, { left: -6, right: 6, top: 8, bottom: -4, near: 1, far: 34 }); isik.shadow.bias = -.0006; isik.shadow.normalBias = .025; isik.shadow.radius = 5; dunya.add(isik, isik.target);
   const kagit = await new THREE.TextureLoader().loadAsync('/gorsel/kagit.webp').then((t) => { t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.setScalar(.35); return t; }).catch(() => null);
@@ -109,13 +110,13 @@ export async function createPosta(kok) {
     zarf.scale.setScalar(Math.max(.001, b));
   }
   function adimla(now) {
-    raf = requestAnimationFrame(adimla); const gecen = son ? now - son : 16; son = now; t += Math.min(.04, gecen / 1000); kare++; kirli--;
+    raf = requestAnimationFrame(adimla); if (erken(now, son)) return; const gecen = son ? now - son : 16; son = now; t += Math.min(.04, gecen / 1000); kare++; kirli--;
     fps.push(gecen); if (fps.length > 90) { const m = [...fps].sort((a, c) => a - c)[45]; fps.length = 0; if (m > 25 && kalite > .7) { kalite -= .15; boyut(); } }
     bakis = lerp(bakis, akis ? .1 : Math.sin(t * .45) > .55 ? -.5 : -.02, .04); ordek.look(bakis, Math.sin(t * .8) * .03); if (t > kirp) { ordek.blink(); kirp = t + 2 + Math.random() * 3; }
     ciz(); renderer.shadowMap.needsUpdate = kare % 2 === 0 || kirli > 0; renderer.render(scene, camera);
   }
   const isle = () => { const calis = acik && gorunuyor && !document.hidden; if (calis && !raf) { son = 0; fps.length = 0; kirli = 3; raf = requestAnimationFrame(adimla); } else if (!calis && raf) { cancelAnimationFrame(raf); raf = 0; } };
-  boyut(); ciz(); renderer.compile(scene, camera); renderer.shadowMap.needsUpdate = true; renderer.render(scene, camera);
+  boyut(); ciz(); await hazirla(renderer, scene, camera); renderer.shadowMap.needsUpdate = true; renderer.render(scene, camera);
   new IntersectionObserver((es) => { gorunuyor = es.at(-1).isIntersecting; isle(); }).observe(kok); document.addEventListener('visibilitychange', isle); const izle = new ResizeObserver(boyut); izle.observe(canvas); izle.observe(yerD);
   return {
     gonder, selam, bak: () => { if (!akis) ordek.flap(1); },

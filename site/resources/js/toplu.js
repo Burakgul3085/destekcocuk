@@ -1,5 +1,5 @@
 // Toplu alım sayfası: kitap rafı, adetler, yük listesi ve bunların 3D kamyonla (depo.js) bağlantısı. Seçim ve form 3D olmadan da çalışır.
-import { $, $$, duz, motionOn } from './ortak.js';
+import { $, $$, duz, motionOn, uc3 } from './ortak.js';
 
 const dil = document.documentElement.lang, sayi = (n) => n.toLocaleString(dil), EN_COK = 99999, IKI_SUTUN = matchMedia('(min-width:1001px)');
 const oku = (k) => Math.min(EN_COK, parseInt(k.value.replace(/\D/g, ''), 10) || 0);
@@ -91,9 +91,9 @@ if (form && kok) {
   for (const k of kitaplar) if (k.kutu.checked && !k.sira) sec(k, true); raflar.forEach((r) => r.suz()); yenile();
 
   /* ---- 3D sahne: sayfa yüklendikten sonra gelir; hareket kapalıysa ya da açılamazsa resimler kalır ---- */
-  const gorusler = $$('canvas[data-gorus]').map((kanvas) => ({ kanvas, yer: $('.depoyer', kanvas.parentElement) })), gl = (() => { try { return !!document.createElement('canvas').getContext('webgl2'); } catch { return false; } })(), sayfa = document.body; let yukleniyor = false;
+  const gorusler = $$('canvas[data-gorus]').map((kanvas) => ({ kanvas, yer: $('.depoyer', kanvas.parentElement) })), sayfa = document.body; let yukleniyor = false;
   const kur = async () => {
-    const on = gl && motionOn(); sayfa.classList.toggle('depocanli', !!sahne && on); sahne?.ac(on); if (sahne || yukleniyor || !on) return; yukleniyor = true;
+    const on = uc3() && motionOn(); sayfa.classList.toggle('depocanli', !!sahne && on); sahne?.ac(on); if (sahne || yukleniyor || !on) return; yukleniyor = true;
     try { await document.fonts.load(`800 40px ${getComputedStyle(document.documentElement).getPropertyValue('--baslik')}`, 'A').catch(() => {}); const { createDepo } = await import('./depo.js'); sahne = await createDepo(gorusler, { tabela: v.tabela }); kok.sahne = sahne; secili().forEach((k) => kamyona(k)); if (kok.classList.contains('gitti')) sahne.gonder(); sayfa.classList.toggle('depocanli', motionOn()); sahne.ac(motionOn()); } catch (h) { console.error(h); sahne = null; sayfa.classList.remove('depocanli'); }
   };
   addEventListener('hareket', kur); if (document.readyState === 'complete') kur(); else addEventListener('load', kur, { once: true });

@@ -154,7 +154,7 @@ class BookResource extends Resource
         $missing = fn (Book $book) => $book->editions->flatMap(fn (Edition $e) => array_map(fn ($m) => $e->languageLabel('tr').': '.$m, $e->missing()));
 
         return $table
-            ->modifyQueryUsing(fn (Builder $query) => $query->with(['editions.front', 'authors']))
+            ->modifyQueryUsing(fn (Builder $query) => $query->with(['editions.front', 'authors'])->withExists('visibleEditions'))
             ->columns([
                 ImageColumn::make('cover')->label('')->state(fn (Book $r) => $r->editions->first()?->front?->url(480))->imageHeight(64)->extraImgAttributes(['loading' => 'lazy', 'alt' => '']),
                 TextColumn::make('title')->label('Ad')->weight('bold')->wrap()->sortable()->description(fn (Book $r) => $r->authors->pluck('name')->join(', '))
@@ -203,7 +203,7 @@ class BookResource extends Resource
     {
         return Action::make('open')->label(fn (Book $record) => $record->isLive() ? 'Sitede gör' : 'Taslağı gör')->color('gray')->icon(Heroicon::OutlinedArrowTopRightOnSquare)
             ->url(fn (Book $record) => $record->isLive() ? lroute('books.show', $record->slug, 'tr') : $record->draftUrl(), shouldOpenInNewTab: true)
-            ->visible(fn (Book $record) => $record->visibleEditions()->exists());
+            ->visible(fn (Book $record) => $record->getAttributes()['visible_editions_exists'] ?? $record->visibleEditions()->exists());
     }
 
     public static function getRecordSubNavigation(Page $page): array

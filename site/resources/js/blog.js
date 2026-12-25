@@ -1,5 +1,5 @@
 // Blog: listedeki dergi köşkü ve askılar; yazı sayfasında okuma çubuğu, başlık listesi, bağlantı kopyalama
-import { $, $$, motionOn } from './ortak.js';
+import { $, $$, motionOn, uc3 } from './ortak.js';
 
 /* ---- askılar görününce dergiler ipe takılır ---- */
 const askilar = $$('.aski');
@@ -32,9 +32,9 @@ $('.bosnot')?.addEventListener('click', (e) => { const g = $('#yorum-ad'); if (!
 /* ---- 3D köşk: sayfa yüklendikten sonra gelir; hareket kapalıysa ya da açılamazsa resmi kalır ---- */
 const kosk = $('[data-kosk]');
 if (kosk) {
-  const gl = (() => { try { return !!document.createElement('canvas').getContext('webgl2'); } catch { return false; } })(), sayfa = document.body; let sahne = null, yukleniyor = false;
+  const sayfa = document.body; let sahne = null, yukleniyor = false;
   const kur = async () => {
-    const on = gl && motionOn(); sayfa.classList.toggle('koskcanli', !!sahne && on); sahne?.ac(on); if (sahne || yukleniyor || !on) return; yukleniyor = true;
+    const on = uc3() && motionOn(); sayfa.classList.toggle('koskcanli', !!sahne && on); sahne?.ac(on); if (sahne || yukleniyor || !on) return; yukleniyor = true;
     try {
       await document.fonts.load(`800 40px ${getComputedStyle(document.documentElement).getPropertyValue('--baslik')}`, 'A').catch(() => {});
       const { createKosk } = await import('./kosk.js'); sahne = await createKosk($('canvas', kosk), $('.koskyer', kosk), kosk.closest('.koskust'), JSON.parse(kosk.dataset.kosk)); kosk.sahne = sahne; sayfa.classList.toggle('koskcanli', motionOn()); sahne.ac(motionOn());

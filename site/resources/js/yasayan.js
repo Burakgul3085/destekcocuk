@@ -1,5 +1,6 @@
 // Dört yaşayan kitap: gözleri, elleri ve ayakları var. Dışarıdan model yok, hepsi burada çizilir. Ölçü: raf y=0, kitap boyu birkaç birim.
 import * as THREE from 'three';
+import { cizici, erken, hazirla } from './cizim.js';
 
 const PI = Math.PI, { clamp, lerp } = THREE.MathUtils, YER = .34;
 const KITAP = [
@@ -12,7 +13,7 @@ const KITAP = [
 class Yay { constructor(x = 0, k = 90, d = 14) { this.x = this.h = x; this.v = 0; this.k = k; this.d = d; } adim(t) { this.v += ((this.h - this.x) * this.k - this.v * this.d) * t; this.x += this.v * t; return this.x; } }
 
 export async function createKitaplar(kok) {
-  const tuval = kok.querySelector('canvas'), renderer = new THREE.WebGLRenderer({ canvas: tuval, alpha: true, antialias: true, powerPreference: 'low-power' });
+  const tuval = kok.querySelector('canvas'), renderer = cizici({ canvas: tuval, alpha: true, antialias: true, powerPreference: 'low-power' });
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap; renderer.setClearColor(0, 0);
   const scene = new THREE.Scene(), kamera = new THREE.PerspectiveCamera(24, 1.5, 1, 60); kamera.position.set(0, 3.2, 16.4); kamera.lookAt(0, 2.05, 0);
   scene.add(new THREE.HemisphereLight('#FFFFFF', '#C9A27A', 2)); const g = new THREE.DirectionalLight('#FFF1DA', 2.1); g.position.set(-4.5, 8, 9); g.castShadow = true; g.shadow.mapSize.setScalar(1024); g.shadow.radius = 5; g.shadow.bias = -.0005; g.shadow.normalBias = .025; Object.assign(g.shadow.camera, { left: -6, right: 6, top: 6, bottom: -3, near: 1, far: 26 }); scene.add(g);
@@ -104,12 +105,12 @@ export async function createKitaplar(kok) {
     }
   }
   const boyut = () => { const w = kok.clientWidth, h = kok.clientHeight; if (!w || !h) return; renderer.setPixelRatio(Math.min(devicePixelRatio, 2)); renderer.setSize(w, h, false); kamera.aspect = w / h; kamera.updateProjectionMatrix(); };
-  const dongu = (t) => { istek = requestAnimationFrame(dongu); const dt = Math.min(.05, (t - son) / 1000 || .016); son = t; for (let i = 0; i < 2; i++) hesapla(dt / 2); renderer.render(scene, kamera); };
+  const dongu = (t) => { istek = requestAnimationFrame(dongu); if (erken(t, son)) return; const dt = Math.min(.05, (t - son) / 1000 || .016); son = t; for (let i = 0; i < 2; i++) hesapla(dt / 2); renderer.render(scene, kamera); };
   const calis = () => { cancelAnimationFrame(istek); if (!document.hidden) { son = performance.now(); istek = requestAnimationFrame(dongu); } };
   new ResizeObserver(() => { boyut(); renderer.render(scene, kamera); }).observe(kok); document.addEventListener('visibilitychange', calis);
   tuval.addEventListener('webglcontextlost', (e) => { e.preventDefault(); cancelAnimationFrame(istek); tuval.closest('.canli')?.classList.remove('canli'); });
   tuval.addEventListener('pointerdown', (e) => { const r = tuval.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * 2 - 1; const q = kitaplar.reduce((a, b) => Math.abs(a.ekran.x - x) < Math.abs(b.ekran.x - x) ? a : b); if (zaman - q.hop > .55) q.hop = zaman; });
-  boyut(); for (let i = 0; i < 30; i++) hesapla(1 / 60); renderer.render(scene, kamera); calis();
+  boyut(); for (let i = 0; i < 30; i++) hesapla(1 / 60); await hazirla(renderer, scene, kamera); renderer.render(scene, kamera); calis();
   return {
     durum(h) { if (h !== hal) { hal = h; halZaman = zaman; } }, bak(x, y) { fare.x = x; fare.y = y; },
     /** Durağan resim için: tek kare, saydam zemin */

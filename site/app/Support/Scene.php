@@ -122,15 +122,15 @@ class Scene
         }, $pieces)));
     }
 
-    /** @return array{u: string, r: float, tabela?: list<float>}|null Adresi ve boy/en oranı */
-    public static function picture(?string $name): ?array
+    /** @return array{u: string, r: float, tabela?: list<float>}|null Adresi ve boy/en oranı; görsel eldeyse verilir, yeniden sorulmaz */
+    public static function picture(?string $name, ?Media $media = null): ?array
     {
         [$type, $key] = explode(':', (string) $name, 2) + [1 => ''];
 
         if ($type === 'hazir' && ($p = self::library()[$key] ?? null)) {
             return ['u' => "/gorsel/sahne/{$key}.webp", 'r' => round($p['h'] / $p['w'], 4)] + (isset($p['tabela']) ? ['tabela' => $p['tabela']] : []);
         }
-        $media = $type === 'medya' ? Media::find((int) $key) : null;
+        $media = $type === 'medya' ? $media ?? Media::find((int) $key) : null;
 
         return $media?->width && $media->height ? ['u' => parse_url($media->url(960), PHP_URL_PATH), 'r' => round($media->height / $media->width, 4)] : null;
     }

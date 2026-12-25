@@ -1,6 +1,7 @@
 // Blog girişindeki dergi köşkü: baykuş satıcı, Vakvak müşteri. Askılarda blogdaki öteki yazıların gerçek kapakları durur; basınca yazı açılır.
 // En yeni yazının dergisi sayfanın kendi bağlantısıdır (.tezgah), sahne yalnız çevresini çizer.
 import * as THREE from 'three';
+import { cizici, erken, hazirla } from './cizim.js';
 import gsap from 'gsap';
 import { aletler } from './arac.js';
 import { makeDuck } from './duck.js';
@@ -9,7 +10,7 @@ const FOV = 24, EN = 9.2, YER = .7, EGIM = .1, PI = Math.PI, clamp = THREE.MathU
 
 export async function createKosk(kanvas, yer, alan, { tabela, dergiler }) {
   const small = innerWidth < 760, baslik = getComputedStyle(document.documentElement).getPropertyValue('--baslik') || 'sans-serif';
-  const renderer = new THREE.WebGLRenderer({ canvas: kanvas, antialias: true, alpha: true, powerPreference: 'high-performance' }); renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap; renderer.shadowMap.autoUpdate = false;
+  const renderer = cizici({ canvas: kanvas, antialias: true, alpha: true, powerPreference: 'high-performance' }); renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap; renderer.shadowMap.autoUpdate = false;
   const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(FOV, 1, 1, 90); scene.add(new THREE.HemisphereLight('#eceaff', '#d69c90', 2.1));
   const isik = new THREE.DirectionalLight('#ffe2c4', 1.75); isik.position.set(-5, 9, 12); isik.castShadow = true; isik.shadow.mapSize.setScalar(small ? 1024 : 2048); Object.assign(isik.shadow.camera, { left: -7, right: 7, top: 8, bottom: -4, near: 1, far: 34 }); isik.shadow.bias = -.0007; isik.shadow.normalBias = .025; isik.shadow.radius = 5; scene.add(isik);
   const lamba = new THREE.PointLight('#FFC765', 9, 7, 1.5); lamba.position.set(.9, 3.5, 1); const dunya = new THREE.Group(); dunya.rotation.x = EGIM; dunya.add(lamba); scene.add(dunya);
@@ -117,13 +118,13 @@ export async function createKosk(kanvas, yer, alan, { tabela, dergiler }) {
   }
   let acil = false;
   function adimla(now) {
-    raf = requestAnimationFrame(adimla); const gecen = son ? now - son : 16, dt = Math.min(.04, gecen / 1000); son = now; t += dt; kare++; kirli--;
+    raf = requestAnimationFrame(adimla); if (erken(now, son)) return; const gecen = son ? now - son : 16, dt = Math.min(.04, gecen / 1000); son = now; t += dt; kare++; kirli--;
     fps.push(gecen); if (fps.length > 90) { const m = [...fps].sort((a, b) => a - b)[45]; fps.length = 0; if (m > 25 && kalite > .7) { kalite -= .15; boyut(); } }
     sahne(dt); renderer.shadowMap.needsUpdate = kare % 2 === 0 || kirli > 0; ciziyor();
   }
   const isle = () => { const calis = acik && gorunur && !document.hidden; if (calis && !raf) { son = 0; fps.length = 0; boya(); raf = requestAnimationFrame(adimla); } else if (!calis && raf) { cancelAnimationFrame(raf); raf = 0; } };
   new IntersectionObserver((es) => { gorunur = es.at(-1).isIntersecting; isle(); }).observe(kanvas); document.addEventListener('visibilitychange', isle); const ro = new ResizeObserver(() => { boyut(); if (!raf) { renderer.shadowMap.needsUpdate = true; ciziyor(); } }); ro.observe(kanvas); ro.observe(yer);
-  boyut(); sahne(0); renderer.compile(scene, camera); renderer.shadowMap.needsUpdate = true; ciziyor();
+  boyut(); sahne(0); await hazirla(renderer, scene, camera); renderer.shadowMap.needsUpdate = true; ciziyor();
   return {
     ac(on) { if (acik === on) return; acik = on; if (on) boyut(); isle(); }, sevin(on) { acil = on; if (on && raf) { for (const a of asili) a.v += .5; ordek.flap(1); } },
     // Hareketsiz resim için: yazısız tabela ve boş kapaklarla
