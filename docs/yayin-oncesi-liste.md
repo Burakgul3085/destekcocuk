@@ -6,7 +6,7 @@ Son denetimde (7. adım) çıkan, sitenin açılmasından önce tamamlanması ge
 
 Bunlar henüz gelmedi. Site bunlar olmadan da çalışıyor ama yerlerinde örnek ya da varsayılan bilgi duruyor.
 
-- Logo ve sekme simgesi (Ayarlar → Site bilgileri). Şu an çizilmiş geçici ördek logosu görünüyor.
+- Logo ve sekme simgesi (Görünüm → Site ve şirket bilgileri). Şu an çizilmiş geçici ördek logosu görünüyor.
 - Gerçek ördek çizimi. Ana sayfadaki 3D ördek geçici modeldir.
 - Kitaplar: kapak, arka kapak, önizleme sayfaları (PDF), fiyat ve Destek Dükkan adresi.
 - Yazar ve çizerler: fotoğraf, kısa tanıtım; "o" yerine kadın/erkek seçimi gerekiyorsa söylenmeli.

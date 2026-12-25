@@ -2,7 +2,7 @@
 
 namespace Tests\Feature;
 
-use App\Filament\Pages\CompanySettings;
+use App\Filament\Pages\SiteInfo;
 use App\Models\ActivityLog;
 use App\Models\Page;
 use App\Support\Company;
@@ -48,9 +48,9 @@ class CompanyTest extends TestCase
         Page::query()->toBase()->update(['updated_at' => '2026-01-05 10:00:00']);
         $this->get('/kvkk')->assertSee('<mark>[Şirket unvanı]</mark>', false);
         $this->assertStringContainsString('doldurulmamış 8 yer', $this->gaps());
-        $this->assertStringContainsString('/yonetim/sirket-bilgileri', $this->gaps());
+        $this->assertStringContainsString('/yonetim/site-bilgileri?tab=sirket', $this->gaps());
 
-        Livewire::test(CompanySettings::class)->assertDontSee('hiçbir yasal sayfada')->fillForm(self::FULL)->call('save')->assertHasNoFormErrors()
+        Livewire::test(SiteInfo::class)->assertDontSee('hiçbir yasal sayfada')->fillForm(self::FULL)->call('save')->assertHasNoFormErrors()
             ->assertNotified();
 
         $this->get('/kvkk')->assertOk()->assertSee('Deneme Yayıncılık A.Ş.')->assertSee('0123 4567 8901 2345')->assertSee('Deneme Sunucu, Almanya')->assertSee('30 gün')->assertDontSee('<mark>', false);
@@ -61,20 +61,36 @@ class CompanyTest extends TestCase
         $this->assertSame('2026-01-05', Page::where('slug', 'gizlilik-politikasi')->first()->updated_at->toDateString(), 'metni değişmeyen sayfanın tarihi değişmez');
         $this->assertStringContainsString('şirket bilgilerini', ActivityLog::latest('id')->first()->toJson(JSON_UNESCAPED_UNICODE));
 
-        Livewire::test(CompanySettings::class)->assertFormSet(['company.name' => 'Deneme Yayıncılık A.Ş.'])->fillForm(['company.name' => 'Yeni Unvan Ltd. Şti.', 'company.kep' => ''])->call('save')->assertHasNoFormErrors();
+        Livewire::test(SiteInfo::class)->assertFormSet(['company.name' => 'Deneme Yayıncılık A.Ş.'])->fillForm(['company.name' => 'Yeni Unvan Ltd. Şti.', 'company.kep' => ''])->call('save')->assertHasNoFormErrors();
         $this->get('/kvkk')->assertSee('Yeni Unvan Ltd. Şti.')->assertDontSee('Deneme Yayıncılık')->assertSee('<mark>[KEP adresi]</mark>', false);
         $this->assertStringContainsString('doldurulmamış 1 yer', $this->gaps());
+    }
+
+    public function test_site_and_company_are_saved_together_on_one_screen(): void
+    {
+        $this->asAdmin();
+        Legal::install();
+        Page::query()->toBase()->update(['updated_at' => '2026-01-05 10:00:00']);
+        $this->get('/yonetim')->assertDontSee('sirket-bilgileri', false)->assertSee('Site ve şirket bilgileri');
+
+        Livewire::test(SiteInfo::class)->fillForm(['site.name' => 'Yeni Site Adı', 'company.name' => 'Ortak Kayıt A.Ş.', 'company.host.tr' => 'Deneme Sunucu'])->call('save')->assertHasNoFormErrors();
+        $this->get('/kvkk')->assertSee('Yeni Site Adı')->assertSee('Ortak Kayıt A.Ş.');
+
+        // Yalnız site adı değişince yasal sayfanın tarihi oynamaz
+        Page::query()->toBase()->update(['updated_at' => '2026-01-05 10:00:00']);
+        Livewire::test(SiteInfo::class)->assertFormSet(['company.name' => 'Ortak Kayıt A.Ş.'])->fillForm(['site.name' => 'Başka Ad'])->call('save')->assertHasNoFormErrors();
+        $this->assertSame('2026-01-05', Page::where('slug', 'kvkk')->first()->updated_at->toDateString());
     }
 
     public function test_wrong_long_and_harmful_values(): void
     {
         $this->asAdmin();
         Legal::install();
-        Livewire::test(CompanySettings::class)->fillForm(['company.mersis' => '12345', 'company.kep' => 'adres değil', 'company.email' => 'x', 'company.name' => str_repeat('a', 201)])->call('save')
+        Livewire::test(SiteInfo::class)->fillForm(['company.mersis' => '12345', 'company.kep' => 'adres değil', 'company.email' => 'x', 'company.name' => str_repeat('a', 201)])->call('save')
             ->assertHasFormErrors(['company.mersis', 'company.kep', 'company.email', 'company.name']);
         $this->get('/kvkk')->assertSee('<mark>[Şirket unvanı]</mark>', false);
 
-        Livewire::test(CompanySettings::class)->fillForm(['company.name' => '<script>alert(1)</script> & "Ortakları" $1 \\0', 'company.address' => '   '])->call('save')->assertHasNoFormErrors();
+        Livewire::test(SiteInfo::class)->fillForm(['company.name' => '<script>alert(1)</script> & "Ortakları" $1 \\0', 'company.address' => '   '])->call('save')->assertHasNoFormErrors();
         $this->get('/kvkk')->assertOk()->assertDontSee('<script>alert(1)', false)->assertSee('&lt;script&gt;alert(1)&lt;/script&gt; &amp; ', false)->assertSee('$1 \\0', false)->assertSee('<mark>[Şirketin tebligat adresi]</mark>', false);
     }
 
@@ -83,7 +99,7 @@ class CompanyTest extends TestCase
         $this->asAdmin();
         $this->sitePage(['slug' => 'kvkk', 'legal' => 'kalkan', 'summary' => ['tr' => 'Sorumlu: [Şirket unvanı]', 'en' => null], 'body' => [$this->text('<p>Avukatın metni. [Başka yer]</p>')]]);
         $plain = $this->sitePage(['slug' => 'duz', 'body' => [$this->text('<p>[KEP adresi]</p>')]]);
-        Livewire::test(CompanySettings::class)->assertSee('hiçbir yasal sayfada [KEP adresi] yeri yok')->fillForm(['company.name' => 'Kısa A.Ş.', 'company.kep' => 'a@hs01.kep.tr'])->call('save')->assertHasNoFormErrors();
+        Livewire::test(SiteInfo::class)->assertSee('hiçbir yasal sayfada [KEP adresi] yeri yok')->fillForm(['company.name' => 'Kısa A.Ş.', 'company.kep' => 'a@hs01.kep.tr'])->call('save')->assertHasNoFormErrors();
         $this->get('/kvkk')->assertSee('Sorumlu: Kısa A.Ş.')->assertSee('<mark>[Başka yer]</mark>', false);
         $this->get('/'.$plain->slug)->assertOk()->assertSee('[KEP adresi]');
         $this->assertStringContainsString('Sayfalar bölümünden', $this->gaps()); // bu ekranda karşılığı olmayan yer
@@ -91,8 +107,8 @@ class CompanyTest extends TestCase
 
     public function test_screen_is_closed_to_visitors(): void
     {
-        $this->get('/yonetim/sirket-bilgileri')->assertRedirect('/yonetim/login');
+        $this->get('/yonetim/site-bilgileri')->assertRedirect('/yonetim/login');
         $this->asAdmin();
-        $this->get('/yonetim/sirket-bilgileri')->assertOk()->assertSee('MERSİS numarası');
+        $this->get('/yonetim/site-bilgileri')->assertOk()->assertSee('MERSİS numarası');
     }
 }

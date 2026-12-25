@@ -5,7 +5,7 @@ namespace App\Support;
 use App\Models\Page;
 use Illuminate\Support\Collection;
 
-/** Paneldeki "Şirket bilgileri". Yasal metinlerdeki [Şirket unvanı] gibi yerler, sayfa gösterilirken buradan dolar; metnin kendisi değişmez. */
+/** Paneldeki "Site ve şirket bilgileri" ekranının Şirket sekmesi. Yasal metinlerdeki [Şirket unvanı] gibi yerler, sayfa gösterilirken buradan dolar; metnin kendisi değişmez. */
 class Company
 {
     /** Ayar => [Türkçe metindeki yeri, İngilizce metindeki yeri] */

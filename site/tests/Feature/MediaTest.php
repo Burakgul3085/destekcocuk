@@ -127,7 +127,7 @@ class MediaTest extends TestCase
 
         $this->assertSame('Yeni Ad', Settings::get('site.name'));
         $this->assertSame('New slogan', Settings::get('site.slogan')['en']);
-        $this->assertDatabaseHas('activity_logs', ['sentence' => 'Yönetici Ali, site bilgilerini güncelledi.']);
+        $this->assertDatabaseHas('activity_logs', ['sentence' => 'Yönetici Ali, site ve şirket bilgilerini güncelledi.']);
         Livewire::test(SiteInfo::class)->fillForm(['site.name' => ''])->call('save')->assertHasFormErrors(['site.name' => 'required']);
     }
 

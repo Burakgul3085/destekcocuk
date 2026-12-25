@@ -4,8 +4,8 @@ namespace App\Support;
 
 use App\Enums\NewsletterStatus;
 use App\Enums\TranslationStatus;
-use App\Filament\Pages\CompanySettings;
 use App\Filament\Pages\MailSettings;
+use App\Filament\Pages\SiteInfo;
 use App\Filament\Resources\Forms\FormResource;
 use App\Filament\Resources\Pages\PageResource;
 use App\Models\Form;
@@ -69,7 +69,7 @@ class Health
 
         $company = ($gaps = Legal::gaps()) && Company::missing();
         foreach ($gaps as $title => $count) {
-            $out[] = ["“{$title}” sayfasında doldurulmamış {$count} yer var", 'Sitede renkli görünen köşeli ayraç içindeki yerleri '.($company ? '“Şirket bilgileri” ekranından' : 'Sayfalar bölümünden').' doldurun. Metni yayından önce bir avukat onaylamalı.', $company ? CompanySettings::getUrl() : PageResource::getUrl()];
+            $out[] = ["“{$title}” sayfasında doldurulmamış {$count} yer var", 'Sitede renkli görünen köşeli ayraç içindeki yerleri '.($company ? '“Site ve şirket bilgileri” ekranından' : 'Sayfalar bölümünden').' doldurun. Metni yayından önce bir avukat onaylamalı.', $company ? SiteInfo::getUrl(['tab' => 'sirket']) : PageResource::getUrl()];
         }
 
         return $out;
