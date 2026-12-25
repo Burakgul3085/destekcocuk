@@ -198,7 +198,7 @@ class VisitWorkbook extends ReportWorkbook
             'Geldiği yol ve site' => 'O gün siteye ilk girişte gelinen yer. “Doğrudan”: adresi yazan, sık kullanılanlardan açan ya da kaynağını söylemeyen uygulamalardan gelenler.',
             'Gün ve saat' => 'Kutudaki sayı, o saatte sitede olan kişidir. Birkaç saat gezen biri her saatte sayılır; bu yüzden saatlerin toplamı günün ziyaretçisinden büyük olabilir.',
             'Aramalar' => 'Arama kutusunda Enter’a basılan sözler. E-posta ve telefon gibi kişisel olabilecek yazılar kaydedilmez.',
-            'Bulunamayan adresler' => 'Eski ya da yanlış bağlantılar. Panelde Yönlendirmeler bölümünden doğru sayfaya gönderilebilir.',
+            'Bulunamayan adresler' => 'Eski ya da yanlış bağlantılar. Panelde Taşınan adresler bölümünden doğru sayfaya gönderilebilir.',
             'Ölçüm başlangıcı' => $start ? 'Kalma süresi, gezilen sayfa sayısı, saatler, giriş sayfaları, yollar ve aramalar '.$this->day($start).' gününden beri toplanıyor. Daha önceki günlerde bu bilgiler yok.' : null,
         ]));
     }

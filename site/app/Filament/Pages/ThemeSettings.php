@@ -17,9 +17,9 @@ class ThemeSettings extends SettingsPage
 {
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedSwatch;
 
-    protected static string|UnitEnum|null $navigationGroup = 'Görünüm';
+    protected static string|UnitEnum|null $navigationGroup = 'Site ayarları';
 
-    protected static ?int $navigationSort = 2;
+    protected static ?int $navigationSort = 5;
 
     protected static ?string $title = 'Renkler ve yazı tipleri';
 

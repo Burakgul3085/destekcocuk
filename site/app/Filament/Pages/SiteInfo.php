@@ -23,7 +23,7 @@ class SiteInfo extends SettingsPage
 {
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedIdentification;
 
-    protected static string|UnitEnum|null $navigationGroup = 'Görünüm';
+    protected static string|UnitEnum|null $navigationGroup = 'Site ayarları';
 
     protected static ?int $navigationSort = 1;
 
@@ -96,7 +96,7 @@ class SiteInfo extends SettingsPage
                         TextInput::make('company.name')->label('Şirket unvanı')->maxLength(200)->columnSpanFull()->helperText(fn () => $where('company.name', 'Ticaret sicilindeki tam adı, kısaltmadan.')),
                         TextInput::make('company.mersis')->label('MERSİS numarası')->maxLength(24)->regex('~^\s*(\d[\s-]*){16}$~')->validationMessages(['regex' => 'MERSİS numarası 16 rakamdır.'])->helperText(fn () => $where('company.mersis', '16 rakam.')),
                         TextInput::make('company.kep')->label('KEP adresi')->email()->maxLength(190)->helperText(fn () => $where('company.kep', 'Kayıtlı elektronik posta adresi.')),
-                        TextInput::make('company.address')->label('Tebligat adresi')->maxLength(300)->columnSpanFull()->helperText(fn () => $where('company.address', 'Resmî yazıların gönderileceği adres. İletişim sayfasındaki adres ayrıdır, o “Bilgiler ve sayfalar” ekranından değişir.')),
+                        TextInput::make('company.address')->label('Tebligat adresi')->maxLength(300)->columnSpanFull()->helperText(fn () => $where('company.address', 'Resmî yazıların gönderileceği adres. İletişim sayfasındaki adres ayrıdır, o “İletişim bilgileri” ekranından değişir.')),
                         TextInput::make('company.email')->label('Kişisel veri başvuruları için e-posta')->email()->maxLength(190)->columnSpanFull()->helperText(fn () => $where('company.email')),
                     ]),
                     Section::make('Sitenin çalıştığı hizmetler')->description('Site yayına çıkarken belli olur. Bilgiyi siteyi kuran kişiden alın.')->columns(2)->schema([

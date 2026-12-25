@@ -34,15 +34,17 @@ class PageResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedDocumentText;
 
-    protected static string|UnitEnum|null $navigationGroup = 'İçerik';
+    protected static string|UnitEnum|null $navigationGroup = 'Sayfalar ve blog';
 
     protected static ?int $navigationSort = 4;
 
+    protected static bool $hasTitleCaseModelLabel = false;
+
     protected static ?string $modelLabel = 'sayfa';
 
-    protected static ?string $pluralModelLabel = 'sayfalar';
+    protected static ?string $pluralModelLabel = 'Diğer sayfalar';
 
-    protected static ?string $navigationLabel = 'Sayfalar';
+    protected static ?string $navigationLabel = 'Diğer sayfalar';
 
     protected static ?string $slug = 'sayfalar';
 
@@ -58,7 +60,7 @@ class PageResource extends Resource
             ]),
             Section::make('Sayfanın görünüşü')->description('Tanıtım sayfası: üstte en yeni kitapların kapaklarıyla açılan bir kitap durur; kapakçıklar, adımlar, sayılar ve grup bölümleri kullanılabilir. Yasal sayfa: KVKK, gizlilik, çerez gibi metinler için çizim, “Kısaca” kutusu, içindekiler listesi ve yazdırma düğmesi gelir.')->columns(2)->collapsible()->collapsed(fn (?Page $record) => ! $record?->legal)->schema([
                 Select::make('legal')->label('Görünüş')->options([Showcase::LOOK => 'Tanıtım sayfası (Hakkımızda)'] + array_map(fn (array $look) => "Yasal sayfa: {$look[0]}", Legal::LOOKS))->placeholder('Normal sayfa')->live()->columnSpanFull()
-                    ->helperText('Yasal sayfalarda köşeli ayraç içindeki yerler, örneğin [Şirket unvanı], Görünüm → Site ve şirket bilgileri ekranından dolar; metinde olduğu gibi bırakın. Bilgisi girilmeyen yer sitede renkli görünür. Elle yazacaksanız ayraçları da silin.'),
+                    ->helperText('Yasal sayfalarda köşeli ayraç içindeki yerler, örneğin [Şirket unvanı], Site ayarları → Site ve şirket bilgileri ekranından dolar; metinde olduğu gibi bırakın. Bilgisi girilmeyen yer sitede renkli görünür. Elle yazacaksanız ayraçları da silin.'),
                 Textarea::make('summary.tr')->label(fn (Get $get) => $get('legal') === Showcase::LOOK ? 'Başlığın altındaki yazı' : 'Kısaca')->rows(5)->maxLength(900)->visible(fn (Get $get) => filled($get('legal')))
                     ->helperText(fn (Get $get) => $get('legal') === Showcase::LOOK ? 'Bir iki cümle yeter. Boşsa yalnız başlık görünür.' : 'Her satır bir madde olur, en çok 8 satır. Boşsa kutu görünmez.'),
                 Textarea::make('summary.en')->label(fn (Get $get) => $get('legal') === Showcase::LOOK ? 'Başlığın altındaki yazı (İngilizce)' : 'Kısaca (İngilizce)')->rows(5)->maxLength(Translator::limit(900))->visible(fn (Get $get) => filled($get('legal')))->helperText('Boşsa İngilizce sitede Türkçesi görünür.'),

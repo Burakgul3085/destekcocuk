@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\AgeGroups;
 
+use App\Filament\Resources\Genres\GenreResource;
 use App\Filament\Support\TaxonomyResource;
 use App\Models\AgeGroup;
 use BackedEnum;
@@ -21,9 +22,15 @@ class AgeGroupResource extends TaxonomyResource
 
     protected static bool $hasTitleCaseModelLabel = false;
 
-    protected static ?string $navigationLabel = 'Yaş grupları';
+    protected static ?string $navigationLabel = 'Yaş grupları ve türler';
 
     protected static ?string $slug = 'yas-gruplari';
+
+    /** Türler sekmesindeyken de menüde bu satır seçili görünür */
+    public static function getNavigationItemActiveRoutePattern(): array
+    {
+        return [parent::getNavigationItemActiveRoutePattern(), GenreResource::getNavigationItemActiveRoutePattern()];
+    }
 
     protected static function path(): string
     {

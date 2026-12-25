@@ -102,7 +102,7 @@ class CompanyTest extends TestCase
         Livewire::test(SiteInfo::class)->assertSee('hiçbir yasal sayfada [KEP adresi] yeri yok')->fillForm(['company.name' => 'Kısa A.Ş.', 'company.kep' => 'a@hs01.kep.tr'])->call('save')->assertHasNoFormErrors();
         $this->get('/kvkk')->assertSee('Sorumlu: Kısa A.Ş.')->assertSee('<mark>[Başka yer]</mark>', false);
         $this->get('/'.$plain->slug)->assertOk()->assertSee('[KEP adresi]');
-        $this->assertStringContainsString('Sayfalar bölümünden', $this->gaps()); // bu ekranda karşılığı olmayan yer
+        $this->assertStringContainsString('Diğer sayfalar bölümünden', $this->gaps()); // bu ekranda karşılığı olmayan yer
     }
 
     public function test_screen_is_closed_to_visitors(): void

@@ -13,7 +13,8 @@ class GenreResource extends TaxonomyResource
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedTag;
 
-    protected static ?int $navigationSort = 7;
+    /** Menüde ayrı yeri yok: "Yaş grupları ve türler" ekranının ikinci sekmesi */
+    protected static bool $shouldRegisterNavigation = false;
 
     protected static ?string $modelLabel = 'tür';
 

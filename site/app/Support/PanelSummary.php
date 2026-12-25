@@ -114,7 +114,7 @@ class PanelSummary
             $live = fn (Builder $q) => $q->withoutTrashed();
             $filter = fn (string $name) => ['filters' => [$name => ['isActive' => 1]]];
             $all = [
-                ['Okunmamış başvuru', 'Gelen kutusunda sizi bekliyor.', FormSubmission::where('status', SubmissionStatus::Fresh)->count(), SubmissionResource::getUrl(), Heroicon::OutlinedInbox, 'Başvurular'],
+                ['Okunmamış başvuru', 'Gelen mesajlar bölümünde sizi bekliyor.', FormSubmission::where('status', SubmissionStatus::Fresh)->count(), SubmissionResource::getUrl(), Heroicon::OutlinedInbox, 'Başvurular'],
                 ['Onay bekleyen yorum', 'Onaylamadan sitede görünmez.', Comment::where('status', CommentStatus::Pending)->count(), CommentResource::getUrl(), Heroicon::OutlinedChatBubbleLeftRight, 'Yorumlar'],
                 ['Çıkış günü gelen ön sipariş', 'Kitap çıktıysa durumunu “Satışta” yapın.', Edition::where('stock', Stock::Preorder)->whereHas('book', fn ($q) => $live($q)->whereDate('released_on', '<=', today()))->count(), Prices::getUrl(), Heroicon::OutlinedCalendarDays, 'Ön siparişler'],
                 ['Bilgisi eksik kitap', 'Kapağı, fiyatı ya da Dükkan adresi yok.', Book::whereHas('editions', fn ($q) => $q->incomplete())->count(), BookResource::getUrl('index', $filter('missing')), Heroicon::OutlinedBookOpen, 'Kitap bilgileri'],

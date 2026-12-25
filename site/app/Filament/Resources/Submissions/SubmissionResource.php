@@ -26,17 +26,17 @@ class SubmissionResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedInbox;
 
-    protected static string|UnitEnum|null $navigationGroup = 'İletişim';
+    protected static string|UnitEnum|null $navigationGroup = 'Mesajlar ve bülten';
 
     protected static ?int $navigationSort = 1;
 
     protected static ?string $modelLabel = 'başvuru';
 
-    protected static ?string $pluralModelLabel = 'Gelen kutusu';
+    protected static ?string $pluralModelLabel = 'Gelen mesajlar';
 
     protected static bool $hasTitleCaseModelLabel = false;
 
-    protected static ?string $navigationLabel = 'Gelen kutusu';
+    protected static ?string $navigationLabel = 'Gelen mesajlar';
 
     protected static ?string $slug = 'gelen-kutusu';
 
@@ -82,7 +82,7 @@ class SubmissionResource extends Resource
                 BulkAction::make('istenmeyen')->label('İstenmeyen say')->icon(Heroicon::OutlinedNoSymbol)->action($all(SubmissionStatus::Spam))->deselectRecordsAfterCompletion(),
                 DeleteBulkAction::make()->modalDescription('Seçilen başvurular çöp kutusuna taşınır, 30 gün içinde geri yüklenebilir.'),
             ])
-            ->emptyStateHeading('Burada başvuru yok')->emptyStateIcon(self::$navigationIcon);
+            ->emptyStateHeading('Burada mesaj yok')->emptyStateIcon(self::$navigationIcon);
     }
 
     public static function deleteAction(): DeleteAction

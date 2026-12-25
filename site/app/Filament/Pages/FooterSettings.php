@@ -19,11 +19,11 @@ class FooterSettings extends SettingsPage
 {
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedLink;
 
-    protected static string|UnitEnum|null $navigationGroup = 'Görünüm';
+    protected static string|UnitEnum|null $navigationGroup = 'Site ayarları';
 
-    protected static ?int $navigationSort = 5;
+    protected static ?int $navigationSort = 3;
 
-    protected static ?string $title = 'Sosyal medya, markalar ve künye';
+    protected static ?string $title = 'Sosyal medya ve markalar';
 
     protected static ?string $slug = 'alt-bilgi';
 

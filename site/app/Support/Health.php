@@ -51,7 +51,7 @@ class Health
         }
         $silent = Form::open()->get()->filter(fn (Form $f) => ! $f->notify)->pluck('name');
         if ($silent->isNotEmpty()) {
-            $out[] = ['Bildirim adresi olmayan form var', $silent->join(', ').': yeni başvuru gelince kimseye e-posta gitmez, yalnız gelen kutusuna düşer. Formlar bölümünden adres ekleyin.', FormResource::getUrl()];
+            $out[] = ['Bildirim adresi olmayan form var', $silent->join(', ').': yeni başvuru gelince kimseye e-posta gitmez, yalnız Gelen mesajlar bölümüne düşer. Formlar bölümünden adres ekleyin.', FormResource::getUrl()];
         }
         if (FormSubmission::where(fn ($q) => $q->where('notice_state', 'bekliyor')->orWhere('reply_state', 'bekliyor'))->whereNull('mail_error')->where('created_at', '<', now()->subMinutes(15))->exists()) {
             $out[] = ['E-postalar sırada bekliyor', 'Sunucudaki arka plan işleri çalışmıyor olabilir. Siteyi kuran kişiye haber verin.'];
@@ -69,7 +69,7 @@ class Health
 
         $company = ($gaps = Legal::gaps()) && Company::missing();
         foreach ($gaps as $title => $count) {
-            $out[] = ["“{$title}” sayfasında doldurulmamış {$count} yer var", 'Sitede renkli görünen köşeli ayraç içindeki yerleri '.($company ? '“Site ve şirket bilgileri” ekranından' : 'Sayfalar bölümünden').' doldurun. Metni yayından önce bir avukat onaylamalı.', $company ? SiteInfo::getUrl(['tab' => 'sirket']) : PageResource::getUrl()];
+            $out[] = ["“{$title}” sayfasında doldurulmamış {$count} yer var", 'Sitede renkli görünen köşeli ayraç içindeki yerleri '.($company ? '“Site ve şirket bilgileri” ekranından' : 'Diğer sayfalar bölümünden').' doldurun. Metni yayından önce bir avukat onaylamalı.', $company ? SiteInfo::getUrl(['tab' => 'sirket']) : PageResource::getUrl()];
         }
 
         return $out;

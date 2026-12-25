@@ -109,7 +109,7 @@ class BodyBuilder
             ]),
             Block::make('grup')->icon(Heroicon::OutlinedBuildingLibrary)->label($label('Grup ve tarihçe'))->columns(2)->schema([
                 ...$heading('Tarihler sırayla dizilir.'),
-                Toggle::make('logolar')->label('Grup yayınevlerinin logolarını göster')->default(true)->helperText('Logolar “Sosyal medya, markalar ve künye” ekranından gelir.')->columnSpanFull(),
+                Toggle::make('logolar')->label('Grup yayınevlerinin logolarını göster')->default(true)->helperText('Logolar “Sosyal medya ve markalar” ekranından gelir.')->columnSpanFull(),
                 $parts('grup', 'Tarihler', 'Tarih ekle')->schema([TextInput::make('yil.tr')->label('Yıl')->maxLength(12)->placeholder('2006 ya da Bugün'), TextInput::make('yil.en')->label('Yıl (İngilizce)')->maxLength(Translator::limit(12)), ...$name('Başlık', 80), ...$text()]),
             ]),
         ];

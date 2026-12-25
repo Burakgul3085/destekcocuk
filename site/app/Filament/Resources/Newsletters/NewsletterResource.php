@@ -29,9 +29,9 @@ class NewsletterResource extends Resource
 {
     protected static ?string $model = Newsletter::class;
 
-    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedNewspaper;
+    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedPaperAirplane;
 
-    protected static string|UnitEnum|null $navigationGroup = 'İletişim';
+    protected static string|UnitEnum|null $navigationGroup = 'Mesajlar ve bülten';
 
     protected static ?int $navigationSort = 3;
 

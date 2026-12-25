@@ -17,11 +17,11 @@ class SeoSettings extends SettingsPage
 {
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedMagnifyingGlass;
 
-    protected static string|UnitEnum|null $navigationGroup = 'Görünüm';
+    protected static string|UnitEnum|null $navigationGroup = 'Yönetim';
 
-    protected static ?int $navigationSort = 6;
+    protected static ?int $navigationSort = 5;
 
-    protected static ?string $title = 'Google ve paylaşım';
+    protected static ?string $title = 'Google ayarları';
 
     protected static ?string $slug = 'google-ve-paylasim';
 
@@ -32,7 +32,7 @@ class SeoSettings extends SettingsPage
 
     protected static function activityName(): string
     {
-        return 'Google ve paylaşım ayarlarını';
+        return 'Google ayarlarını';
     }
 
     public function form(Schema $schema): Schema
@@ -50,7 +50,7 @@ class SeoSettings extends SettingsPage
                     ->validationMessages(['regex' => 'Kimlik G- ile başlar ve büyük harf ile rakamlardan oluşur. Örnek: G-AB12CD34EF'])
                     ->helperText('Girince sitenin altında çerez izni sorulur. İzin veren ziyaretçide Google Analytics çalışır, vermeyende hiç yüklenmez.'),
                 Select::make('stats.cookie_page')->label('Çerez politikası sayfası')->options(fn () => SitePage::all()->mapWithKeys(fn (SitePage $p) => [$p->id => $p->activityTitle()])->all())->placeholder('Seçilmedi')
-                    ->helperText('Çerez izni kutusunda bu sayfaya bağlantı çıkar. Sayfayı “Sayfalar” bölümünden yazın ve yayınlayın.'),
+                    ->helperText('Çerez izni kutusunda bu sayfaya bağlantı çıkar. Sayfayı “Diğer sayfalar” bölümünden yazın ve yayınlayın.'),
             ]),
         ]);
     }

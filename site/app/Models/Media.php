@@ -71,7 +71,7 @@ class Media extends Model
             ...$titles(Post::query(), 'body', 'blog yazısı'), ...$titles(Page::query(), 'body', 'sayfa'), ...$titles(HomeSection::query(), 'data', 'ana sayfa'),
             ...Post::where('cover_id', $id)->limit(5)->get()->map(fn ($p) => "{$p->activityTitle()} (blog yazısı)")->all(),
             ...Person::where('photo_id', $id)->limit(5)->pluck('name')->all(),
-            ...(str_contains(json_encode(Scene::data(), JSON_UNESCAPED_SLASHES), "\"medya:{$id}\"") ? ['Ana sayfa sahnesi'] : []),
+            ...(str_contains(json_encode(Scene::data(), JSON_UNESCAPED_SLASHES), "\"medya:{$id}\"") ? ['Ana sayfa: üst sahne'] : []),
             ...($brands ? ['Grup markaları'] : []),
             ...array_values(array_map(fn ($key) => config('ayarlar')[$key]['label'], $settings)),
             ...$editions->map->activityTitle()->all(),

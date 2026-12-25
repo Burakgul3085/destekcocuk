@@ -6,6 +6,8 @@ use App\Filament\Auth\EditProfile;
 use App\Filament\Auth\Login;
 use App\Filament\Auth\RequestPasswordReset;
 use App\Filament\Support\InitialsAvatar;
+use App\Filament\Support\PanelGuide;
+use App\Filament\Support\PanelSearch;
 use App\Filament\Support\TranslationNotice;
 use App\Http\Controllers\PanelController;
 use App\Http\Middleware\RequirePasswordChange;
@@ -57,20 +59,24 @@ class AdminPanelProvider extends PanelProvider
                 'warning' => Color::Amber,
             ])
             ->renderHook(PanelsRenderHook::PAGE_START, TranslationNotice::show(...))
+            ->renderHook(PanelsRenderHook::PAGE_HEADER_HEADING_AFTER, PanelGuide::intro(...))
+            ->renderHook(PanelsRenderHook::SIDEBAR_NAV_START, fn () => view('filament.menu-durumu'))
+            ->globalSearch(PanelSearch::class)
             ->renderHook(PanelsRenderHook::SIMPLE_LAYOUT_START, fn () => view('filament.giris-sahne'), scopes: [Login::class, RequestPasswordReset::class, ResetPassword::class])
             ->sidebarCollapsibleOnDesktop()
             ->unsavedChangesAlerts()
             ->databaseTransactions()
             ->navigationGroups([
+                // Her gün kullanılanlar açık durur; ötekiler kapalı gelir, içindeyken açılır (filament.menu-durumu)
                 NavigationGroup::make('Kitaplar'),
-                NavigationGroup::make('İçerik'),
-                NavigationGroup::make('İletişim'),
-                NavigationGroup::make('Raporlar'),
-                NavigationGroup::make('Görünüm'),
-                NavigationGroup::make('Yönetim'),
+                NavigationGroup::make('Sayfalar ve blog'),
+                NavigationGroup::make('Mesajlar ve bülten'),
+                NavigationGroup::make('Raporlar')->collapsed(),
+                NavigationGroup::make('Site ayarları')->collapsed(),
+                NavigationGroup::make('Yönetim')->collapsed(),
             ])
             ->navigationItems([
-                NavigationItem::make('Siteyi aç')->url(fn () => url('/'), shouldOpenInNewTab: true)->icon(Heroicon::OutlinedArrowTopRightOnSquare)->sort(-1),
+                NavigationItem::make('Siteyi aç')->url(fn () => url('/'), shouldOpenInNewTab: true)->icon(Heroicon::OutlinedArrowTopRightOnSquare)->sort(0),
             ])
             ->discoverResources(in: app_path('Filament/Resources'), for: 'App\\Filament\\Resources')
             ->discoverPages(in: app_path('Filament/Pages'), for: 'App\\Filament\\Pages')

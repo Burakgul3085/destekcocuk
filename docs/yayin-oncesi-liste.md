@@ -6,16 +6,16 @@ Son denetimde (7. adım) çıkan, sitenin açılmasından önce tamamlanması ge
 
 Bunlar henüz gelmedi. Site bunlar olmadan da çalışıyor ama yerlerinde örnek ya da varsayılan bilgi duruyor.
 
-- Logo ve sekme simgesi (Görünüm → Site ve şirket bilgileri). Şu an çizilmiş geçici ördek logosu görünüyor.
+- Logo ve sekme simgesi (Site ayarları → Site ve şirket bilgileri). Şu an çizilmiş geçici ördek logosu görünüyor.
 - Gerçek ördek çizimi. Ana sayfadaki 3D ördek geçici modeldir.
 - Kitaplar: kapak, arka kapak, önizleme sayfaları (PDF), fiyat ve Destek Dükkan adresi.
 - Yazar ve çizerler: fotoğraf, kısa tanıtım; "o" yerine kadın/erkek seçimi gerekiyorsa söylenmeli.
 - Hakkımızda, iletişim bilgileri, sosyal medya adresleri.
 - Yasal sayfalar: KVKK, gizlilik ve çerez metinleri taslak olarak dolu (Türkçe ve İngilizce), **avukat onaylamalı**. Sitede renkli görünen yerler panelden doldurulmalı: şirket unvanı, MERSİS numarası, tebligat adresi, KEP adresi, başvuru e-postası, sunucu sağlayıcısı ve ülkesi, e-posta sağlayıcısı ve ülkesi, sunucu kayıtlarının ve yedeklerin saklama süresi. Boş kaldıkça panelin ana ekranı uyarır.
 - Avukata ayrıca sorulacaklar: bülten için İYS kaydı, bülten izin ve çıkış kayıtlarının saklama süresi, VERBİS kaydı gerekip gerekmediği, sunucu ya da e-posta hizmeti yurt dışındaysa aktarım şartları.
-- E-posta hesabı (Ayarlar → E-posta ayarları, Süper yönetici) ve "Deneme e-postası gönder".
+- E-posta hesabı (Yönetim → E-posta ayarları, süper yönetici) ve "Deneme e-postası gönder".
 - Form bildirimlerinin gideceği adresler.
-- Çalışma günleri, saatleri ve resmî tatiller (İletişim → Bilgiler ve sayfalar → Çalışma saatleri). İletişim sayfasındaki "Şu an açığız" ışığı bunlara göre yanar; tatiller her yıl yeniden girilmeli.
+- Çalışma günleri, saatleri ve resmî tatiller (Site ayarları → İletişim bilgileri → Çalışma saatleri). İletişim sayfasındaki "Şu an açığız" ışığı bunlara göre yanar; tatiller her yıl yeniden girilmeli.
 - Google Analytics ölçüm kimliği (G-…) ve Search Console doğrulama kodu (alan adı alındıktan sonra).
 - Taşınan eski blog yazısı: kategori, kısa özet, İngilizce kontrolü, yayına alma.
 

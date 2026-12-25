@@ -22,17 +22,19 @@ class UiTextResource extends Resource
 {
     protected static ?string $model = UiText::class;
 
-    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedLanguage;
+    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedPencilSquare;
 
-    protected static string|UnitEnum|null $navigationGroup = 'Görünüm';
+    protected static string|UnitEnum|null $navigationGroup = 'Site ayarları';
 
-    protected static ?int $navigationSort = 3;
+    protected static ?int $navigationSort = 6;
+
+    protected static bool $hasTitleCaseModelLabel = false;
 
     protected static ?string $modelLabel = 'site yazısı';
 
-    protected static ?string $pluralModelLabel = 'site yazıları';
+    protected static ?string $pluralModelLabel = 'Düğme ve başlık yazıları';
 
-    protected static ?string $navigationLabel = 'Site yazıları';
+    protected static ?string $navigationLabel = 'Düğme ve başlık yazıları';
 
     protected static ?string $slug = 'site-yazilari';
 

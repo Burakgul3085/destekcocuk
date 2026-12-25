@@ -18,11 +18,11 @@ class PreviewSettings extends SettingsPage
 {
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedShieldCheck;
 
-    protected static string|UnitEnum|null $navigationGroup = 'Görünüm';
+    protected static string|UnitEnum|null $navigationGroup = 'Kitaplar';
 
-    protected static ?int $navigationSort = 8;
+    protected static ?int $navigationSort = 7;
 
-    protected static ?string $title = 'Sayfa önizleme koruması';
+    protected static ?string $title = 'Sayfa filigranı';
 
     protected static ?string $slug = 'onizleme';
 
@@ -33,7 +33,7 @@ class PreviewSettings extends SettingsPage
 
     protected static function activityName(): string
     {
-        return 'sayfa önizleme ayarlarını';
+        return 'sayfa filigranı ayarlarını';
     }
 
     public function form(Schema $schema): Schema

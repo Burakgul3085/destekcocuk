@@ -21,9 +21,9 @@ class SubscriberResource extends Resource
 {
     protected static ?string $model = Subscriber::class;
 
-    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedUserGroup;
+    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedUserPlus;
 
-    protected static string|UnitEnum|null $navigationGroup = 'İletişim';
+    protected static string|UnitEnum|null $navigationGroup = 'Mesajlar ve bülten';
 
     protected static ?int $navigationSort = 4;
 

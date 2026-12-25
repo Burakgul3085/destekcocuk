@@ -43,9 +43,9 @@ class FormResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedClipboardDocumentList;
 
-    protected static string|UnitEnum|null $navigationGroup = 'İletişim';
+    protected static string|UnitEnum|null $navigationGroup = 'Site ayarları';
 
-    protected static ?int $navigationSort = 2;
+    protected static ?int $navigationSort = 8;
 
     protected static ?string $modelLabel = 'form';
 
@@ -87,7 +87,7 @@ class FormResource extends Resource
             ]),
             Section::make('Yayınevine bildirim')->schema([
                 TagsInput::make('notify')->label('Yeni başvuru gelince kime e-posta gitsin?')->placeholder('Adresi yazıp Enter’a basın')->nestedRecursiveRules(['email', 'max:190'])->trim()
-                    ->rule('max:10')->helperText('Birden çok adres yazabilirsiniz. Boşsa başvuru yalnız gelen kutusunda görünür.'),
+                    ->rule('max:10')->helperText('Birden çok adres yazabilirsiniz. Boşsa mesaj yalnız Gelen mesajlar bölümünde görünür.'),
             ]),
             Section::make('Otomatik cevap')->description('Formu dolduran kişiye hemen giden e-posta. Formda “E-posta” türünde bir soru olmalı.')->columns(2)->schema([
                 Toggle::make('reply_on')->label('Otomatik cevap gönder')->live()->columnSpanFull(),

@@ -1,0 +1,1 @@
+<p class="fi-header-subheading dc-aciklama">{{ $text }}@if ($url) <a href="{{ $url }}" target="_blank" rel="noopener" style="white-space:nowrap;text-decoration:underline;text-underline-offset:3px;font-weight:600">Sitede gör</a>@endif</p>

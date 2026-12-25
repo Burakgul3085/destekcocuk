@@ -31,13 +31,13 @@ class ContactSettings extends SettingsPage
 {
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedMapPin;
 
-    protected static string|UnitEnum|null $navigationGroup = 'İletişim';
+    protected static string|UnitEnum|null $navigationGroup = 'Site ayarları';
 
-    protected static ?int $navigationSort = 5;
+    protected static ?int $navigationSort = 2;
 
-    protected static ?string $title = 'İletişim bilgileri ve sayfaları';
+    protected static ?string $title = 'İletişim bilgileri';
 
-    protected static ?string $navigationLabel = 'Bilgiler ve sayfalar';
+    protected static ?string $navigationLabel = 'İletişim bilgileri';
 
     protected static ?string $slug = 'iletisim-bilgileri';
 
@@ -63,7 +63,7 @@ class ContactSettings extends SettingsPage
 
         return $schema->statePath('data')->components([
             Tabs::make()->persistTabInQueryString()->tabs([
-                Tab::make('İletişim bilgileri')->id('bilgiler')->schema([
+                Tab::make('Telefon, adres ve saatler')->id('bilgiler')->schema([
                     Section::make('Telefonlar')->description('İletişim sayfasında ve sitenin altında görünür. Eklenmeyen bilgi sitede yer tutmaz.')->schema([
                         $list('contact.phones', 'Telefon ekle')->schema([TextInput::make('no')->label('Numara')->required()->maxLength(24)->regex(self::PHONE)->validationMessages(['regex' => 'Numarayı kontrol edin. Örnek: 0212 123 45 67']), ...$name]),
                     ]),

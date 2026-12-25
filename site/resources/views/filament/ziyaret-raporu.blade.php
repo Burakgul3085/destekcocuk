@@ -119,7 +119,7 @@
                 <x-filament::section heading="Hangi adresler bulunamadı?" description="Açılmak istenen ama sitede olmayan sayfalar">
                     @if (($rows = $report->missing())->isEmpty())<p class="rp-bos">Bu tarihlerde bulunamayan adres yok.</p>@else
                         <ol class="rp-liste">@foreach ($rows as $r)<li><span>{{ $r['ad'] }}</span><em @class(['yok' => ! $r['duzeldi']])>{{ $r['duzeldi'] ? 'Düzeltildi' : 'Açılmıyor' }}</em><b>{{ $number($r['sayi']) }}</b></li>@endforeach</ol>
-                        @if ($rows->contains('duzeldi', false))<p class="rp-not"><a class="rp-yol" href="{{ RedirectResource::getUrl() }}">Yönlendirmeler bölümünden</a> bu adresleri doğru sayfaya gönderebilirsiniz.</p>@endif
+                        @if ($rows->contains('duzeldi', false))<p class="rp-not"><a class="rp-yol" href="{{ RedirectResource::getUrl() }}">Taşınan adresler bölümünden</a> bu adresleri doğru sayfaya gönderebilirsiniz.</p>@endif
                     @endif
                 </x-filament::section>
             </div>

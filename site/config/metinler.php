@@ -1,6 +1,6 @@
 <?php
 
-// Sitede görünen sabit yazılar. Panelde "Site yazıları" ekranında TR ve EN ayrı ayrı değiştirilir.
+// Sitede görünen sabit yazılar. Panelde "Düğme ve başlık yazıları" ekranında TR ve EN ayrı ayrı değiştirilir.
 $m = fn (string $group, string $label, string $tr, string $en) => compact('group', 'label', 'tr', 'en');
 
 return [

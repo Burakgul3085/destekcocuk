@@ -274,7 +274,7 @@ class VisitReport extends PeriodReport
             $add('firsat', "Aranıyor ama bulunamıyor: “{$lost['ad']}”", "{$n($lost['sayi'])} kez arandı, sonuç çıkmadı. Bu konuda bir kitap ya da yazı varsa adında veya tanıtımında bu söz geçsin.");
         }
         if ($broken = $this->missing(20)->firstWhere('duzeldi', false)) {
-            $add('uyari', "Bulunamayan adres: {$broken['ad']}", "{$n($broken['sayi'])} kez açılmak istendi. Yönlendirmeler bölümünden doğru sayfaya gönderebilirsiniz.");
+            $add('uyari', "Bulunamayan adres: {$broken['ad']}", "{$n($broken['sayi'])} kez açılmak istendi. Taşınan adresler bölümünden doğru sayfaya gönderebilirsiniz.");
         }
         $enough || $add('bilgi', 'Sayılar henüz az', 'Birkaç kişi bile yüzdeleri çok değiştirir. Kesin sonuç çıkarmak için biraz daha veri birikmesini bekleyin.');
 

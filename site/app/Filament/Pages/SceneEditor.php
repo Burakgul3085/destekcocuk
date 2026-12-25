@@ -32,11 +32,11 @@ class SceneEditor extends Page
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedSparkles;
 
-    protected static string|UnitEnum|null $navigationGroup = 'Görünüm';
+    protected static string|UnitEnum|null $navigationGroup = 'Sayfalar ve blog';
 
-    protected static ?int $navigationSort = 2;
+    protected static ?int $navigationSort = 1;
 
-    protected static ?string $title = 'Ana sayfa sahnesi';
+    protected static ?string $title = 'Ana sayfa: üst sahne';
 
     protected static ?string $slug = 'sahne';
 

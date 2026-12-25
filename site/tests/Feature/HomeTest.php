@@ -397,7 +397,7 @@ class HomeTest extends TestCase
         $data['sayfalar'][0]['parcalar'][0]['g'] = "medya:{$media->id}";
         Scene::save($data, $this->posters());
         $count = count($this->scene()['sayfalar'][0]['parcalar']);
-        $this->assertContains('Ana sayfa sahnesi', $media->usages());
+        $this->assertContains('Ana sayfa: üst sahne', $media->usages());
         $media->delete();
         $this->assertCount($count - 1, $this->scene()['sayfalar'][0]['parcalar']);
         $this->asAdmin();

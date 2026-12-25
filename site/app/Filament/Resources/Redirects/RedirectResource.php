@@ -24,15 +24,15 @@ class RedirectResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedArrowUturnRight;
 
-    protected static string|UnitEnum|null $navigationGroup = 'Görünüm';
+    protected static string|UnitEnum|null $navigationGroup = 'Yönetim';
 
-    protected static ?int $navigationSort = 7;
+    protected static ?int $navigationSort = 6;
 
     protected static bool $hasTitleCaseModelLabel = false;
 
-    protected static ?string $modelLabel = 'yönlendirme';
+    protected static ?string $modelLabel = 'taşınan adres';
 
-    protected static ?string $pluralModelLabel = 'Yönlendirmeler';
+    protected static ?string $pluralModelLabel = 'Taşınan adresler';
 
     protected static ?string $slug = 'yonlendirmeler';
 

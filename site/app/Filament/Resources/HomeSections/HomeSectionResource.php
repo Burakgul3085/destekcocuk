@@ -33,19 +33,19 @@ class HomeSectionResource extends Resource
 {
     protected static ?string $model = HomeSection::class;
 
-    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedHome;
+    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedSquares2x2;
 
-    protected static string|UnitEnum|null $navigationGroup = 'Görünüm';
+    protected static string|UnitEnum|null $navigationGroup = 'Sayfalar ve blog';
 
-    protected static ?int $navigationSort = 3;
+    protected static ?int $navigationSort = 2;
 
     protected static bool $hasTitleCaseModelLabel = false;
 
     protected static ?string $modelLabel = 'bölüm';
 
-    protected static ?string $pluralModelLabel = 'Ana sayfa bölümleri';
+    protected static ?string $pluralModelLabel = 'Ana sayfa: bölümler';
 
-    protected static ?string $navigationLabel = 'Ana sayfa bölümleri';
+    protected static ?string $navigationLabel = 'Ana sayfa: bölümler';
 
     protected static ?string $slug = 'ana-sayfa';
 
