@@ -188,4 +188,9 @@ const say = () => {
   if (navigator.webdriver) return; let k = ''; try { k = new URL(document.referrer).host; } catch { /* doğrudan gelmiş */ }
   navigator.sendBeacon?.(metin.sayac, new URLSearchParams({ yol: location.pathname, kaynak: k, utm: new URLSearchParams(location.search).get('utm_source') || '' }));
 };
+// Satın Al düğmesi, bu sayfaya sitenin hangi sayfasından gelindiğini söyler (boşsa siteye buradan girilmiş); kişiyle ilgili bir şey gitmez
+for (const a of $$('a.dugme.al[href]')) {
+  let g = ''; try { const r = new URL(document.referrer); if (r.host === location.host) g = r.pathname; } catch { /* doğrudan gelmiş */ }
+  const u = new URL(a.href); u.searchParams.set('g', g); a.href = u;
+}
 if (document.prerendering) document.addEventListener('prerenderingchange', say, { once: true }); else say();

@@ -42,15 +42,16 @@ class Visits
             return;
         }
         $day = today()->toDateString();
-        $salt = Cache::remember("ziyaret-anahtari.{$day}", now()->endOfDay(), fn () => bin2hex(random_bytes(16)));
-        $mark = fn (string $what) => substr(hash_hmac('sha256', implode('|', [$request->ip(), $request->userAgent(), $what]), $salt), 0, 32);
-        $first = fn (string $what) => DB::table('visit_marks')->insertOrIgnore(['day' => $day, 'mark' => $mark($what)]) === 1;
+        $source = self::source((string) $request->input('kaynak'), (string) $request->input('utm'), $request->getHost());
 
-        $counts = [['sayfa', $page, $first($page)]];
-        $newToday = $first('site');
+        $counts = [['sayfa', $page, self::first($request, $page)]];
+        $newToday = self::first($request, 'site', $source);
         $counts[] = ['toplam', 'site', $newToday];
+        if (preg_match('/^(kitap|set):/', $page)) {
+            $counts[] = ['adim', 'urun', self::first($request, 'urun')]; // Satın Al raporu: kaç kişi bir ürün sayfasına baktı
+        }
         if ($newToday) {
-            $counts[] = ['kaynak', self::source((string) $request->input('kaynak'), (string) $request->input('utm'), $request->getHost()), true];
+            $counts[] = ['kaynak', $source, true];
             $counts[] = ['cihaz', self::device((string) $request->userAgent()), true];
             $counts[] = ['dil', preg_match('~^/en(/|$)~', $path) ? 'en' : 'tr', true];
         }
@@ -62,6 +63,25 @@ class Visits
         }
     }
 
+    /** Bu kişi bugün bunu ilk kez mi yapıyor? */
+    public static function first(Request $request, string $what, ?string $source = null): bool
+    {
+        return DB::table('visit_marks')->insertOrIgnore(['day' => today()->toDateString(), 'mark' => self::mark($request, $what), 'source' => $source]) === 1;
+    }
+
+    /** Bu kişi bugün siteye nereden gelmiş; bilinmiyorsa boş */
+    public static function sourceToday(Request $request): ?string
+    {
+        return DB::table('visit_marks')->where('day', today()->toDateString())->where('mark', self::mark($request, 'site'))->value('source');
+    }
+
+    private static function mark(Request $request, string $what): string
+    {
+        $salt = Cache::remember('ziyaret-anahtari.'.today()->toDateString(), now()->endOfDay(), fn () => bin2hex(random_bytes(16)));
+
+        return substr(hash_hmac('sha256', implode('|', [$request->ip(), $request->userAgent(), $what]), $salt), 0, 32);
+    }
+
     /** Eski günlerin işaretleri silinir; toplamlar kalır */
     public static function prune(): int
     {
@@ -69,7 +89,7 @@ class Visits
     }
 
     /** "/kitaplar/vakvak" → "kitap:3". Yalnız sitede gerçekten var olan sayfalar sayılır. */
-    private static function page(string $path): ?string
+    public static function page(string $path): ?string
     {
         if (! str_starts_with($path, '/') || strlen($path) > 300) {
             return null;
@@ -118,7 +138,7 @@ class Visits
         return $host;
     }
 
-    private static function device(string $agent): string
+    public static function device(string $agent): string
     {
         return match (true) {
             (bool) preg_match('/iPad|Tablet|PlayBook|Silk|Android(?!.*Mobile)/i', $agent) => 'Tablet',

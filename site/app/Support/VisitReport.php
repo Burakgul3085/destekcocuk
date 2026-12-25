@@ -18,7 +18,7 @@ class VisitReport extends PeriodReport
 {
     public const TYPES = ['sayfa' => 'Site sayfası', 'kitap' => 'Kitap', 'yazi' => 'Blog yazısı', 'seri' => 'Seri', 'set' => 'Set', 'kisi' => 'Yazar ya da çizer', 'kategori' => 'Blog kategorisi', 'icerik' => 'Sayfa'];
 
-    private const MODELS = ['kitap' => Book::class, 'yazi' => Post::class, 'seri' => Series::class, 'set' => BookSet::class, 'kisi' => Person::class, 'kategori' => PostCategory::class, 'icerik' => Page::class];
+    public const MODELS = ['kitap' => Book::class, 'yazi' => Post::class, 'seri' => Series::class, 'set' => BookSet::class, 'kisi' => Person::class, 'kategori' => PostCategory::class, 'icerik' => Page::class];
 
     /** @return array{ziyaretci: int, goruntuleme: int, onceki: int} */
     public function totals(): array

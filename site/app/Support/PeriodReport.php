@@ -44,7 +44,7 @@ abstract class PeriodReport
      * Sayısı olmayan günler (aylar) de sıfırla yer alır.
      *
      * @param  iterable<string, int>  $counts  "2026-12-20" ya da "2026-12" => sayı
-     * @return Collection<int, array{ad: string, kisa: string, sayi: int}>
+     * @return Collection<int, array{ad: string, kisa: string, tarih: CarbonImmutable, sayi: int}>
      */
     protected function fill(iterable $counts): Collection
     {
@@ -53,7 +53,7 @@ abstract class PeriodReport
         $out = collect();
 
         for ($day = $daily ? $this->from : $this->from->startOfMonth(); $day->lte($this->to); $day = $daily ? $day->addDay() : $day->addMonth()) {
-            $out->push(['ad' => $day->locale('tr')->isoFormat($daily ? 'D MMMM YYYY, dddd' : 'MMMM YYYY'), 'kisa' => $day->locale('tr')->isoFormat($daily ? 'D MMM' : 'MMM YY'), 'sayi' => (int) ($counts[$day->format($daily ? 'Y-m-d' : 'Y-m')] ?? 0)]);
+            $out->push(['ad' => $day->locale('tr')->isoFormat($daily ? 'D MMMM YYYY, dddd' : 'MMMM YYYY'), 'kisa' => $day->locale('tr')->isoFormat($daily ? 'D MMM' : 'MMM YY'), 'tarih' => $day, 'sayi' => (int) ($counts[$day->format($daily ? 'Y-m-d' : 'Y-m')] ?? 0)]);
         }
 
         return $out;

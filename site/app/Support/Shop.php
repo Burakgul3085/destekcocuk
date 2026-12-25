@@ -36,7 +36,8 @@ class Shop
 
     public static function record(Request $request, Edition|BookSet $product): void
     {
-        if (Robots::is($request)) {
+        // Yöneticilerin kendi denemesi sayılmaz (ziyaret sayacındaki gibi)
+        if (Robots::is($request) || $request->user()) {
             return;
         }
 
@@ -48,7 +49,22 @@ class Shop
 
         ShopClick::create([
             'product_type' => $product::shopType(), 'product_id' => $product->getKey(), 'title' => Str::limit($product->shopTitle(), 290),
-            'stock' => $product->stock, 'locale' => app()->getLocale(),
+            'stock' => $product->stock, 'price' => $product->price, 'list_price' => $product->oldPrice(), 'locale' => app()->getLocale(),
+            'device' => Visits::device((string) $request->userAgent()), 'source' => Visits::sourceToday($request), 'came_from' => self::cameFrom($request),
+            'place' => $request->query('y') === 'alt' ? 'alt' : 'ust', 'is_first' => Visits::first($request, 'satinal'),
         ]);
+    }
+
+    /** Ürün sayfasından önce sitede açık olan sayfa: "sayfa:home", "yazi:12"; siteye doğrudan bu sayfadan girilmişse "dis"; bilinmiyorsa boş */
+    private static function cameFrom(Request $request): ?string
+    {
+        $path = $request->query('g');
+
+        return match (true) {
+            ! is_string($path) => null,
+            $path === '' => 'dis',
+            (bool) preg_match('~^/(ara|en/search)$~', $path) => 'sayfa:search',
+            default => Visits::page($path),
+        };
     }
 }
