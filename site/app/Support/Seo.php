@@ -5,6 +5,7 @@ namespace App\Support;
 use App\Enums\Stock;
 use App\Models\Book;
 use App\Models\BookSet;
+use App\Models\Colouring;
 use App\Models\Edition;
 use App\Models\Media;
 use App\Models\Person;
@@ -71,6 +72,12 @@ class Seo
 
         return ['@type' => 'Product', 'name' => $set->label(), 'url' => $url, 'image' => $set->cover ? url($set->cover->url(960)) : null, 'description' => Str::limit($set->localized('description'), 600),
             'brand' => ['@id' => url('/').'#kurum'], 'gtin13' => preg_match('/^\d{13}$/', (string) $set->isbn) ? $set->isbn : null, 'offers' => self::offer($set, $url)];
+    }
+
+    public static function colouring(Colouring $c): array
+    {
+        return ['@type' => 'CreativeWork', 'name' => $c->label(), 'url' => lroute('colouring.show', $c->slug), 'image' => url($c->url($c->has_sample ? 'kucuk-renkli' : 'kucuk')), 'learningResourceType' => 'Colouring page',
+            'isAccessibleForFree' => true, 'publisher' => ['@id' => url('/').'#kurum'], 'isBasedOn' => $c->from_book && $c->liveBook() ? ['@type' => 'Book', 'name' => $c->book->label(), 'url' => lroute('books.show', $c->book->slug)] : null];
     }
 
     public static function series(Series $series): array

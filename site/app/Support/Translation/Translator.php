@@ -6,6 +6,7 @@ use App\Enums\TranslationStatus;
 use App\Models\AgeGroup;
 use App\Models\Book;
 use App\Models\BookSet;
+use App\Models\Colouring;
 use App\Models\Form;
 use App\Models\Genre;
 use App\Models\HomeSection;
@@ -35,7 +36,7 @@ class Translator
 {
     /** @var array<string, array{0: class-string<Model>, 1: string}> kısa ad => [model, panelde görünen tür] */
     public const TYPES = [
-        'kitap' => [Book::class, 'Kitap'], 'seri' => [Series::class, 'Seri'], 'set' => [BookSet::class, 'Set'], 'kisi' => [Person::class, 'Yazar ya da çizer'],
+        'kitap' => [Book::class, 'Kitap'], 'seri' => [Series::class, 'Seri'], 'set' => [BookSet::class, 'Set'], 'boyama' => [Colouring::class, 'Boyama resmi'], 'kisi' => [Person::class, 'Yazar ya da çizer'],
         'yas' => [AgeGroup::class, 'Yaş grubu'], 'tur' => [Genre::class, 'Tür'], 'yazi' => [Post::class, 'Blog yazısı'], 'kategori' => [PostCategory::class, 'Blog kategorisi'],
         'sayfa' => [Page::class, 'Sayfa'], 'bolum' => [HomeSection::class, 'Ana sayfa bölümü'], 'form' => [Form::class, 'Form'], 'menu' => [MenuItem::class, 'Menü bağlantısı'], 'gorsel' => [Media::class, 'Görsel açıklaması'],
     ];

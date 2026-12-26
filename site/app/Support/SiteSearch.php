@@ -5,6 +5,7 @@ namespace App\Support;
 use App\Models\AgeGroup;
 use App\Models\Book;
 use App\Models\BookSet;
+use App\Models\Colouring;
 use App\Models\Edition;
 use App\Models\Genre;
 use App\Models\Page;
@@ -21,7 +22,7 @@ use Illuminate\Support\Str;
 class SiteSearch
 {
     /** Eşit puanda gruplar bu sırayla gelir */
-    public const GROUPS = ['kitap', 'kisi', 'seri', 'set', 'kategori', 'yazi', 'sayfa'];
+    public const GROUPS = ['kitap', 'kisi', 'seri', 'set', 'boyama', 'kategori', 'yazi', 'sayfa'];
 
     /**
      * @return list<array{tur: string, baslik: string, toplam: int, ogeler: list<array<string, mixed>>}>
@@ -78,7 +79,7 @@ class SiteSearch
     /** @return list<array<string, mixed>> */
     private static function index(): array
     {
-        return PageCache::remember('site.arama.'.app()->getLocale(), fn () => [...self::books(), ...self::people(), ...self::series(), ...self::sets(), ...self::categories(), ...self::posts(), ...self::pages()]);
+        return PageCache::remember('site.arama.'.app()->getLocale(), fn () => [...self::books(), ...self::people(), ...self::series(), ...self::sets(), ...self::colourings(), ...self::categories(), ...self::posts(), ...self::pages()]);
     }
 
     private static function item(string $type, string $name, string $url, array $rest = [], array $extra = [], int $priority = 0): array
@@ -136,6 +137,14 @@ class SiteSearch
             ], 1))->all();
     }
 
+    private static function colourings(): array
+    {
+        return Colouring::published()->with('book')->ordered()->get()
+            ->map(fn (Colouring $c) => self::item('boyama', $c->label(), lroute('colouring.show', $c->slug), [...array_values($c->title), 'boyama boya colouring coloring', $c->liveBook()?->label()], [
+                'alt' => t('boyama.ad').' · '.t("boyama.seviye.{$c->level}"), 'gorsel' => $c->url($c->has_sample ? 'kucuk-renkli' : 'kucuk'),
+            ]))->all();
+    }
+
     private static function categories(): array
     {
         $books = fn ($q) => $q->published();
@@ -171,10 +180,12 @@ class SiteSearch
                 ...array_column($contact['telefonlar'], 'no'), ...array_column($contact['epostalar'], 'adres'), ...array_column($contact['adresler'], 'adres')],
             lroute('bulk') => ['toplu alim okul kutuphane kurum teklif bulk school library'],
             lroute('newsletter') => ['bulten abone e posta newsletter subscribe'],
+            lroute('colouring.index') => ['boyama boya resim atolye cizim colouring coloring painting'],
             lroute('posts.index') => ['blog yazi makale post'],
         ])->keyBy(fn ($v, $k) => self::rel($k))->all();
 
         $items = collect([['ad' => t('menu.home'), 'adres' => self::rel(lroute('home')), 'dis' => false]])
+            ->when(Links::resolve('sayfa:colouring.index'), fn ($c, $page) => $c->push(['ad' => $page['ad'], 'adres' => self::rel($page['adres']), 'dis' => false]))
             ->merge(Menus::items('ust'))->merge(Menus::items('alt'))->merge(Menus::items('yasal'))
             ->reject(fn ($i) => $i['dis'])->unique('adres')
             ->map(fn ($i) => self::item('sayfa', $i['ad'], $i['adres'], $words[self::rel($i['adres'])] ?? [], ['ikon' => 'sayfa'], 3));

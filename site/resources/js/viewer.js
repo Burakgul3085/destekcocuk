@@ -7,13 +7,13 @@ import { cizici, erken, hazirla } from './cizim.js';
 
 const GLEN = 0.06, YAKIN = 2, UZAK = 4; // açık sayfanın çevresinde kaç yaprağın resmi yüklü durur
 
-export function createViewer(canvas, { motion = true, small = false, onChange = () => {}, onHint = () => {}, sound = () => {} }) {
+export function createViewer(canvas, { motion = true, small = false, onChange = () => {}, onHint = () => {}, sound = () => {}, duvarGolge = .16 }) {
   let W = 3, D = 4, B = 0.045, OV = 0.05, GUT = 0.42;
   const renderer = cizici({ canvas, antialias: true, alpha: true }); renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap;
   const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(24, 1, 1, 60);
   const hemi = new THREE.HemisphereLight('#fff', '#e8edf0', 2.35); scene.add(hemi); const key = new THREE.DirectionalLight('#fff6e6', 1.75); key.position.set(-2.6, 4.6, 11); key.castShadow = true; key.shadow.mapSize.setScalar(small ? 1024 : 2048);
   Object.assign(key.shadow.camera, { left: -5, right: 5, top: 5, bottom: -5, near: 1, far: 24 }); key.shadow.bias = -0.0005; key.shadow.normalBias = 0.015; scene.add(key);
-  const wall = new THREE.Mesh(new THREE.PlaneGeometry(40, 40), new THREE.ShadowMaterial({ opacity: .16, color: '#0b1a2b' })); wall.position.z = -0.62; wall.receiveShadow = true; scene.add(wall);
+  const wall = new THREE.Mesh(new THREE.PlaneGeometry(40, 40), new THREE.ShadowMaterial({ opacity: duvarGolge, color: '#0b1a2b' })); wall.position.z = -0.62; wall.receiveShadow = true; scene.add(wall);
   // Yaprak düzeninde yukarı y; kitabı izleyene çevirmek için x ekseninde döndürülür
   const spin = new THREE.Group(), stand = new THREE.Group(); stand.rotation.x = Math.PI / 2; spin.add(stand); scene.add(spin);
 

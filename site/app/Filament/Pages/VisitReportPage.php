@@ -4,6 +4,7 @@ namespace App\Filament\Pages;
 
 use App\Filament\Resources\Books\BookResource;
 use App\Filament\Resources\BookSets\BookSetResource;
+use App\Filament\Resources\Colourings\ColouringResource;
 use App\Filament\Resources\Pages\PageResource;
 use App\Filament\Resources\Posts\PostResource;
 use App\Filament\Support\HasPeriod;
@@ -95,6 +96,7 @@ class VisitReportPage extends Page implements HasTable
                         'kitap' => BookResource::getUrl('edit', ['record' => $record['numara']]),
                         'yazi' => PostResource::getUrl('edit', ['record' => $record['numara']]),
                         'set' => BookSetResource::getUrl('edit', ['record' => $record['numara']]),
+                        'boyama' => ColouringResource::getUrl('edit', ['record' => $record['numara']]),
                         'icerik' => PageResource::getUrl('edit', ['record' => $record['numara']]),
                         default => null,
                     }, 'site' => $record['silindi'] ? null : (Links::resolve($record['anahtar'])['adres'] ?? null)])),

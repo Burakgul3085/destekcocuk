@@ -167,3 +167,12 @@ for (const kok of $$('[data-sise]')) {
   };
   kur(); addEventListener('hareket', kur); new IntersectionObserver((es, io) => { if (es.some((e) => e.isIntersecting)) { io.disconnect(); yakin = true; kur(); } }, { rootMargin: YAKIN }).observe(kok);
 }
+
+/* ---- renkleri eksik sayfa: motor yaklaşınca yüklenir; 3D olanağı yoksa resim, üstüne gelince renklenir ---- */
+for (const kok of $$('[data-eksik]')) {
+  if (!uc3()) continue;
+  new IntersectionObserver(async ([e], io) => {
+    if (!e.isIntersecting) return; io.disconnect();
+    try { const { createBolum } = await import('./boya-bolum.js'); kok.sahne = await sirayla(kok, () => createBolum(kok)); } catch (h) { console.error(h); }
+  }, { rootMargin: YAKIN }).observe(kok);
+}

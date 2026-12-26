@@ -4,6 +4,7 @@ namespace App\Support;
 
 use App\Models\Book;
 use App\Models\BookSet;
+use App\Models\Colouring;
 use App\Models\Page;
 use App\Models\Person;
 use App\Models\Post;
@@ -24,7 +25,7 @@ class Visits
 {
     /** Sayfa adresi => içerik türü (App\Support\Links ile aynı adlar) */
     private const RECORDS = [
-        'books.show' => ['kitap', Book::class], 'series.show' => ['seri', Series::class], 'sets.show' => ['set', BookSet::class], 'people.show' => ['kisi', Person::class],
+        'books.show' => ['kitap', Book::class], 'series.show' => ['seri', Series::class], 'sets.show' => ['set', BookSet::class], 'colouring.show' => ['boyama', Colouring::class], 'people.show' => ['kisi', Person::class],
         'posts.show' => ['yazi', Post::class], 'posts.category' => ['kategori', PostCategory::class], 'pages.show' => ['icerik', Page::class],
     ];
 

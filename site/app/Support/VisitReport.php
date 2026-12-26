@@ -4,6 +4,7 @@ namespace App\Support;
 
 use App\Models\Book;
 use App\Models\BookSet;
+use App\Models\Colouring;
 use App\Models\Comment;
 use App\Models\FormSubmission;
 use App\Models\Page;
@@ -23,9 +24,9 @@ use Illuminate\Support\Facades\DB;
 /** Ziyaretlerin özeti. Ziyaretçi, gün içinde bir kez sayılan kişidir; ertesi gün gelirse yeniden sayılır. */
 class VisitReport extends PeriodReport
 {
-    public const TYPES = ['sayfa' => 'Site sayfası', 'kitap' => 'Kitap', 'yazi' => 'Blog yazısı', 'seri' => 'Seri', 'set' => 'Set', 'kisi' => 'Yazar ya da çizer', 'kategori' => 'Blog kategorisi', 'icerik' => 'Sayfa'];
+    public const TYPES = ['sayfa' => 'Site sayfası', 'kitap' => 'Kitap', 'yazi' => 'Blog yazısı', 'seri' => 'Seri', 'set' => 'Set', 'boyama' => 'Boyama resmi', 'kisi' => 'Yazar ya da çizer', 'kategori' => 'Blog kategorisi', 'icerik' => 'Sayfa'];
 
-    public const MODELS = ['kitap' => Book::class, 'yazi' => Post::class, 'seri' => Series::class, 'set' => BookSet::class, 'kisi' => Person::class, 'kategori' => PostCategory::class, 'icerik' => Page::class];
+    public const MODELS = ['kitap' => Book::class, 'yazi' => Post::class, 'seri' => Series::class, 'set' => BookSet::class, 'boyama' => Colouring::class, 'kisi' => Person::class, 'kategori' => PostCategory::class, 'icerik' => Page::class];
 
     /** Kapak ya da fotoğrafın bulunduğu ilişki */
     private const PICTURES = ['kitap' => 'visibleEditions.front', 'yazi' => 'cover', 'set' => 'cover', 'kisi' => 'photo'];
@@ -202,7 +203,7 @@ class VisitReport extends PeriodReport
                 default => null,
             };
 
-            return $row + ['kapak' => $picture?->url(160)];
+            return $row + ['kapak' => $record instanceof Colouring ? $record->url($record->has_sample ? 'kucuk-renkli' : 'kucuk') : $picture?->url(160)];
         });
     }
 

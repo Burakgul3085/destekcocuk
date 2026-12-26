@@ -4,6 +4,7 @@ namespace App\Support;
 
 use App\Models\Book;
 use App\Models\BookSet;
+use App\Models\Colouring;
 use App\Models\Page;
 use App\Models\Person;
 use App\Models\Post;
@@ -20,6 +21,7 @@ class Redirects
     private const ROUTES = [
         Book::class => ['books.show', 'kitap'], Series::class => ['series.show', 'seri'], BookSet::class => ['sets.show', 'set'], Person::class => ['people.show', 'kisi'],
         Post::class => ['posts.show', 'yazi'], Page::class => ['pages.show', 'icerik'], PostCategory::class => ['posts.category', 'kategori'],
+        Colouring::class => ['colouring.show', 'boyama'],
     ];
 
     /** Kaydın adresi değişirken çağrılır (HasSlug) */

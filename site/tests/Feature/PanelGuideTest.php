@@ -24,7 +24,7 @@ class PanelGuideTest extends TestCase
 
     private const MENU = [
         'Kitaplar' => ['Kitaplar', 'Fiyat ve stok', 'Seriler', 'Setler', 'Yazarlar ve çizerler', 'Yaş grupları ve türler', 'Sayfa filigranı'],
-        'Sayfalar ve blog' => ['Ana sayfa: üst sahne', 'Ana sayfa: bölümler', 'Blog yazıları', 'Diğer sayfalar', 'Görseller'],
+        'Sayfalar ve blog' => ['Ana sayfa: üst sahne', 'Ana sayfa: bölümler', 'Blog yazıları', 'Diğer sayfalar', 'Görseller', 'Boyama resimleri'],
         'Mesajlar ve bülten' => ['Gelen mesajlar', 'Yorumlar', 'Bülten'],
         'Raporlar' => ['Ziyaret raporu', 'Satın Al raporu'],
         'Site ayarları' => ['Site ve şirket bilgileri', 'İletişim bilgileri', 'Sosyal medya ve markalar', 'Menüler', 'Renkler ve yazı tipleri', 'Düğme ve başlık yazıları', 'Çeviriler', 'Formlar'],

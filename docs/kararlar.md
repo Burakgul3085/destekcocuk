@@ -78,6 +78,13 @@ Numaralar `Destek_Cocuk_Yayinevi_Sorulari.docx` içindeki bölüm.soru numaralar
 - "Çevirisi eksik içerikler" listesi ve "tekrar dene" butonu. Karakter sınırı yok.
 - Uygulama kuralları (6. adımda): kişinin İngilizcede he/she ile anılması kişi sayfasından seçilir, seçilmezse o biyografi elle yazılır. Kurumsal sayfalarda çeviri sayfa sayfa açılır (KVKK, çerez gibi hukuki metinlerde kapalı kalır). Kişi, seri ve kitap adları ile panelde girilen sözlükteki adlar çevrilmez. Program güvenilir bir karşılık bulamazsa (çok uzun, yarım ya da uygunsuz çıktı) o yazı "Elle yazın" olarak listelenir.
 
+## Boyama Atölyesi (2026-12-26)
+- Üyelik, isim, e-posta yok. Boyanan resim yalnız çocuğun kendi cihazında durur; siteye gönderilmez. Yalnız "kaç kez bitirildi" sayısı tutulur, kimlik tutulmaz.
+- Üst menüye konmadı. Ana sayfada kendi bölümü var ("Bu sayfanın renkleri eksik"); resmi olan kitabın sayfasında düğme çıkar.
+- İlk 12 resim bizim çizimimiz (`site/resources/boyama`). Yenileri panelden eklenir: Sayfalar ve blog → Boyama resimleri.
+- Bilerek yapılmayanlar: üyelik, e-postayla gönderme, çocukların resimlerinden herkese açık galeri.
+- "Sevimli Kız Neşesi" sayfaları kullanılmadı: çevrimiçi kullanım hakkı yayıncısına sorulmalı.
+
 ## Sırası gelince yapılacaklar (planlama bitmeden başlanmaz)
 - [x] Çeviri programını yerelde kur, gerçek Destek Çocuk tanıtımlarıyla dene (2026-12-21). TR/EN örnekler kullanıcıya gösterildi; beğenilmezse başka yol aranacak.
 - [x] destekmedyagrubu.com ve destekdukkan.com/blog içinde Destek Çocuk ile ilgili yazıları araştır, listele, kullanıcıya göster (2026-12-21).

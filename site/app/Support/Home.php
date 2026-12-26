@@ -5,6 +5,7 @@ namespace App\Support;
 use App\Models\AgeGroup;
 use App\Models\Book;
 use App\Models\BookSet;
+use App\Models\Colouring;
 use App\Models\Edition;
 use App\Models\Genre;
 use App\Models\HomeSection;
@@ -18,7 +19,7 @@ use Illuminate\Support\Collection;
 class Home
 {
     /** Panelde renk seçilmemişse kullanılan zeminler; null: temanın rengi */
-    public const COLORS = ['raf' => null, 'seri' => null, 'onizleme' => '#E6F5F2', 'setler' => '#FFE3D3', 'kisiler' => '#1D2B5C', 'blog' => '#FFFFFF', 'toplu' => '#FFB99D', 'bulten' => null, 'yazi' => '#FFF6D8'];
+    public const COLORS = ['raf' => null, 'seri' => null, 'onizleme' => '#E6F5F2', 'setler' => '#FFE3D3', 'boyama' => '#FFFFFF', 'kisiler' => '#1D2B5C', 'blog' => '#FFFFFF', 'toplu' => '#FFB99D', 'bulten' => null, 'yazi' => '#FFF6D8'];
 
     /** Kitap önizlemesinde sayfalar açılınca arkadan kalkan kâğıt parçalar (resources/js/okuma.js) */
     public const THEMES = ['orman' => 'Orman: ağaçlar, baykuş, ayı, mantar', 'golet' => 'Gölet: saz, ördek, kuş, balık', 'deniz' => 'Deniz: fener, balina, kayık, balıklar', 'gokyuzu' => 'Gökyüzü: balon, bulut, kuş, yıldız'];
@@ -34,7 +35,7 @@ class Home
             }
             $data = match ($section->type) {
                 'raf' => self::shelf($section), 'seri' => self::series($section), 'onizleme' => self::preview($section), 'setler' => self::sets($section),
-                'kisiler' => self::people($section), 'blog' => self::posts($section), 'toplu' => self::bulk($section), 'bulten' => self::newsletter(), 'yazi' => self::text($section),
+                'kisiler' => self::people($section), 'blog' => self::posts($section), 'toplu' => self::bulk($section), 'bulten' => self::newsletter(), 'yazi' => self::text($section), 'boyama' => self::colouring($section),
                 default => null,
             };
 
@@ -47,7 +48,7 @@ class Home
     /** Bölümün gösterecek içeriği var mı (panel listesindeki not için) */
     public static function isEmpty(HomeSection $section): bool
     {
-        return self::{['raf' => 'shelf', 'seri' => 'series', 'onizleme' => 'preview', 'setler' => 'sets', 'kisiler' => 'people', 'blog' => 'posts', 'toplu' => 'bulk', 'bulten' => 'newsletter', 'yazi' => 'text'][$section->type]}($section) === null;
+        return self::{['raf' => 'shelf', 'seri' => 'series', 'onizleme' => 'preview', 'setler' => 'sets', 'kisiler' => 'people', 'blog' => 'posts', 'toplu' => 'bulk', 'bulten' => 'newsletter', 'yazi' => 'text', 'boyama' => 'colouring'][$section->type]}($section) === null;
     }
 
     private static function count(HomeSection $s, int $default, int $max): int
@@ -120,6 +121,15 @@ class Home
         $sets = BookSet::published()->with(['cover', 'books' => fn ($q) => $q->published()->with(Book::CARD)])->orderBy('sort')->orderBy('id')->limit(self::count($s, 3, 6))->get();
 
         return $sets->isEmpty() ? null : ['sets' => $sets];
+    }
+
+    /** Dokundukça renklenen resim: boyalı örneği olmayan resim burada canlanamaz */
+    private static function colouring(HomeSection $s): ?array
+    {
+        $all = Colouring::published()->where('has_sample', true)->ordered();
+        $colouring = (($id = $s->data['colouring_id'] ?? null) ? (clone $all)->find($id) : null) ?? $all->first();
+
+        return $colouring ? ['colouring' => $colouring] : null;
     }
 
     private static function people(HomeSection $s): ?array

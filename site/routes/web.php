@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\BookController;
 use App\Http\Controllers\BuyController;
+use App\Http\Controllers\ColouringController;
 use App\Http\Controllers\CommentController;
 use App\Http\Controllers\ContactController;
 use App\Http\Controllers\FormController;
@@ -32,6 +33,8 @@ $pages = fn (array $path) => function () use ($path) {
         Route::get("{$path['series']}/{slug}", [SeriesController::class, 'show'])->name('series.show');
         Route::get($path['sets'], [SetController::class, 'index'])->name('sets.index');
         Route::get("{$path['sets']}/{slug}", [SetController::class, 'show'])->name('sets.show');
+        Route::get($path['colouring'], [ColouringController::class, 'index'])->name('colouring.index');
+        Route::get("{$path['colouring']}/{slug}", [ColouringController::class, 'show'])->name('colouring.show');
         Route::get($path['people'], [PersonController::class, 'index'])->name('people.index');
         Route::get("{$path['people']}/{slug}", [PersonController::class, 'show'])->name('people.show');
         Route::get('blog', [PostController::class, 'index'])->name('posts.index');
@@ -57,8 +60,8 @@ $pages = fn (array $path) => function () use ($path) {
     Route::get('git/{type}/{id}', BuyController::class)->whereIn('type', ['baski', 'set'])->where('id', '\d{1,15}')->middleware('throttle:satinal')->name('buy');
 };
 
-Route::name('tr.')->group($pages(['books' => 'kitaplar', 'series' => 'seriler', 'sets' => 'setler', 'people' => 'yazarlar-cizerler', 'category' => 'kategori', 'search' => 'ara', 'contact' => 'iletisim', 'bulk' => 'toplu-alim', 'newsletter' => 'bulten', 'confirm' => 'onay', 'leave' => 'cikis']));
-Route::prefix('en')->name('en.')->group($pages(['books' => 'books', 'series' => 'series', 'sets' => 'sets', 'people' => 'authors', 'category' => 'category', 'search' => 'search', 'contact' => 'contact', 'bulk' => 'bulk-orders', 'newsletter' => 'newsletter', 'confirm' => 'confirm', 'leave' => 'unsubscribe']));
+Route::name('tr.')->group($pages(['books' => 'kitaplar', 'series' => 'seriler', 'sets' => 'setler', 'colouring' => 'boyama', 'people' => 'yazarlar-cizerler', 'category' => 'kategori', 'search' => 'ara', 'contact' => 'iletisim', 'bulk' => 'toplu-alim', 'newsletter' => 'bulten', 'confirm' => 'onay', 'leave' => 'cikis']));
+Route::prefix('en')->name('en.')->group($pages(['books' => 'books', 'series' => 'series', 'sets' => 'sets', 'colouring' => 'colouring', 'people' => 'authors', 'category' => 'category', 'search' => 'search', 'contact' => 'contact', 'bulk' => 'bulk-orders', 'newsletter' => 'newsletter', 'confirm' => 'confirm', 'leave' => 'unsubscribe']));
 
 Route::middleware('throttle:dosyalar')->group(function () {
     Route::get('robots.txt', [SeoController::class, 'robots']);
@@ -66,6 +69,7 @@ Route::middleware('throttle:dosyalar')->group(function () {
     Route::get('sitemap.xml', [SeoController::class, 'sitemap'])->name('sitemap');
 });
 Route::post('sayac', VisitController::class)->withoutMiddleware(PreventRequestForgery::class)->middleware([SameSite::class, 'throttle:sayac'])->name('sayac');
+Route::post('boyama-bitti', [ColouringController::class, 'finished'])->withoutMiddleware(PreventRequestForgery::class)->middleware([SameSite::class, 'throttle:sayac'])->name('boyama.bitti');
 
 // Panelden açılan sayfalar kök adreste durur (/hakkimizda); sitenin kendi adresleri bu adları alamaz
 foreach (['tr' => '', 'en' => 'en/'] as $locale => $prefix) {

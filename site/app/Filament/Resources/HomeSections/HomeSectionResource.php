@@ -5,6 +5,7 @@ namespace App\Filament\Resources\HomeSections;
 use App\Filament\Support\MediaPicker;
 use App\Filament\Support\TargetField;
 use App\Models\Book;
+use App\Models\Colouring;
 use App\Models\HomeSection;
 use App\Models\Person;
 use App\Models\Series;
@@ -57,7 +58,7 @@ class HomeSectionResource extends Resource
         return $schema->columns(1)->components([
             Select::make('type')->label('Bölümün türü')->options(HomeSection::TYPES)->default('raf')->required()->live()->disabledOn('edit')->selectablePlaceholder(false),
             Grid::make(2)->visible(fn (Get $get) => filled($get('type')))->schema([
-                TextInput::make('data.baslik.tr')->label('Başlık')->maxLength(120)->required($is('raf'))->helperText(fn (Get $get) => ['seri' => 'Boşsa serinin adı yazar.', 'onizleme' => 'Boşsa kitabın adı yazar.'][$get('type')] ?? null),
+                TextInput::make('data.baslik.tr')->label('Başlık')->maxLength(120)->required($is('raf'))->helperText(fn (Get $get) => ['seri' => 'Boşsa serinin adı yazar.', 'onizleme' => 'Boşsa kitabın adı yazar.', 'boyama' => 'Boşsa “Bu sayfanın renkleri eksik” yazar.'][$get('type')] ?? null),
                 TextInput::make('data.baslik.en')->label('Başlık (İngilizce)')->maxLength(Translator::limit(120))->helperText(Translator::HINT),
                 Textarea::make('data.metin.tr')->label('Kısa yazı')->rows(3)->maxLength(600), Textarea::make('data.metin.en')->label('Kısa yazı (İngilizce)')->rows(3)->maxLength(Translator::limit(600)),
             ]),
@@ -72,6 +73,7 @@ class HomeSectionResource extends Resource
             Select::make('data.book_id')->label('Kitap')->searchable()->options(fn () => Book::whereHas('editions', fn ($q) => $q->whereHas('pages'))->orderBy('title')->pluck('title', 'id')->all())->placeholder('Sayfaları eklenmiş en yeni kitap')->helperText('Yalnız iç sayfaları eklenmiş kitaplar listelenir.')->visible($is('onizleme')),
             Select::make('data.tema')->label('Sayfalar açılınca arkadan ne çıksın?')->options(Home::THEMES)->default('orman')->formatStateUsing(fn ($state) => $state ?? 'orman')->required()->selectablePlaceholder(false)->helperText('Kitaba en çok yakışanı seçin. Her sayfada başka parçalar ayağa kalkar.')->visible($is('onizleme')),
             Toggle::make('data.oyun')->label('Yıldız toplama oyunu olsun')->default(true)->formatStateUsing(fn (?HomeSection $record) => (bool) ($record?->data['oyun'] ?? true))->helperText('Her sayfada sahnenin bir yerine yıldız saklanır, çocuk bulup toplar.')->visible($is('onizleme')),
+            Select::make('data.colouring_id')->label('Boyama resmi')->searchable()->options(fn () => Colouring::where('has_sample', true)->ordered()->get()->mapWithKeys(fn (Colouring $c) => [$c->id => $c->activityTitle()])->all())->placeholder('Sıradaki ilk resim')->helperText('Ziyaretçi dokundukça renklenir. Yalnız boyalı örneği yüklenmiş resimler listelenir.')->visible($is('boyama')),
             $count('toplu', 12, 24)->label('Kamyona yüklenebilecek kitap sayısı')->helperText('En yeni kitaplardan bu kadarı gösterilir. Teklif formunda “Sitedeki kitaplardan seçim” sorusu yoksa kitaplar çıkmaz.'),
             $count('setler', 3, 6),
             Select::make('data.people')->label('Kişiler')->multiple()->searchable()->maxItems(12)->options(fn () => Person::orderBy('name')->pluck('name', 'id')->all())->helperText('Boşsa en çok kitabı olanlar görünür. Profil sayfası kapalı kişi çıkmaz.')->live()->visible($is('kisiler')),
@@ -84,8 +86,8 @@ class HomeSectionResource extends Resource
                 Grid::make(2)->schema([TextInput::make('data.dugme.tr')->label('Düğmenin yazısı')->maxLength(60), TextInput::make('data.dugme.en')->label('Düğmenin yazısı (İngilizce)')->maxLength(Translator::limit(60))]),
                 ...TargetField::make('Düğme nereye gitsin?', required: false, in: 'data.'),
             ]),
-            TextInput::make('data.dugme.tr')->key('seri-dugme')->label('Düğmenin yazısı')->maxLength(60)->helperText(fn (Get $get) => $get('type') === 'seri' ? 'Boşsa serideki kitap sayısı yazar.' : 'Boşsa “Toplu alım” yazar.')->visible($is('seri', 'toplu')),
-            TextInput::make('data.dugme.en')->key('seri-dugme-en')->label('Düğmenin yazısı (İngilizce)')->maxLength(Translator::limit(60))->visible($is('seri', 'toplu')),
+            TextInput::make('data.dugme.tr')->key('seri-dugme')->label('Düğmenin yazısı')->maxLength(60)->helperText(fn (Get $get) => ['seri' => 'Boşsa serideki kitap sayısı yazar.', 'boyama' => 'Boşsa “Boyamaya başla” yazar.'][$get('type')] ?? 'Boşsa “Toplu alım” yazar.')->visible($is('seri', 'toplu', 'boyama')),
+            TextInput::make('data.dugme.en')->key('seri-dugme-en')->label('Düğmenin yazısı (İngilizce)')->maxLength(Translator::limit(60))->visible($is('seri', 'toplu', 'boyama')),
 
             ColorPicker::make('data.renk')->label('Zemin rengi')->hex()->regex('/^#[0-9a-fA-F]{6}$/')->validationMessages(['regex' => 'Rengi #3DA5B8 biçiminde yazın.'])->helperText('Boşsa bölümün kendi rengi kullanılır. Yazı rengi zemine göre kendiliğinden koyu ya da açık olur.')->visible(fn (Get $get) => filled($get('type'))),
             Toggle::make('is_visible')->label('Göster')->default(true),

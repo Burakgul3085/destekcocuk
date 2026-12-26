@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Book;
 use App\Models\BookSet;
+use App\Models\Colouring;
 use App\Models\Media;
 use App\Models\Page;
 use App\Models\Person;
@@ -100,6 +101,9 @@ class SeoController extends Controller
         }
         foreach (BookSet::published()->with('cover')->get() as $s) {
             $list[] = ['sets.show', $s->slug, $s->updated_at, $s->cover?->url(960)];
+        }
+        foreach (Colouring::published()->get() as $c) {
+            $list[] = ['colouring.show', $c->slug, $c->updated_at, $c->url($c->has_sample ? 'kucuk-renkli' : 'kucuk')];
         }
         foreach (Person::listed()->with('photo')->get() as $p) {
             $list[] = ['people.show', $p->slug, $p->updated_at, $p->photo?->url(960)];

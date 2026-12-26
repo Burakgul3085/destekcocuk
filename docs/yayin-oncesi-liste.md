@@ -31,6 +31,7 @@ Bilgisayardaki deneme sitesinde örnek kitaplar, örnek kişiler (Elif Örnek, C
 - Hız için Nginx: `http2 on`; `gzip on` (`text/css text/javascript application/javascript application/json image/svg+xml`, `gzip_vary on`; HTML'i de sıkıştırır). `/build/assets/` dosyalarının adı içerik değişince değişir: `Cache-Control: public, max-age=31536000, immutable`. `/storage/` ve `/gorsel/`: `public, max-age=604800`; `/storage/` için yukarıdaki güvenlik başlıklarıyla aynı `location` içine yazılır (alt konumdaki `add_header` üsttekileri siler).
 - `.env`: `PAGE_CACHE=true` (örnek dosyada hazır; bütün sayfa hazır durur, veritabanına gidilmez); yerelde kapalı.
 - `php artisan db:seed` site yazılarını ve yasal sayfaları açar; sonradan eksik kalan yasal sayfa için `php artisan yasal:kur` (var olan yazılara dokunmaz).
+- `php artisan boyama:kur` hazır boyama resimlerini ekler (var olanlara ve silinenlere dokunmaz, ~1 dakika).
 - Zamanlanmış görevler için `* * * * * php artisan schedule:run` ve kuyruk çalışanı.
 - Çeviri programının bellek kullanımı gerçek sunucuda yeniden ölçülmeli.
 - Yedek: veritabanı ve `storage/app` her gün, sunucu dışına.

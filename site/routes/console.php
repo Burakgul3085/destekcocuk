@@ -3,6 +3,7 @@
 use App\Models\FormSubmission;
 use App\Models\Subscriber;
 use App\Support\BlogImport;
+use App\Support\ColouringPack;
 use App\Support\Health;
 use App\Support\Legal;
 use App\Support\Mailing;
@@ -23,6 +24,8 @@ Artisan::command('yasal:kur', function () {
     $done = Legal::install();
     $this->info($done ? implode(PHP_EOL, $done) : 'Yasal sayfaların hepsi zaten var, hiçbir şey değişmedi.');
 })->purpose('Eksik KVKK, gizlilik ve çerez sayfalarını taslak metinleriyle açar; var olan yazılara dokunmaz');
+
+Artisan::command('boyama:kur', fn () => $this->info(ColouringPack::install().' boyama resmi eklendi.'))->purpose('Siteyle gelen boyama resimlerinden eksik olanları ekler');
 
 Artisan::command('cop:temizle', fn () => $this->info(Trash::prune().' kayıt kalıcı olarak silindi.'))->purpose('Süresi dolan çöp kutusu kayıtlarını siler');
 

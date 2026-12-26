@@ -7,6 +7,7 @@
     $mm = fn ($v) => rtrim(rtrim(number_format($v / 10, 1, app()->getLocale() === 'en' ? '.' : ',', ''), '0'), ',.');
     $texts = App\Support\Viewer::texts();
     $icons = ['yas' => 'yas', 'tur' => 'tur', 'dil' => 'dunya', 'sayfa' => 'sayfa', 'boyut' => 'buyut', 'cilt' => 'kitap', 'cevirmen' => 'kisi', 'ozgun' => 'blog', 'baski' => 'yazici', 'isbn' => 'barkod'];
+    $colouring = $draft ? null : $book->colourings()->published()->first();
     $inside = $book->visibleEditions->filter(fn ($e) => $viewer[$e->id]['sayfalar']);
 @endphp
 <x-site :title="$title" :description="$chosen->description ?: $book->localized('description')" :image="$chosen->front?->url(960)" class="detay" script="resources/js/kitap.js" :index="! $draft" :seo="$book" type="book" :schema="[App\Support\Seo::book($book, $chosen), App\Support\Seo::breadcrumbs([t('menu.books') => lroute('books.index'), $title => lroute('books.show', $book->slug)])]"
@@ -48,6 +49,9 @@
                             <x-satin-al :product="$e"/>
                             @if ($e->price !== null)<p class="altnot">{{ t('fiyat.not') }}</p>@endif
                         </div>
+                    @endif
+                    @if ($colouring)
+                        <a class="boyalink" href="{{ lroute('colouring.show', $colouring->slug) }}"><img src="{{ $colouring->url('kucuk') }}" alt="" width="{{ $colouring->width }}" height="{{ $colouring->height }}" loading="lazy" decoding="async"><span>{{ t($colouring->from_book ? 'boyama.kitap_dugme' : 'boyama.kitap_dugme_yakin') }}</span>{!! App\Support\Icons::svg('ok') !!}</a>
                     @endif
                     @if ($text)
                         <div class="tanitim" lang="{{ $textLang }}">@foreach (preg_split('/\R{2,}/', trim($text)) as $part)<p>{!! nl2br(e($part)) !!}</p>@endforeach</div>

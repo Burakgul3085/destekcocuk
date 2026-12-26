@@ -15,7 +15,7 @@ class HomeSection extends Model
     use RecordsActivity, Translates, Trashable;
 
     public const TYPES = [
-        'raf' => 'Kitap rafı', 'seri' => 'Öne çıkan seri', 'onizleme' => 'Sayfaları çevrilen kitap', 'setler' => 'Setler',
+        'raf' => 'Kitap rafı', 'seri' => 'Öne çıkan seri', 'onizleme' => 'Sayfaları çevrilen kitap', 'setler' => 'Setler', 'boyama' => 'Boyama atölyesi',
         'kisiler' => 'Yazar ve çizerlerin evi', 'blog' => 'Blog yazıları', 'toplu' => 'Toplu alım', 'bulten' => 'Bülten üyeliği', 'yazi' => 'Yazı ve görsel',
     ];
 

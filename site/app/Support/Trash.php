@@ -5,6 +5,7 @@ namespace App\Support;
 use App\Models\AgeGroup;
 use App\Models\Book;
 use App\Models\BookSet;
+use App\Models\Colouring;
 use App\Models\Comment;
 use App\Models\Edition;
 use App\Models\Form;
@@ -31,7 +32,7 @@ class Trash
 
     /** @var array<string, class-string<Model>> */
     public const TYPES = [
-        'kitap' => Book::class, 'baski' => Edition::class, 'seri' => Series::class, 'set' => BookSet::class, 'yas' => AgeGroup::class, 'tur' => Genre::class,
+        'kitap' => Book::class, 'baski' => Edition::class, 'seri' => Series::class, 'set' => BookSet::class, 'yas' => AgeGroup::class, 'tur' => Genre::class, 'boyama' => Colouring::class,
         'kisi' => Person::class, 'yazi' => Post::class, 'kategori' => PostCategory::class, 'sayfa' => Page::class, 'yorum' => Comment::class,
         'form' => Form::class, 'basvuru' => FormSubmission::class, 'uye' => Subscriber::class, 'bulten' => Newsletter::class,
         'menu' => MenuItem::class, 'bolum' => HomeSection::class, 'gorsel' => Media::class, 'yonetici' => User::class,

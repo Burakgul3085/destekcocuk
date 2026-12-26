@@ -6,6 +6,7 @@ use App\Models\ActivityLog;
 use App\Models\AgeGroup;
 use App\Models\Book;
 use App\Models\BookSet;
+use App\Models\Colouring;
 use App\Models\Comment;
 use App\Models\Edition;
 use App\Models\Form;
@@ -81,7 +82,7 @@ class AppServiceProvider extends ServiceProvider
             'middleware' => 'throttle:yukleme',
         ] + (array) config('livewire.temporary_file_upload')]);
 
-        foreach ([Media::class, Book::class, Edition::class, BookSet::class, Series::class, AgeGroup::class, Genre::class, Person::class, Post::class, PostCategory::class, Page::class, Comment::class, MenuItem::class, HomeSection::class, SceneVersion::class, Form::class, FormSubmission::class, Subscriber::class, Newsletter::class, Redirect::class] as $model) {
+        foreach ([Media::class, Book::class, Edition::class, BookSet::class, Series::class, Colouring::class, AgeGroup::class, Genre::class, Person::class, Post::class, PostCategory::class, Page::class, Comment::class, MenuItem::class, HomeSection::class, SceneVersion::class, Form::class, FormSubmission::class, Subscriber::class, Newsletter::class, Redirect::class] as $model) {
             Gate::policy($model, ContentPolicy::class);
         }
 

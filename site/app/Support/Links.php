@@ -5,6 +5,7 @@ namespace App\Support;
 use App\Models\AgeGroup;
 use App\Models\Book;
 use App\Models\BookSet;
+use App\Models\Colouring;
 use App\Models\Genre;
 use App\Models\HomeSection;
 use App\Models\Page;
@@ -22,13 +23,13 @@ use Illuminate\Database\Eloquent\Model;
 class Links
 {
     public const PAGES = [
-        'home' => 'Ana sayfa', 'books.index' => 'Bütün kitaplar', 'series.index' => 'Seriler', 'sets.index' => 'Setler', 'people.index' => 'Yazarlar ve çizerler', 'posts.index' => 'Blog',
+        'home' => 'Ana sayfa', 'books.index' => 'Bütün kitaplar', 'series.index' => 'Seriler', 'sets.index' => 'Setler', 'colouring.index' => 'Boyama atölyesi', 'people.index' => 'Yazarlar ve çizerler', 'posts.index' => 'Blog',
         'bulk' => 'Toplu alım', 'contact' => 'İletişim', 'newsletter' => 'Bülten üyeliği',
     ];
 
     /** @var array<string, array{0: class-string<Model>, 1: string}> tür => [model, seçim listesindeki başlık] */
     private const RECORDS = [
-        'yas' => [AgeGroup::class, 'Yaş grubu'], 'tur' => [Genre::class, 'Tür'], 'seri' => [Series::class, 'Seri'], 'set' => [BookSet::class, 'Set'], 'kitap' => [Book::class, 'Kitap'],
+        'yas' => [AgeGroup::class, 'Yaş grubu'], 'tur' => [Genre::class, 'Tür'], 'seri' => [Series::class, 'Seri'], 'set' => [BookSet::class, 'Set'], 'kitap' => [Book::class, 'Kitap'], 'boyama' => [Colouring::class, 'Boyama resmi'],
         'kisi' => [Person::class, 'Yazar ya da çizer'], 'icerik' => [Page::class, 'Kurumsal sayfa'], 'kategori' => [PostCategory::class, 'Blog kategorisi'], 'yazi' => [Post::class, 'Blog yazısı'],
         'bolum' => [HomeSection::class, 'Ana sayfa bölümü'],
     ];
@@ -64,6 +65,7 @@ class Links
             'books.index', 'kitap', 'bulk' => 'kitap',
             'series.index', 'seri' => 'seri',
             'sets.index', 'set' => 'set',
+            'colouring.index', 'boyama' => 'boya',
             'people.index', 'kisi' => 'kisi',
             'posts.index', 'kategori', 'yazi' => 'blog',
             'contact', 'newsletter' => 'eposta',
@@ -109,6 +111,7 @@ class Links
             'home', 'books.index' => true,
             'series.index' => Series::published()->exists(),
             'sets.index' => BookSet::published()->exists(),
+            'colouring.index' => Colouring::published()->exists(),
             'people.index' => Person::listed()->exists(),
             'posts.index' => Post::published()->exists(),
             'bulk' => Contact::hasBulkPage(),
@@ -129,6 +132,7 @@ class Links
             'seri' => [Series::published(), 'series.show', 'slug'],
             'set' => [BookSet::published(), 'sets.show', 'slug'],
             'kitap' => [Book::published(), 'books.show', 'slug'],
+            'boyama' => [Colouring::published(), 'colouring.show', 'slug'],
             'kisi' => [Person::listed(), 'people.show', 'slug'],
             'icerik' => [Page::published(), 'pages.show', 'slug'],
             'yazi' => [Post::published(), 'posts.show', 'slug'],

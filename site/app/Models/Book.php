@@ -86,6 +86,11 @@ class Book extends Model
         return $this->belongsToMany(Person::class)->withPivotValue('role', 'illustrator')->orderByPivot('id');
     }
 
+    public function colourings(): HasMany
+    {
+        return $this->hasMany(Colouring::class)->orderByDesc('from_book')->orderBy('sort')->orderBy('id');
+    }
+
     public function sets(): BelongsToMany
     {
         return $this->belongsToMany(BookSet::class);

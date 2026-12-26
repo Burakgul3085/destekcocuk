@@ -21,6 +21,7 @@ use App\Filament\Resources\ActivityLogs\ActivityLogResource;
 use App\Filament\Resources\AgeGroups\AgeGroupResource;
 use App\Filament\Resources\Books\BookResource;
 use App\Filament\Resources\BookSets\BookSetResource;
+use App\Filament\Resources\Colourings\ColouringResource;
 use App\Filament\Resources\Comments\CommentResource;
 use App\Filament\Resources\Forms\FormResource;
 use App\Filament\Resources\Genres\GenreResource;
@@ -78,6 +79,7 @@ class PanelGuide
             PostCategoryResource::class => ['Blog yazılarının konu başlıkları.', fn () => lroute('posts.index'), 'konu blog'],
             PageResource::class => ['Hakkımızda, KVKK, gizlilik gibi sayfalar. Ana sayfa, kitaplar ve blog burada değildir.', null, 'hakkımızda kvkk gizlilik çerez yasal kurumsal'],
             MediaResource::class => ['Siteye yüklenmiş bütün resimler. Kullanılan bir resim yanlışlıkla silinemez.', null, 'resim fotoğraf yükle'],
+            ColouringResource::class => ['Çocukların sitede boyadığı resimler. Yeni çizim yükler, adını ve kitabını seçersiniz; alanları program kendisi bulur.', fn () => lroute('colouring.index'), 'boya çizim atölye etkinlik'],
 
             SubmissionResource::class => ['İletişim ve toplu alım formlarından gelenler. Yalnız yöneticiler görür.', null, 'gelen kutusu başvuru form teklif iletişim'],
             CommentResource::class => ['Okurların yazdığı yorumlar. Siz onaylamadan hiçbiri sitede görünmez.', null, 'yorum onay okur'],
@@ -131,6 +133,7 @@ class PanelGuide
             [PostResource::class, 'Blog yazısı yazmak', '“Yayınla” kapalıyken taslak kalır, hazır olunca açın.', fn () => PostResource::getUrl('create'), 'blog ekle haber'],
             [PageResource::class, 'Hakkımızda sayfasını düzenlemek', 'Yazıları bölüm bölüm değiştirip kaydedin.', $page('hakkimizda'), 'hakkımızda tarihçe'],
             [PageResource::class, 'KVKK metnini düzenlemek', 'Köşeli ayraçlı yerlere dokunmayın, onlar “Site ve şirket bilgileri”nden dolar.', $page('kvkk'), 'kvkk aydınlatma gizlilik'],
+            [ColouringResource::class, 'Boyama atölyesine resim eklemek', 'Adını yazıp çizgi resmini yükleyin. Çizgisi açık kalmış yer varsa program gösterir.', fn () => ColouringResource::getUrl('create'), 'boyama çizim yükle ekle'],
 
             [SubmissionResource::class, 'Gelen mesajı okuyup cevaplamak', 'Mesajı açın, “Cevapla”ya basın.', null, 'mesaj cevap başvuru'],
             [CommentResource::class, 'Okur yorumunu onaylamak', '“Onay bekleyen” sekmesinde yorumun yanındaki “Onayla”ya basın.', null, 'yorum onay reddet'],

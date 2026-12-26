@@ -142,3 +142,10 @@
 @media (max-width:350px){.ayrac svg{display:none}.ayrac span{margin:0!important}.ayrac button{padding:0 .8rem}}
 @media (max-height:460px) and (orientation:landscape){.sdugme{min-height:46px}.sdugme i{width:32px;height:32px}.yaskartlar a{display:flex;align-items:center;min-width:0;padding:.3rem .9rem .5rem .6rem}.yaskartlar i{height:30px}.yaskartlar img{width:26px}.ayrac button{height:44px}.ana{--ust:52px}.yazilar{top:var(--ust)}}
 @media (max-height:640px) and (min-width:761px){.sabit h1{font-size:2.4rem}.sabit h2{font-size:2.1rem}.yazi{gap:.5rem}.yazi .dugme{min-height:44px}}
+/* Renkleri eksik sayfa: resim, bölümün beyaz kâğıdına çizilmiş gibi durur */
+.ana .boyabolum{padding:clamp(3rem,7vw,6rem) 0 clamp(3.5rem,7vw,6rem) var(--kenar);overflow:clip}.boyabolum::before,.boyabolum::after{pointer-events:none}
+.eksik{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.75fr);align-items:center;gap:clamp(1rem,3vw,3rem)}.eksikyazi{position:relative;z-index:2;display:grid;gap:1.1rem;justify-items:start}.eksikyazi .dugmeler{margin-top:.6rem}
+.eksikresim{position:relative;aspect-ratio:var(--or);width:100%;max-height:min(84vh,820px);touch-action:pan-y;cursor:crosshair;-webkit-mask:linear-gradient(90deg,#0000,#000 9%,#000 94%,#0000),linear-gradient(#0000,#000 9%,#000 91%,#0000);-webkit-mask-composite:source-in;mask:linear-gradient(90deg,#0000,#000 9%,#000 94%,#0000),linear-gradient(#0000,#000 9%,#000 91%,#0000);mask-composite:intersect}
+.eksikresim>*{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}.eksikresim canvas{opacity:0;transition:opacity .4s}.canli .eksikresim canvas{opacity:1}.canli .eksikresim img{visibility:hidden}
+@media (max-width:860px){.ana .boyabolum{padding-inline:0}.eksik{grid-template-columns:minmax(0,1fr);gap:1.4rem}.eksikyazi{padding-inline:var(--kenar)}.eksikresim{max-height:none}}
+.ana .boyabolum{background:var(--r);padding-bottom:clamp(7rem,13vw,12rem)}.eksikyazi .bolumyazi{margin:0}.boyabolum .sdugme.ikinci{background:#fff;color:var(--murekkep);box-shadow:inset 0 0 0 2px #0c173340}.boyabolum .sdugme.ikinci:hover{background:#fff;box-shadow:inset 0 0 0 2px var(--murekkep)}
